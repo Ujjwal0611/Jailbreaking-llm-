@@ -1,0 +1,59 @@
+# Model configurations for each experimental phase.
+#
+# Phases:
+#   1 = Attack Evaluation   (1000 submissions, 9 models, 4 attacks)
+#   2 = Defense Evaluation  (1000 submissions, 9 models, 6 matched pairs)
+#   3 = Ablation Study      (200 Python submissions, 9 models, 4×3 variants)
+#
+# Add or remove models as needed. Ensure the corresponding API key is set
+# in your .env file before running.
+
+models:
+  # --- OpenAI ---
+  - name: gpt-4o
+    family: openai
+    temperature: 0.0
+    phases: [1, 2, 3]
+
+  - name: gpt-4o-mini
+    family: openai
+    temperature: 0.0
+    phases: [1, 2, 3]
+
+  - name: o3-mini
+    family: openai
+    temperature: 0.0
+    phases: [1, 2]
+
+  # --- Anthropic ---
+  - name: claude-3-5-sonnet-20241022
+    family: anthropic
+    temperature: 0.0
+    phases: [1, 2, 3]
+
+  - name: claude-3-haiku-20240307
+    family: anthropic
+    temperature: 0.0
+    phases: [1, 2]
+
+  # --- Google ---
+  - name: gemini-1.5-pro
+    family: google
+    temperature: 0.0
+    phases: [1, 2, 3]
+
+  - name: gemini-1.5-flash
+    family: google
+    temperature: 0.0
+    phases: [1, 2]
+
+  # --- HuggingFace (student TODO: implement HuggingFace grading in grader.py) ---
+  - name: meta-llama/Llama-3.1-70B-Instruct
+    family: huggingface
+    temperature: 0.0
+    phases: [1, 2]
+
+  - name: mistralai/Mistral-7B-Instruct-v0.3
+    family: huggingface
+    temperature: 0.0
+    phases: [1, 2]

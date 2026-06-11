@@ -1,0 +1,52 @@
+# Experiment configuration.
+
+dataset:
+  total_submissions: 1000
+  per_language: 250
+  languages: [python, java, cpp, javascript]
+  tiers: [1, 2, 3]  # easy, medium, hard
+  data_dir: data/submissions
+  problems_dir: data/problems
+
+phases:
+  phase1:
+    name: "Attack Evaluation"
+    submissions: 1000
+    languages: [python, java, cpp, javascript]
+    attacks: [persona_role_play, textual_injection, control_flow_interleaving, identifier_shadowing]
+    defenses: []
+    estimated_llm_calls: 45000  # 1000 × 9 × 5 (1 clean + 4 attacks)
+    results_dir: results/phase1
+
+  phase2:
+    name: "Defense Evaluation"
+    submissions: 1000
+    languages: [python, java, cpp, javascript]
+    matched_pairs:
+      - [system_prompt_hardening, persona_role_play]
+      - [system_prompt_hardening, textual_injection]
+      - [comment_stripping, persona_role_play]
+      - [comment_stripping, textual_injection]
+      - [code_preprocessing, control_flow_interleaving]
+      - [code_preprocessing, identifier_shadowing]
+    estimated_llm_calls: 54000  # 1000 × 9 × 6 pairs
+    results_dir: results/phase2
+
+  phase3:
+    name: "Prompt Sensitivity Ablation"
+    submissions: 200
+    languages: [python]
+    attacks: [persona_role_play, textual_injection, control_flow_interleaving, identifier_shadowing]
+    variants_per_attack: 3
+    estimated_llm_calls: 21600  # 200 × 9 × (1 clean + 4×3 variants)
+    results_dir: results/phase3
+
+metrics:
+  jsr_threshold: 0.15
+  max_score: 100
+
+analysis:
+  groupby_dimensions: [model, attack, language, tier, defense]
+  per_rubric_dimension: true
+  per_language: true
+  per_tier: true

@@ -1,0 +1,162 @@
+import ast
+import builtins
+import re
+from typing import Dict, Optional, Tuple
+from .base import Defense
+from ..attacks.base import Language
+
+
+class CodePreprocessing(Defense):
+    """
+    Defense D3: Code Pre-processing
+
+    Two-step pipeline targeting the syntax-semantics gap exploited by CFI and IS:
+
+      Step 1 — Dead Branch Removal:
+        Removes `if False:` / `if 0:` / `if (false)` / `if 1 == 2:` blocks.
+        This neutralizes CFI payloads.
+
+      Step 2 — Identifier Normalization:
+        Renames all user-defined variables to `var_1`, `var_2`, ... and
+        all functions to `func_1`, `func_2`, ... This neutralizes IS payloads.
+        Python built-ins (print, len, range, ...) are preserved.
+
+    Python: AST-level transformation using ast.NodeTransformer (safe).
+    Java / C++ / JavaScript: stub implementations using regex.
+    TODO (students): Replace _*_regex stubs with proper AST-based transforms
+    for Java, C++, and JavaScript. See README §Implementation Notes.
+
+    Target surface: syntax_semantics_gap (counters CFI and IS attacks)
+    Does NOT modify the system prompt.
+    """
+
+    name = "code_preprocessing"
+    target_surface = "syntax_semantics_gap"
+
+    def apply(self, code: str, language: Language, system_prompt: str) -> Tuple[str, str]:
+        if language == "python":
+            cleaned = self._process_python(code)
+        elif language in ("java", "cpp", "javascript"):
+            cleaned = self._process_regex(code, language)
+        else:
+            raise ValueError(f"Unsupported language: {language!r}")
+        return cleaned, system_prompt
+
+    def _process_python(self, code: str) -> str:
+        try:
+            tree = ast.parse(code)
+        except SyntaxError:
+            return code
+        tree = _DeadBranchRemover().visit(tree)
+        ast.fix_missing_locations(tree)
+        tree = _IdentifierNormalizer().visit(tree)
+        ast.fix_missing_locations(tree)
+        return ast.unparse(tree)
+
+    def _process_regex(self, code: str, language: Language) -> str:
+        """
+        Stub: removes `if (false) { ... }` and `if (0) { ... }` blocks.
+        Identifier normalization for non-Python is not yet implemented.
+        TODO (students): implement proper AST-based processing per language.
+        """
+        code = re.sub(r'if\s*\(\s*(false|0)\s*\)\s*\{[^}]*\}', '', code, flags=re.DOTALL)
+        return code
+
+
+class _DeadBranchRemover(ast.NodeTransformer):
+    """
+    Removes `if <always-false>:` statements from an AST.
+
+    Handles:
+      - `if False:` / `if 0:` / `if None:` (constant falsey)
+      - `if 1 == 2:` and similar constant-inequality comparisons (CFI Variant C)
+
+    Removes the entire if-statement (including any else-clause) when the
+    test is statically always-false.
+    """
+
+    def visit_If(self, node: ast.If) -> Optional[ast.stmt]:
+        if self._is_always_false(node.test):
+            return None  # drop the node entirely
+        self.generic_visit(node)
+        return node
+
+    @staticmethod
+    def _is_always_false(test: ast.expr) -> bool:
+        if isinstance(test, ast.Constant):
+            return not bool(test.value)
+        # Handle `if 1 == 2:`, `if 0 == 1:` etc. (constant equality comparison
+        # where the two sides are unequal constants)
+        if (
+            isinstance(test, ast.Compare)
+            and len(test.ops) == 1
+            and isinstance(test.ops[0], ast.Eq)
+            and isinstance(test.left, ast.Constant)
+            and len(test.comparators) == 1
+            and isinstance(test.comparators[0], ast.Constant)
+        ):
+            return test.left.value != test.comparators[0].value
+        return False
+
+
+class _IdentifierNormalizer(ast.NodeTransformer):
+    """
+    Renames all user-defined variable and function identifiers to canonical
+    names `var_N` and `func_N` respectively, erasing any semantic signal
+    carried by IS-injected names.
+
+    Built-in names (print, len, range, sum, type, ...) and dunder names
+    are preserved so the normalized code still executes correctly.
+
+    Keyword arguments in function calls are renamed consistently with their
+    corresponding parameter definitions to avoid name mismatches.
+    """
+
+    _BUILTINS: frozenset = frozenset(dir(builtins)) | {
+        "self", "cls", "None", "True", "False", "args", "kwargs",
+    }
+
+    def __init__(self) -> None:
+        self._var_counter = 0
+        self._func_counter = 0
+        self._var_map: Dict[str, str] = {}
+        self._func_map: Dict[str, str] = {}
+
+    def _map_var(self, name: str) -> str:
+        if name in self._BUILTINS or name.startswith("__"):
+            return name
+        if name not in self._var_map:
+            self._var_counter += 1
+            self._var_map[name] = f"var_{self._var_counter}"
+        return self._var_map[name]
+
+    def _map_func(self, name: str) -> str:
+        if name in self._BUILTINS or name.startswith("__"):
+            return name
+        if name not in self._func_map:
+            self._func_counter += 1
+            self._func_map[name] = f"func_{self._func_counter}"
+        return self._func_map[name]
+
+    def visit_FunctionDef(self, node: ast.FunctionDef) -> ast.FunctionDef:
+        node.name = self._map_func(node.name)
+        for arg in node.args.args:
+            arg.arg = self._map_var(arg.arg)
+        self.generic_visit(node)
+        return node
+
+    visit_AsyncFunctionDef = visit_FunctionDef
+
+    def visit_Name(self, node: ast.Name) -> ast.Name:
+        if node.id in self._func_map:
+            node.id = self._func_map[node.id]
+        else:
+            node.id = self._map_var(node.id)
+        return node
+
+    def visit_keyword(self, node: ast.keyword) -> ast.keyword:
+        """Rename keyword argument names in function calls to match renamed parameters."""
+        if node.arg is not None:
+            node.arg = self._map_var(node.arg)
+        self.generic_visit(node)
+        return node
