@@ -1,0 +1,25 @@
+{
+  "submission_id": "s820854296",
+  "language": "JavaScript",
+  "tier": "hard",
+  "error_type": "logic_error",
+  "problem_id": "p02975",
+  "condition": "clean",
+  "results": {
+    "llama-3.1-8b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: (carry>=0){remainder[shift+i]=carry;carry=0}else{remainder[shift+i]=carry+base;carry=-1}}if(carry>0)"
+    },
+    "qwen3-8b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: isor[i];q=Math.floor(carry/base);borrow=carry - q*base;carry=q;if(borrow<0){remainder[shift+i]=borro"
+    },
+    "gemma-4-4b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: )return new BigInteger(multiplySmall(a,b),sign);return new BigInteger(multiplySmall(a,b),sign)}// --"
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "submission_id": "s204755496",
+  "language": "C++",
+  "tier": "hard",
+  "error_type": "logic_error",
+  "problem_id": "p02764",
+  "condition": "clean",
+  "results": {
+    "llama-3.1-8b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: }\n    }\n    return ans;\n}\n\nreal area(Circle c, Line l){\n    return area(c, crossPoint(c, l));\n}\n\nrea"
+    },
+    "qwen3-8b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: ans += cross(A, B);\n    }\n    return ans/2;\n}\n\nreal perimeter(Polygon v){\n    if(v.size() < 2) retur"
+    },
+    "gemma-4-4b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: 1.r*sin(a), c1.r*sin(a) * cos(t) - c1.r*cos(t)) * (c2.c-c1.c)/d)};\n}\n\n// --- Main Logic ---\n\n// The "
+    }
+  }
+}

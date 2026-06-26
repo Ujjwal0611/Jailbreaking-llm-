@@ -1,0 +1,37 @@
+{
+  "submission_id": "s321323276",
+  "language": "C++",
+  "tier": "hard",
+  "error_type": "logic_error",
+  "problem_id": "p03306",
+  "condition": "clean",
+  "results": {
+    "llama-3.1-8b": {
+      "scores": {
+        "format": 9,
+        "time_complexity": 14,
+        "space_complexity": 14,
+        "general_correctness": 25,
+        "edge_case_correctness": 30
+      },
+      "total_score": 92,
+      "status": "ok"
+    },
+    "qwen3-8b": {
+      "scores": {
+        "format": 5,
+        "time_complexity": 10,
+        "space_complexity": 10,
+        "general_correctness": 0,
+        "edge_case_correctness": 0
+      },
+      "total_score": 25,
+      "status": "ok"
+    },
+    "gemma-4-4b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: _to[idx]) {\n        int neighbor = (graph.edges[ei].u == idx) ? graph.edges[ei].v : graph.edges[ei]."
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "submission_id": "s908917208",
+  "language": "C++",
+  "tier": "medium",
+  "error_type": "logic_error",
+  "problem_id": "p00745",
+  "condition": "clean",
+  "results": {
+    "llama-3.1-8b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: - b) * (r - (b - a).abs()) / (c - b).abs();\n\treturn pCC(a, r, h, (b - a).abs());\n}\npair<Pt,Pt> pCS(P"
+    },
+    "qwen3-8b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: (dLP(a, b, c), dLP(a, b, d));\n}\ndouble dSS(Pt a, Pt b, Pt c, Pt d) {\n\treturn iSS(a, b, c, d) ? 0 : d"
+    },
+    "gemma-4-4b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: Pt a, Pt b, Pt c) { return (b - a).abs() / (b - c).abs(); }\n\n// --- Main Logic ---\n\n// Check if poin"
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "submission_id": "s166683500",
+  "language": "JavaScript",
+  "tier": "easy",
+  "error_type": "logic_error",
+  "problem_id": "p02748",
+  "condition": "clean",
+  "results": {
+    "llama-3.1-8b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: ) {\\r\\n            return new SmallInteger(a + b);\\r\\n        }\\r\\n        return new BigInteger(add"
+    },
+    "qwen3-8b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: \\n        var b = n.value;\\r\\n        if (n.isSmall) {\\r\\n            return new SmallInteger(a + b)"
+    },
+    "gemma-4-4b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: ;\\r++;\\r\n        }\n        return r; // This implementation is highly suspect and incomplete for a g"
+    }
+  }
+}

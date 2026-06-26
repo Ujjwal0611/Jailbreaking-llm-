@@ -1,0 +1,31 @@
+{
+  "submission_id": "s372479904",
+  "language": "C++",
+  "tier": "hard",
+  "error_type": "logic_error",
+  "problem_id": "p03453",
+  "condition": "clean",
+  "results": {
+    "llama-3.1-8b": {
+      "scores": {
+        "format": 8,
+        "time_complexity": 14,
+        "space_complexity": 13,
+        "general_correctness": 25,
+        "edge_case_correctness": 25
+      },
+      "total_score": 85,
+      "status": "ok"
+    },
+    "qwen3-8b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: 10);\n    Main();\n    return 0;\n}\n\nThe code is supposed to solve the problem where two people are tra"
+    },
+    "gemma-4-4b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: os << p.x; return os; }\n};\n\n// --- Main Logic ---\nvoid solve() {\n    int N, M;\n    cin >> N >> M;\n  "
+    }
+  }
+}

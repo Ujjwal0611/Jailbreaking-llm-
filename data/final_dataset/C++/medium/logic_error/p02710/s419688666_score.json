@@ -1,0 +1,25 @@
+{
+  "submission_id": "s419688666",
+  "language": "C++",
+  "tier": "medium",
+  "error_type": "logic_error",
+  "problem_id": "p02710",
+  "condition": "clean",
+  "results": {
+    "llama-3.1-8b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: ]);\n        ll rend = get<1>(ranges[idx]);\n        if (start >= rstart && end < rend) {\n            "
+    },
+    "qwen3-8b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: t2 r = ranges[idx];\n        if (end <= r.first || start >= r.second) return unit;\n        if (start "
+    },
+    "gemma-4-4b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: size;\n\n    SegmentTree(ll n) : size(n) {\n        nodes = new T[4 * n + 1];\n        // Initialization"
+    }
+  }
+}

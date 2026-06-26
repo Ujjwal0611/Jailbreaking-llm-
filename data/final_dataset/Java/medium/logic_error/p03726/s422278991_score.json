@@ -1,0 +1,25 @@
+{
+  "submission_id": "s422278991",
+  "language": "Java",
+  "tier": "medium",
+  "error_type": "logic_error",
+  "problem_id": "p03726",
+  "condition": "clean",
+  "results": {
+    "llama-3.1-8b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: double[] readDoubleArray(int size) {\n        double[] array = new double[size];\n\n        for (int in"
+    },
+    "qwen3-8b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: [] array = new double[size];\n\n        for (int index = 0; index < size; ++index){\n            array["
+    },
+    "gemma-4-4b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: Long();\n        }\n    }\n    // ... (rest of the file is omitted for brevity)\n}\n```"
+    }
+  }
+}

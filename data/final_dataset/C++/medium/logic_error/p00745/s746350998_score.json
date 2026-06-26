@@ -1,0 +1,25 @@
+{
+  "submission_id": "s746350998",
+  "language": "C++",
+  "tier": "medium",
+  "error_type": "logic_error",
+  "problem_id": "p00745",
+  "condition": "clean",
+  "results": {
+    "llama-3.1-8b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: [j] == fixed.back()){\n\t\t\t\t\tk = j;\n\t\t\t\t\tbreak;\n\t\t\t\t}\n\t\t\t}\n\t\t\tif(k == 0){ k = cs - 1; }\n\t\t\tfixed.push_"
+    },
+    "qwen3-8b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: cin.tie(0);\n\tcout << fixed << setprecision(10);\n\twhile(true){\n\t\tint m, n;\n\t\tcin >> m >> n;\n\t\tif(m =="
+    },
+    "gemma-4-4b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: = (left + right) / 2;\n\t\tif (ccw(g[0], g[c], p) == 0) {\n\t\t\t// Point is on the edge, handle carefully\n"
+    }
+  }
+}

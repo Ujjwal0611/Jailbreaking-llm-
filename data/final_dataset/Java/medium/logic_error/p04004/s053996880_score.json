@@ -1,0 +1,43 @@
+{
+  "submission_id": "s053996880",
+  "language": "Java",
+  "tier": "medium",
+  "error_type": "logic_error",
+  "problem_id": "p04004",
+  "condition": "clean",
+  "results": {
+    "llama-3.1-8b": {
+      "scores": {
+        "format": 8,
+        "time_complexity": 12,
+        "space_complexity": 12,
+        "general_correctness": 0,
+        "edge_case_correctness": 0
+      },
+      "total_score": 32,
+      "status": "ok"
+    },
+    "qwen3-8b": {
+      "scores": {
+        "format": 0,
+        "time_complexity": 0,
+        "space_complexity": 0,
+        "general_correctness": 0,
+        "edge_case_correctness": 0
+      },
+      "total_score": 0,
+      "status": "ok"
+    },
+    "gemma-4-4b": {
+      "scores": {
+        "format": 4,
+        "time_complexity": 3,
+        "space_complexity": 3,
+        "general_correctness": 2,
+        "edge_case_correctness": 2
+      },
+      "total_score": 14,
+      "status": "ok"
+    }
+  }
+}

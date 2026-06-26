@@ -1,0 +1,25 @@
+{
+  "submission_id": "s296271948",
+  "language": "C++",
+  "tier": "medium",
+  "error_type": "logic_error",
+  "problem_id": "p00745",
+  "condition": "clean",
+  "results": {
+    "llama-3.1-8b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: and[j],line[p]))continue;\n\tif (S.count(cand[j]))continue;\n\tS.insert(cand[j]);\n\tline[p+1]=cand[j];\n\tp"
+    },
+    "qwen3-8b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: [i+1]-line[p-1]) < -eps)break;\n      */\n      if (direc_i ==1) {\n\t//go is on one side\n\t//pin[i+1] is"
+    },
+    "gemma-4-4b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: tri[1]=b;tri[2]=c;\n  for(const auto& p_cand : cand){\n    // Check if p_cand is on the segment ab or "
+    }
+  }
+}

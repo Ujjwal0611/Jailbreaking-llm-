@@ -1,0 +1,37 @@
+{
+  "submission_id": "s938713504",
+  "language": "Java",
+  "tier": "easy",
+  "error_type": "off_by_one",
+  "problem_id": "p02237",
+  "condition": "clean",
+  "results": {
+    "llama-3.1-8b": {
+      "scores": {
+        "format": 8,
+        "time_complexity": 14,
+        "space_complexity": 14,
+        "general_correctness": 28,
+        "edge_case_correctness": 30
+      },
+      "total_score": 94,
+      "status": "ok"
+    },
+    "qwen3-8b": {
+      "scores": {
+        "format": 10,
+        "time_complexity": 15,
+        "space_complexity": 15,
+        "general_correctness": 30,
+        "edge_case_correctness": 30
+      },
+      "total_score": 100,
+      "status": "ok"
+    },
+    "gemma-4-4b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: ```java\nimport java.util.Scanner;\n\npublic class GraphConverter {\n    public static void main(String["
+    }
+  }
+}

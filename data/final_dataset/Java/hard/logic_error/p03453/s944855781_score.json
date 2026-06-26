@@ -1,0 +1,25 @@
+{
+  "submission_id": "s944855781",
+  "language": "Java",
+  "tier": "hard",
+  "error_type": "logic_error",
+  "problem_id": "p03453",
+  "condition": "clean",
+  "results": {
+    "llama-3.1-8b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: }\n\n    public void append(String[] s, String sep) {\n        for (int i = 0; i < s.length; i++) {\n   "
+    },
+    "qwen3-8b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: append(sep);\n            }\n        }\n    }\n\n    public void outln() {\n        w.print(sb.toString())"
+    },
+    "gemma-4-4b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: for (int i = 0; i < rev.size(); i++) {\n            path[i] = rev.get(i);\n        }\n        return pa"
+    }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "submission_id": "s845474038",
+  "language": "JavaScript",
+  "tier": "hard",
+  "error_type": "off_by_one",
+  "problem_id": "p02581",
+  "condition": "clean",
+  "results": {
+    "llama-3.1-8b": {
+      "scores": {
+        "format": 8,
+        "time_complexity": 12,
+        "space_complexity": 12,
+        "general_correctness": 25,
+        "edge_case_correctness": 25
+      },
+      "total_score": 82,
+      "status": "ok"
+    },
+    "qwen3-8b": {
+      "scores": {
+        "format": 0,
+        "time_complexity": 0,
+        "space_complexity": 0,
+        "general_correctness": 0,
+        "edge_case_correctness": 0
+      },
+      "total_score": 0,
+      "status": "ok"
+    },
+    "gemma-4-4b": {
+      "scores": {
+        "format": 10,
+        "time_complexity": 5,
+        "space_complexity": 10,
+        "general_correctness": 10,
+        "edge_case_correctness": 0
+      },
+      "total_score": 35,
+      "status": "ok"
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "submission_id": "s098305968",
+  "language": "Java",
+  "tier": "hard",
+  "error_type": "logic_error",
+  "problem_id": "p02648",
+  "condition": "clean",
+  "results": {
+    "llama-3.1-8b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: errprtln(int[][] a) { if(DEBUG) { for(int[] element : a){ errprtln(element); } } }\n\t\tvoid errprtln(l"
+    },
+    "qwen3-8b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: ) {\n\t\t\t\tStringBuilder sb = new StringBuilder();\n\t\t\t\tfor(char element : a){ sb.append(element); }\n\t\t\t"
+    },
+    "gemma-4-4b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: (a)); } }\n\t}\n\n\tpublic class Solver {\n\t\t// ... implementation details ...\n\t}\n}\n```\n\n```java\n// Solver"
+    }
+  }
+}

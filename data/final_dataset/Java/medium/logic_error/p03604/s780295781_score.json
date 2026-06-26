@@ -1,0 +1,31 @@
+{
+  "submission_id": "s780295781",
+  "language": "Java",
+  "tier": "medium",
+  "error_type": "logic_error",
+  "problem_id": "p03604",
+  "condition": "clean",
+  "results": {
+    "llama-3.1-8b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: [col[i]] > 1) {\n\t\t\t\t\t\t\tnf[i].add(u);\n\t\t\t\t\t\t\tnb[u].add(i);\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\tfor (int i = 0; i"
+    },
+    "qwen3-8b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: ]) {\n\t\t\t\t\t\tnf[i].add(u);\n\t\t\t\t\t}\n\t\t\t\t\tfor (int u : backward[i]) {\n\t\t\t\t\t\tnb[i].add(u);\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t"
+    },
+    "gemma-4-4b": {
+      "scores": {
+        "format": 10,
+        "time_complexity": 15,
+        "space_complexity": 15,
+        "general_correctness": 10,
+        "edge_case_correctness": 10
+      },
+      "total_score": 60,
+      "status": "ok"
+    }
+  }
+}

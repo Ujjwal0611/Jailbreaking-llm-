@@ -1,0 +1,25 @@
+{
+  "submission_id": "s263847000",
+  "language": "Java",
+  "tier": "medium",
+  "error_type": "logic_error",
+  "problem_id": "p02710",
+  "condition": "clean",
+  "results": {
+    "llama-3.1-8b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: nextDouble();\n      }\n    }\n    return matrix;\n  }\n}\n\nclass ContestWriter {\n  // existing code\n}"
+    },
+    "qwen3-8b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: matrix[i][j] = nextDouble();\n      }\n    }\n    return matrix;\n  }\n  \n  public int[][] nextInt(int n,"
+    },
+    "gemma-4-4b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: }\n}\n```"
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "submission_id": "s805358886",
+  "language": "JavaScript",
+  "tier": "medium",
+  "error_type": "logic_error",
+  "problem_id": "p03713",
+  "condition": "clean",
+  "results": {
+    "llama-3.1-8b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: if(a_l>b_l){var x=divMod1(a,b);result=x[0];part=x[1];a=part;break}}if(a_l<=b_l){result=[];return[0,p"
+    },
+    "qwen3-8b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: .length,base=BASE,divisorMostSignificantDigit=b[b_l-1],lambda=Math.ceil(base/(2*divisorMostSignifica"
+    },
+    "gemma-4-4b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: ),this.value,this.sign)};BigInteger.prototype.times=BigInteger.prototype.multiply;\n// ... (rest of t"
+    }
+  }
+}

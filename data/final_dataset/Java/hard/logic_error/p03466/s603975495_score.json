@@ -1,0 +1,25 @@
+{
+  "submission_id": "s603975495",
+  "language": "Java",
+  "tier": "hard",
+  "error_type": "logic_error",
+  "problem_id": "p03466",
+  "condition": "clean",
+  "results": {
+    "llama-3.1-8b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: java.io.InputStream in = System.in;\n\tprivate static final java.io.PrintWriter out = new java.io.Prin"
+    },
+    "qwen3-8b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: }\n\t}\n}\n\nclass IO {\n\tstatic PrintWriter out;\n\tstatic InputStream in;\n\tstatic byte[] buffer = new byte"
+    },
+    "gemma-4-4b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: static void nis2(int q, int expected) {\n\t\t// This function seems to read Q lines of input, but the s"
+    }
+  }
+}

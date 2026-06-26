@@ -1,0 +1,25 @@
+{
+  "submission_id": "s360878986",
+  "language": "C++",
+  "tier": "hard",
+  "error_type": "logic_error",
+  "problem_id": "p03984",
+  "condition": "clean",
+  "results": {
+    "llama-3.1-8b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: res;\n}\n\nmi ans = 0;\n\nvoid solve() {\n    init();\n    mi res = prod(WAYS);\n    mi x = 1;\n    F0R(i,sz("
+    },
+    "qwen3-8b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: (x,v) res *= x;\n    return res;\n}\n\nint main() {\n    init();\n    mi ans = 0;\n    for (int i = 0; i < "
+    },
+    "gemma-4-4b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: for (int t : radj[a]) {\n        dfs2(t, s);\n    }\n    s += ')';\n    ways[a] = 1;\n}\n\nvoid solve() {\n "
+    }
+  }
+}

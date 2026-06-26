@@ -1,0 +1,25 @@
+{
+  "submission_id": "s531267597",
+  "language": "C++",
+  "tier": "medium",
+  "error_type": "logic_error",
+  "problem_id": "p02302",
+  "condition": "clean",
+  "results": {
+    "llama-3.1-8b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: f\\n\", 0.0);\n\t\telse\n\t\t{\n\t\t\tprintf(\"%.16f\\n\", GetArea(v[left]));\n\t\t}\n\t}\n\treturn 0;\n}"
+    },
+    "qwen3-8b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: k < v[j].size(); k++)\n\t\t\t{\n\t\t\t\tif (Contains(g, v[j][k]) == 1)\n\t\t\t\t{\n\t\t\t\t\tleft = j;\n\t\t\t\t\tbreak;\n\t\t\t\t}"
+    },
+    "gemma-4-4b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: for (int i = 0; i < s.size(); i++)\n\t{\n\t\tfor (int n = g.size(); n >= 2 && CCW(g[n - 2], g[n - 1], s[i"
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "submission_id": "s234621094",
+  "language": "C++",
+  "tier": "hard",
+  "error_type": "logic_error",
+  "problem_id": "p03984",
+  "condition": "clean",
+  "results": {
+    "llama-3.1-8b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: n=DDn*RD[j]%mo;\n\t\t\t\t// sym\n\t\t\t\tFOR(j,i*minper) DDs=DDs*RD[j+N]%mo;\n\t\t\t\tret += DDn*DDs;\n\t\t\t}\n\t\t\tcout<"
+    },
+    "qwen3-8b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: else {\n\t\tfor(i=1;i<=N/minper;i++) phi[__gcd(i,N/minper)]++;\n\t\t// symmetrix\n\t\tfor(i=1;i<=N/minper;i++"
+    },
+    "gemma-4-4b": {
+      "scores": {
+        "format": 10,
+        "time_complexity": 10,
+        "space_complexity": 10,
+        "general_correctness": 0,
+        "edge_case_correctness": 0
+      },
+      "total_score": 30,
+      "status": "ok"
+    }
+  }
+}

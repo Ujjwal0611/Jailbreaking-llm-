@@ -1,0 +1,25 @@
+{
+  "submission_id": "s444462330",
+  "language": "Java",
+  "tier": "hard",
+  "error_type": "logic_error",
+  "problem_id": "p02976",
+  "condition": "clean",
+  "results": {
+    "llama-3.1-8b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: new char[height][];\n\t\t\tfor (int i = 0;i < height;++ i) ret[i] = new char[read + 1];\n\t\t\tfor (int i = "
+    },
+    "qwen3-8b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: ();\n\t\t}\n\n\t\tpublic String nextString() {\n\t\t\tStringBuilder sb = new StringBuilder();\n\t\t\twhile (hasNext"
+    },
+    "gemma-4-4b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: }\n}\n```"
+    }
+  }
+}

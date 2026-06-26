@@ -1,0 +1,25 @@
+{
+  "submission_id": "s050623308",
+  "language": "C++",
+  "tier": "easy",
+  "error_type": "logic_error",
+  "problem_id": "p02352",
+  "condition": "clean",
+  "results": {
+    "llama-3.1-8b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: pb push_back\n#define eb emplace_back\n#define em emplace\n#define ema emplace_back\n#define emr emplace"
+    },
+    "qwen3-8b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: \u305d\u306e\u4ed6\n#define _overload(...) _overload##__VA_ARGS__\n#define _overload1(a, b, c, d, e, f, g, h, i, j, k"
+    },
+    "gemma-4-4b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: auto gi, ve)\n\n// --- Main Logic ---\nvoid solve() {\n    int n, q;\n    if (!(cin >> n >> q)) return;\n\n"
+    }
+  }
+}

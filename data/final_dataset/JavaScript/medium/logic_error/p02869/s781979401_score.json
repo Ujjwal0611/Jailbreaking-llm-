@@ -1,0 +1,25 @@
+{
+  "submission_id": "s781979401",
+  "language": "JavaScript",
+  "tier": "medium",
+  "error_type": "logic_error",
+  "problem_id": "p02869",
+  "condition": "clean",
+  "results": {
+    "llama-3.1-8b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: [sr].lSize+=tree[p].lSize+1,tree[sr].parent=pp,tree[sr].black=tree[p].black;\n      tree[p].left=sr,t"
+    },
+    "qwen3-8b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: tree[sr].parent=pp,tree[sr].black=tree[p].black;\n      tree[p].left=srr,tree[p].parent=sr,tree[p].bl"
+    },
+    "gemma-4-4b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: [sl].black=1;\n      else if(tree[pp].left===p)tree[pp].left=sl;else tree[pp].right=sl;\n      return;"
+    }
+  }
+}

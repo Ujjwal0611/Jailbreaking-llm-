@@ -1,0 +1,25 @@
+{
+  "submission_id": "s366026416",
+  "language": "Java",
+  "tier": "easy",
+  "error_type": "logic_error",
+  "problem_id": "p02559",
+  "condition": "clean",
+  "results": {
+    "llama-3.1-8b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: if (i >= 1000) print((byte)(i / 1000 % 10 + '0'));\n\t\t\tprint((byte)(i / 100 % 10 + '0'));\n\t\t\tprint((b"
+    },
+    "qwen3-8b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: '0'));\n\t\t\tif (i >= 1000000) print((byte)(i / 1000000 % 10 + '0'));\n\t\t\tif (i >= 100000) print((byte)("
+    },
+    "gemma-4-4b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: 00) {\n\t\t\t\t\t\tif (s >= 100000) {\n\t\t\t\t\t\t\tif (s >= 1000000) {\n\t\t\t\t\t\t\t\tif (s >= 10000000) {\n\t\t\t\t\t\t\t\t\tif ("
+    }
+  }
+}

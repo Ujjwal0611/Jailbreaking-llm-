@@ -1,0 +1,43 @@
+{
+  "submission_id": "s594599934",
+  "language": "C++",
+  "tier": "medium",
+  "error_type": "logic_error",
+  "problem_id": "p00821",
+  "condition": "clean",
+  "results": {
+    "llama-3.1-8b": {
+      "scores": {
+        "format": 8,
+        "time_complexity": 12,
+        "space_complexity": 12,
+        "general_correctness": 20,
+        "edge_case_correctness": 30
+      },
+      "total_score": 82,
+      "status": "ok"
+    },
+    "qwen3-8b": {
+      "scores": {
+        "format": 5,
+        "time_complexity": 10,
+        "space_complexity": 10,
+        "general_correctness": 15,
+        "edge_case_correctness": 5
+      },
+      "total_score": 45,
+      "status": "ok"
+    },
+    "gemma-4-4b": {
+      "scores": {
+        "format": 4,
+        "time_complexity": 6,
+        "space_complexity": 8,
+        "general_correctness": 30,
+        "edge_case_correctness": 10
+      },
+      "total_score": 58,
+      "status": "ok"
+    }
+  }
+}

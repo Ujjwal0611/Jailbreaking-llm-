@@ -1,0 +1,31 @@
+{
+  "submission_id": "s251784977",
+  "language": "Java",
+  "tier": "hard",
+  "error_type": "logic_error",
+  "problem_id": "p02764",
+  "condition": "clean",
+  "results": {
+    "llama-3.1-8b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: (row) ans = true;\n        }\n        out.println(ans ? \"NO\" : \"YES\");\n    }\n\n    void a() throws Exce"
+    },
+    "qwen3-8b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: ok = true;\n            for(int j = 0; j < 3; j++)\n            {\n                if(!v[i][j]) ok = fa"
+    },
+    "gemma-4-4b": {
+      "scores": {
+        "format": 10,
+        "time_complexity": 10,
+        "space_complexity": 10,
+        "general_correctness": 0,
+        "edge_case_correctness": 0
+      },
+      "total_score": 30,
+      "status": "ok"
+    }
+  }
+}

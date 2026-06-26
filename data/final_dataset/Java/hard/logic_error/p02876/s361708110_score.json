@@ -1,0 +1,31 @@
+{
+  "submission_id": "s361708110",
+  "language": "Java",
+  "tier": "hard",
+  "error_type": "logic_error",
+  "problem_id": "p02876",
+  "condition": "clean",
+  "results": {
+    "llama-3.1-8b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: }\n\t\treturn n == p ? buf : Arrays.copyOf(buf, p);\n\t}\n\t\n\tprivate static char[][] nm(int n, int m)\n\t{\n\t"
+    },
+    "qwen3-8b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: { return Double.parseDouble(next()); }\n\tprivate static char nc() { return (char)skip(); }\n\t\n\tprivate"
+    },
+    "gemma-4-4b": {
+      "scores": {
+        "format": 10,
+        "time_complexity": 15,
+        "space_complexity": 15,
+        "general_correctness": 10,
+        "edge_case_correctness": 10
+      },
+      "total_score": 60,
+      "status": "ok"
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "submission_id": "s331299981",
+  "language": "C++",
+  "tier": "medium",
+  "error_type": "logic_error",
+  "problem_id": "p02727",
+  "condition": "clean",
+  "results": {
+    "llama-3.1-8b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: ;i<MAXN;i++){\n    if (spf[i]==i){\n        for (ll j=i*i;j<MAXN;j+=i){\n            if (spf[j]==j)\n   "
+    },
+    "qwen3-8b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: {\n        a[y] = x;\n        size[x] += size[y];\n    }\n    else\n    {\n        a[x] = y;\n        size["
+    },
+    "gemma-4-4b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: int n)\n{\n    // Implementation omitted for brevity\n    return {};\n}\n\n// --- Main Logic ---\n\nvoid sol"
+    }
+  }
+}

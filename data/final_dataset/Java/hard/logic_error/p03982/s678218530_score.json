@@ -1,0 +1,31 @@
+{
+  "submission_id": "s678218530",
+  "language": "Java",
+  "tier": "hard",
+  "error_type": "logic_error",
+  "problem_id": "p03982",
+  "condition": "clean",
+  "results": {
+    "llama-3.1-8b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: ;\n\t\t\tfor(Edge e = inedge[sink];e != null;e = inedge[e.from]){\n\t\t\t\te.flow += minflow;\n\t\t\t\te.complemen"
+    },
+    "qwen3-8b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: First();\n\t\t\t\tif(inq[cur]) continue;\n\t\t\t\tinq[cur] = true;\n\t\t\t\tfor(Edge ne : g[cur]){\n\t\t\t\t\tif(ne.capac"
+    },
+    "gemma-4-4b": {
+      "scores": {
+        "format": 10,
+        "time_complexity": 15,
+        "space_complexity": 15,
+        "general_correctness": 10,
+        "edge_case_correctness": 10
+      },
+      "total_score": 60,
+      "status": "ok"
+    }
+  }
+}

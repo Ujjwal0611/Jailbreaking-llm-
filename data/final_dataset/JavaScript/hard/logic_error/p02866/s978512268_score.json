@@ -1,0 +1,25 @@
+{
+  "submission_id": "s978512268",
+  "language": "JavaScript",
+  "tier": "hard",
+  "error_type": "logic_error",
+  "problem_id": "p02866",
+  "condition": "clean",
+  "results": {
+    "llama-3.1-8b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: .length;highx=part[xlen-1];highy=b[b_l-1];if(highx>=highy){result.push(0);continue}guess=divMod1(par"
+    },
+    "qwen3-8b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: )>=0){xlen=part.length;highx=part[xlen-1];highy=b[b_l-1];guess=base-1;if(highx!==highy){guess=Math.f"
+    },
+    "gemma-4-4b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: [0];return new BigInteger(multiplyLong(this.value,smallToArray(a)),a.sign?this.sign:false)};// ... ("
+    }
+  }
+}

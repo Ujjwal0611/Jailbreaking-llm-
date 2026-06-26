@@ -1,0 +1,25 @@
+{
+  "submission_id": "s802013548",
+  "language": "C++",
+  "tier": "hard",
+  "error_type": "logic_error",
+  "problem_id": "p03453",
+  "condition": "clean",
+  "results": {
+    "llama-3.1-8b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: ll len = g[v][j].y;\n\t\t\tif (ds[to] > ds[v] + len) {\n\t\t\t\tds[to] = ds[v] + len;\n\t\t\t\tq.insert(mp(ds[to],"
+    },
+    "qwen3-8b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: [i] = 0, dt[i] = 0;\n\t//Compute ds: distance from S to all nodes\n\t//Compute dt: distance from T to al"
+    },
+    "gemma-4-4b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: _sort(int n) {\n    // Not used in this context, but kept for completeness\n}\n\n// Dijkstra's implement"
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "submission_id": "s107694765",
+  "language": "Java",
+  "tier": "hard",
+  "error_type": "logic_error",
+  "problem_id": "p02637",
+  "condition": "clean",
+  "results": {
+    "llama-3.1-8b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: try {\n\t\t\t\tthis.err = new PrintWriter(new FileOutputStream(err), false);\n\t\t\t} catch (FileNotFoundExce"
+    },
+    "qwen3-8b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: (File file) throws FileNotFoundException {\n\t\t\tsetInputStream(new FileInputStream(file));\n\t\t}\n\n\t\tpubl"
+    },
+    "gemma-4-4b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: ;\n\t\tprivate OutputStream out;\n\t\tprivate boolean autoFlush = false;\n\n\t\tpublic FastIO() {\n\t\t    try {\n"
+    }
+  }
+}

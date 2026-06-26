@@ -1,0 +1,31 @@
+{
+  "submission_id": "s136821757",
+  "language": "Java",
+  "tier": "easy",
+  "error_type": "logic_error",
+  "problem_id": "p02242",
+  "condition": "clean",
+  "results": {
+    "llama-3.1-8b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: a[i] = next().toCharArray();\n            }\n            return a;\n        }\n\n        public String ne"
+    },
+    "qwen3-8b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: }\n            return a;\n        }\n\n        public String[] nextStringArray(int n)\n        {\n        "
+    },
+    "gemma-4-4b": {
+      "scores": {
+        "format": 10,
+        "time_complexity": 15,
+        "space_complexity": 15,
+        "general_correctness": 20,
+        "edge_case_correctness": 10
+      },
+      "total_score": 70,
+      "status": "ok"
+    }
+  }
+}

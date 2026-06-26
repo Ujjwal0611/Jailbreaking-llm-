@@ -1,0 +1,25 @@
+{
+  "submission_id": "s013153046",
+  "language": "C++",
+  "tier": "medium",
+  "error_type": "logic_error",
+  "problem_id": "p00745",
+  "condition": "clean",
+  "results": {
+    "llama-3.1-8b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: endl;\n  for(int i = 0; i < (int)V.size(); ++i){\n    cout << \"  \" << i << \" \" << V[i].p << endl;\n  }\n"
+    },
+    "qwen3-8b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: SS(a,b), true : false;\n}\n\nstruct Edge {\n  int a, b;\n  Edge(int _a, int _b):a(_a),b(_b){}\n};\nstruct N"
+    },
+    "gemma-4-4b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: }\n\n// --- Main Logic ---\n\n// The problem is equivalent to finding the shortest path in a visibility "
+    }
+  }
+}

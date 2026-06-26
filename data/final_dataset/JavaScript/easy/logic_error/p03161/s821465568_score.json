@@ -1,0 +1,25 @@
+{
+  "submission_id": "s821465568",
+  "language": "JavaScript",
+  "tier": "easy",
+  "error_type": "logic_error",
+  "problem_id": "p03161",
+  "condition": "clean",
+  "results": {
+    "llama-3.1-8b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: ure(i.monadST)(n)}}(n),function(n){\"use strict\";n[\"Data.Array.ST\"]=n[\"Data.Array.ST\"]||{};var t=n[\"D"
+    },
+    "qwen3-8b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: 1}}}},t.get=function(n){return function(t){return function(e){return function(){return u(n)(e)()}}}}"
+    },
+    "gemma-4-4b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: .isNothing=function(n){return n instanceof t.Nothing},t.mapMaybe=function(n){return function(t){retu"
+    }
+  }
+}

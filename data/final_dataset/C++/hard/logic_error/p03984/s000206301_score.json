@@ -1,0 +1,25 @@
+{
+  "submission_id": "s000206301",
+  "language": "C++",
+  "tier": "hard",
+  "error_type": "logic_error",
+  "problem_id": "p03984",
+  "condition": "clean",
+  "results": {
+    "llama-3.1-8b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: {\n        rep(i,n){\n            xint h=hs_cw[i+1]-hs_cw[i]*basepow[n/2];\n            int k=n-1-(i+n-"
+    },
+    "qwen3-8b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: w[i+1+len]-hs_ccw[i+1]*basepow[len];\n            if(h==h2)ans+=col_cw[i+1];\n        }\n    }else{\n   "
+    },
+    "gemma-4-4b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: int u = que.front();\n        que.pop();\n        // This part seems incomplete or incorrect for the p"
+    }
+  }
+}

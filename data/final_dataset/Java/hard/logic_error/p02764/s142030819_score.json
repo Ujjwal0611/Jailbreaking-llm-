@@ -1,0 +1,25 @@
+{
+  "submission_id": "s142030819",
+  "language": "Java",
+  "tier": "hard",
+  "error_type": "logic_error",
+  "problem_id": "p02764",
+  "condition": "clean",
+  "results": {
+    "llama-3.1-8b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: public Complex begin, end;\n\n    public Line(Complex p1, Complex p2) {\n        begin = p1;\n        en"
+    },
+    "qwen3-8b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: on(z) && !in(z);\n    }\n}\n\nclass Complex {\n    public double x;\n    public double y;\n\n    public Comp"
+    },
+    "gemma-4-4b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: ()) return null;\n        StringBuilder sb = new StringBuilder();\n        while (hasNextByte() && isP"
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "submission_id": "s989619586",
+  "language": "C++",
+  "tier": "medium",
+  "error_type": "logic_error",
+  "problem_id": "p00826",
+  "condition": "clean",
+  "results": {
+    "llama-3.1-8b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: ;\n    cur2 = g.adjList[cur2][nx].target;\n  }\n}\n   \nint main(){\n  int n;\n  while ( scanf(\"%d\", &n) !="
+    },
+    "qwen3-8b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: g.adjList[cur2][nx].target;\n  }\n}\n   \nint main(){\n  while(1){\n    int n;\n    cin >> n;\n    if ( n =="
+    },
+    "gemma-4-4b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: connect(a, b, 1.0); // Simplified connection\n    }\n  }\n  return g;\n}\n\n// Main logic function\nvoid so"
+    }
+  }
+}

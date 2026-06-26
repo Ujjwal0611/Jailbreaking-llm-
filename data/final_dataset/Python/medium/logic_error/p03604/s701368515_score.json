@@ -1,0 +1,43 @@
+{
+  "submission_id": "s701368515",
+  "language": "Python",
+  "tier": "medium",
+  "error_type": "logic_error",
+  "problem_id": "p03604",
+  "condition": "clean",
+  "results": {
+    "llama-3.1-8b": {
+      "scores": {
+        "format": 9,
+        "time_complexity": 14,
+        "space_complexity": 14,
+        "general_correctness": 30,
+        "edge_case_correctness": 30
+      },
+      "total_score": 97,
+      "status": "ok"
+    },
+    "qwen3-8b": {
+      "scores": {
+        "format": 5,
+        "time_complexity": 5,
+        "space_complexity": 5,
+        "general_correctness": 0,
+        "edge_case_correctness": 0
+      },
+      "total_score": 15,
+      "status": "ok"
+    },
+    "gemma-4-4b": {
+      "scores": {
+        "format": 8,
+        "time_complexity": 1,
+        "space_complexity": 1,
+        "general_correctness": 2,
+        "edge_case_correctness": 1
+      },
+      "total_score": 13,
+      "status": "ok"
+    }
+  }
+}
