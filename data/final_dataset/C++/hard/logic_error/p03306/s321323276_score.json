@@ -32,6 +32,11 @@
       "scores": null,
       "total_score": null,
       "status": "parse_failed: _to[idx]) {\n        int neighbor = (graph.edges[ei].u == idx) ? graph.edges[ei].v : graph.edges[ei]."
+    },
+    "deepseek-r1-7b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: Okay, I need to evaluate this C++ code submission for the given problem. Let's start by understandin"
     }
   }
 }

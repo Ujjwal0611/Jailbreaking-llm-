@@ -26,6 +26,11 @@
       },
       "total_score": 60,
       "status": "ok"
+    },
+    "deepseek-r1-7b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: ();\n\t\t\t\tif(inq[cur]) continue;\n\t\t\t\tinq[cur] = true;\n\t\t\t\tfor(Edge ne : g[cur]) {\n\t\t\t\t\tif(ne.capacity "
     }
   }
 }

@@ -38,6 +38,11 @@
       },
       "total_score": 50,
       "status": "ok"
+    },
+    "deepseek-r1-7b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: Okay, so I need to evaluate this JavaScript student submission for the problem of sorting three numb"
     }
   }
 }

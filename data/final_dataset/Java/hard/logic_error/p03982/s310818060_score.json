@@ -32,6 +32,11 @@
       "scores": null,
       "total_score": null,
       "status": "parse_failed: int n, int m) {\n\t\t\tchar[][] in = new char[n][m];\n\t\t\tfor (int i = 0; i < n; i++) {\n\t\t\t\tfor (int j = 0"
+    },
+    "deepseek-r1-7b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: Okay, I need to solve this programming problem. Let's read the problem statement carefully.\n\nSo, the"
     }
   }
 }

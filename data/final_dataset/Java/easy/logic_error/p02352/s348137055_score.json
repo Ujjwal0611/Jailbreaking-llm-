@@ -32,6 +32,11 @@
       "scores": null,
       "total_score": null,
       "status": "parse_failed: = 0; i < str.length(); i++) {\n            int c = str.charAt(i) - '0';\n            n = n * 10 + c;\n "
+    },
+    "deepseek-r1-7b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: Okay, I need to evaluate this Java code submission for the problem where we have to handle range upd"
     }
   }
 }

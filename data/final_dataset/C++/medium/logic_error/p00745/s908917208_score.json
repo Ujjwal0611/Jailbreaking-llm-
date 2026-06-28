@@ -20,6 +20,11 @@
       "scores": null,
       "total_score": null,
       "status": "parse_failed: Pt a, Pt b, Pt c) { return (b - a).abs() / (b - c).abs(); }\n\n// --- Main Logic ---\n\n// Check if poin"
+    },
+    "deepseek-r1-7b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: LP(a, b, c), dLP(a, b, d));\n}\ndouble dSS(PPt a, Pt b, Pt c, Pt d) {\n\treturn iSS(a, b, c, d) ? 0 : mi"
     }
   }
 }

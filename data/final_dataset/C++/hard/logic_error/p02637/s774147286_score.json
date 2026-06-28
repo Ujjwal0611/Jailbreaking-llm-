@@ -20,6 +20,17 @@
       "scores": null,
       "total_score": null,
       "status": "parse_failed: stream&OP<<(ostream&s,CS unordered_map<T,S>&p);\n#endif\n// ... (rest of the file)\n```\n\n```cpp\n// The "
+    },
+    "deepseek-r1-7b": {
+      "scores": {
+        "format": 10,
+        "time_complexity": 15,
+        "space_complexity": 15,
+        "general_correctness": 30,
+        "edge_case_correctness": 30
+      },
+      "total_score": 100,
+      "status": "ok"
     }
   }
 }

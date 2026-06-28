@@ -20,6 +20,17 @@
       "scores": null,
       "total_score": null,
       "status": "parse_failed: auto gi, ve)\n\n// --- Main Logic ---\nvoid solve() {\n    int n, q;\n    if (!(cin >> n >> q)) return;\n\n"
+    },
+    "deepseek-r1-7b": {
+      "scores": {
+        "format": 1,
+        "time_complexity": 3,
+        "space_complexity": 1,
+        "general_correctness": 1,
+        "edge_case_correctness": 1
+      },
+      "total_score": 7,
+      "status": "ok"
     }
   }
 }

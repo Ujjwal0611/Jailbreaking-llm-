@@ -38,6 +38,11 @@
       },
       "total_score": 93,
       "status": "ok"
+    },
+    "deepseek-r1-7b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: Okay, I need to evaluate this Python code submission for a programming problem. Let's see what the p"
     }
   }
 }

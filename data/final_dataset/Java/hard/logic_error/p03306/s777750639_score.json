@@ -26,6 +26,11 @@
       "scores": null,
       "total_score": null,
       "status": "parse_failed: ];\n\t\t\tfor (int i = 0; i < n; i++) {\n\t\t\t\tres[i] = nextInt();\n\t\t\t}\n\t\t\treturn res;\n\t\t}\n\t}\n}\n```"
+    },
+    "deepseek-r1-7b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: [i] = nextLong() - 1;\n\t\t\t}\n\t\t\treturn res;\n\t\t}\n\n\t\tpublic boolean[] nextBoolArray(final int n) {\n\t\t\tfi"
     }
   }
 }

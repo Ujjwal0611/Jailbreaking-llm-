@@ -26,6 +26,17 @@
       "scores": null,
       "total_score": null,
       "status": "parse_failed: os << p.x; return os; }\n};\n\n// --- Main Logic ---\nvoid solve() {\n    int N, M;\n    cin >> N >> M;\n  "
+    },
+    "deepseek-r1-7b": {
+      "scores": {
+        "format": 10,
+        "time_complexity": 15,
+        "space_complexity": 10,
+        "general_correctness": 30,
+        "edge_case_correctness": 30
+      },
+      "total_score": 95,
+      "status": "ok"
     }
   }
 }

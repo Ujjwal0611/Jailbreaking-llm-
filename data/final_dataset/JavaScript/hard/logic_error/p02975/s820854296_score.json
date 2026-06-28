@@ -20,6 +20,11 @@
       "scores": null,
       "total_score": null,
       "status": "parse_failed: )return new BigInteger(multiplySmall(a,b),sign);return new BigInteger(multiplySmall(a,b),sign)}// --"
+    },
+    "deepseek-r1-7b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: [i];remainder[shift+i]=carry;carry=carry>=base?carry-base:carry;carry+=divisor[i];}if(carry<0)carry+"
     }
   }
 }

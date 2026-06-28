@@ -20,6 +20,11 @@
       "scores": null,
       "total_score": null,
       "status": "parse_failed: ;\n\t\t}\n\n\t\tpublic final void autoFlush(boolean flush) {\n\t\t\tautoFlush = flush;\n\t\t}\n\n\t\tpublic final void"
+    },
+    "deepseek-r1-7b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: final boolean next() {\n\t\t\tif (outFlush) {\n\t\t\t\toutFlush = false;\n\t\t\t\tflush();\n\t\t\t}\n\t\t\tif (!hasNext())"
     }
   }
 }

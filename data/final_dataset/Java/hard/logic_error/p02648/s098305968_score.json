@@ -20,6 +20,11 @@
       "scores": null,
       "total_score": null,
       "status": "parse_failed: (a)); } }\n\t}\n\n\tpublic class Solver {\n\t\t// ... implementation details ...\n\t}\n}\n```\n\n```java\n// Solver"
+    },
+    "deepseek-r1-7b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: {\n\t\t\t\tStringBuilder sb = new StringBuilder();\n\t\t\t\tfor(char element : a){ sb.append(element); }\n\t\t\t\te"
     }
   }
 }

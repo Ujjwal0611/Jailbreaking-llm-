@@ -20,6 +20,11 @@
       "scores": null,
       "total_score": null,
       "status": "parse_failed: tri[1]=b;tri[2]=c;\n  for(const auto& p_cand : cand){\n    // Check if p_cand is on the segment ab or "
+    },
+    "deepseek-r1-7b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: +1]-line[p-1])  > -eps) {\n          p--;\n      } else {\n          p++;\n      }\n      */\n      p++;\n "
     }
   }
 }

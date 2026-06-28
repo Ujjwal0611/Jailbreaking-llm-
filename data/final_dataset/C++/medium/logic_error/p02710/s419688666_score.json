@@ -20,6 +20,11 @@
       "scores": null,
       "total_score": null,
       "status": "parse_failed: size;\n\n    SegmentTree(ll n) : size(n) {\n        nodes = new T[4 * n + 1];\n        // Initialization"
+    },
+    "deepseek-r1-7b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: node = idx;\n        if (node >= nodecount) return unit;\n\n        if (ranges[node].first >= start && "
     }
   }
 }

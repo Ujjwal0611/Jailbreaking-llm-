@@ -20,6 +20,11 @@
       "scores": null,
       "total_score": null,
       "status": "parse_failed: connect(a, b, 1.0); // Simplified connection\n    }\n  }\n  return g;\n}\n\n// Main logic function\nvoid so"
+    },
+    "deepseek-r1-7b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: .adjList[cur2][nx].target;\n  }\n}\n   \nbool isGood(const vector<Segment> &S){\n    if (S.empty()) retur"
     }
   }
 }

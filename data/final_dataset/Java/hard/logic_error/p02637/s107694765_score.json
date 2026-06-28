@@ -20,6 +20,11 @@
       "scores": null,
       "total_score": null,
       "status": "parse_failed: ;\n\t\tprivate OutputStream out;\n\t\tprivate boolean autoFlush = false;\n\n\t\tpublic FastIO() {\n\t\t    try {\n"
+    },
+    "deepseek-r1-7b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: in) {\n\t\t\tthis.in = new FileInputStream(new File(in));\n\t\t}\n\n\t\tpublic final void setInputStream(InputS"
     }
   }
 }

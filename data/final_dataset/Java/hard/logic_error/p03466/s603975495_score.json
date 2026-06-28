@@ -20,6 +20,11 @@
       "scores": null,
       "total_score": null,
       "status": "parse_failed: static void nis2(int q, int expected) {\n\t\t// This function seems to read Q lines of input, but the s"
+    },
+    "deepseek-r1-7b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: }\n\t}\n}\n\nOkay, I need to evaluate this Java code for a programming problem. The problem is about gene"
     }
   }
 }

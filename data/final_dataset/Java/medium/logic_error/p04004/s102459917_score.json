@@ -38,6 +38,11 @@
       },
       "total_score": 78,
       "status": "ok"
+    },
+    "deepseek-r1-7b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: Okay, I need to solve this programming problem. Let's read the problem statement carefully.\n\nSo, the"
     }
   }
 }

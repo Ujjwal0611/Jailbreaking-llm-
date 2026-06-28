@@ -20,6 +20,11 @@
       "scores": null,
       "total_score": null,
       "status": "parse_failed: [0];return new BigInteger(multiplyLong(this.value,smallToArray(a)),a.sign?this.sign:false)};// ... ("
+    },
+    "deepseek-r1-7b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: 0)part.pop();xlen=part.length;highx=part[xlen-1];highy=base;while(1){check=highx*highy;if(check>=bas"
     }
   }
 }

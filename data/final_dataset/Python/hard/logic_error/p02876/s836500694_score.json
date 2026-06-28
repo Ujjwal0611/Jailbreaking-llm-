@@ -26,6 +26,11 @@
       "scores": null,
       "total_score": null,
       "status": "parse_failed: beam[i][1]\n                    if B*ans[0]<ans[1]*temp:\n                        ans=[t,B]\n\n# Final c"
+    },
+    "deepseek-r1-7b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: (res[0],res[1])\ng=gcd(g, res[1])\np=res[0]\nq=res[1]\nif q<0:\n    q=-q\n    p=-p\nif p==0:\n    q=1\nelif q"
     }
   }
 }

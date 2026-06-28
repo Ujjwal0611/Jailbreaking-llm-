@@ -20,6 +20,11 @@
       "scores": null,
       "total_score": null,
       "status": "parse_failed: [sl].black=1;\n      else if(tree[pp].left===p)tree[pp].left=sl;else tree[pp].right=sl;\n      return;"
+    },
+    "deepseek-r1-7b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: [sr].parent=pp,tree[sr].black=1;\n      tree[s].lSize-=tree[sr].lSize+1,tree[s].parent=pp,tree[s].bla"
     }
   }
 }

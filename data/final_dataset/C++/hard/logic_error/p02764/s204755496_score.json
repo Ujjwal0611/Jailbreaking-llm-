@@ -20,6 +20,11 @@
       "scores": null,
       "total_score": null,
       "status": "parse_failed: 1.r*sin(a), c1.r*sin(a) * cos(t) - c1.r*cos(t)) * (c2.c-c1.c)/d)};\n}\n\n// --- Main Logic ---\n\n// The "
+    },
+    "deepseek-r1-7b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: (cross(A,B) < -EPS) return -EPS;\n        ans += cross(A,B)/2;\n    }\n    return ans;\n}\n\nreal distance"
     }
   }
 }

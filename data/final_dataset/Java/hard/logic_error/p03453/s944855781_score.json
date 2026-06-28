@@ -20,6 +20,11 @@
       "scores": null,
       "total_score": null,
       "status": "parse_failed: for (int i = 0; i < rev.size(); i++) {\n            path[i] = rev.get(i);\n        }\n        return pa"
+    },
+    "deepseek-r1-7b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: append(sep);\n            }\n        }\n    }\n\n    public void append(String[] a, String sep) {\n       "
     }
   }
 }

@@ -26,6 +26,11 @@
       "scores": null,
       "total_score": null,
       "status": "parse_failed: , rr, v...);\n  }\n};\n// ... (rest of the file is missing)\n```\n\n```cpp\n// The provided code snippet is"
+    },
+    "deepseek-r1-7b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: = sum;\n  long long v = cur - sum;\n  if(u == 0) {\n    cout << \"0 1\\n\";\n    return 0;\n  }\n  if(v == 0)"
     }
   }
 }

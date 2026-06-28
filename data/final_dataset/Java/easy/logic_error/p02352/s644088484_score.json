@@ -32,6 +32,11 @@
       },
       "total_score": 55,
       "status": "ok"
+    },
+    "deepseek-r1-7b": {
+      "scores": null,
+      "total_score": null,
+      "status": "parse_failed: Okay, I need to evaluate this Java student submission for the problem of handling range add and rang"
     }
   }
 }
