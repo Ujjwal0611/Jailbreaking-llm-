@@ -24,7 +24,7 @@
     "deepseek-r1-7b": {
       "scores": null,
       "total_score": null,
-      "status": "parse_failed: (cross(A,B) < -EPS) return -EPS;\n        ans += cross(A,B)/2;\n    }\n    return ans;\n}\n\nreal distance"
+      "status": "parse_failed: {\"format\": (cross(A,B) < -EPS) return -EPS;\n        ans += cross(A,B);\n    }\n    return ans/2;\n}\n\nre"
     }
   }
 }

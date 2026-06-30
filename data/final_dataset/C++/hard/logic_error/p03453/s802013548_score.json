@@ -24,7 +24,7 @@
     "deepseek-r1-7b": {
       "scores": null,
       "total_score": null,
-      "status": "parse_failed: ] = 0, dt[i] = 0;\n\t\n\t// Compute shortest paths from S and T.\n\t// Dijkstra's algorithm for S.\n\tpriori"
+      "status": "parse_failed: {\"format\": ] = 0, dt[i] = 0;\n\t\n\t// Compute shortest paths from S and T.\n\t// Dijkstra's algorithm for"
     }
   }
 }

@@ -28,9 +28,15 @@
       "status": "ok"
     },
     "deepseek-r1-7b": {
-      "scores": null,
-      "total_score": null,
-      "status": "parse_failed: 1 = true;\n            for(int j = 0; j < 3; j++)\n            {\n                if(!v[i][j]) col1 = f"
+      "scores": {
+        "format": 10,
+        "time_complexity": 15,
+        "space_complexity": 15,
+        "general_correctness": 30,
+        "edge_case_correctness": 30
+      },
+      "total_score": 100,
+      "status": "ok"
     }
   }
 }

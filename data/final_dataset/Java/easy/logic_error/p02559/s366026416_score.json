@@ -24,7 +24,7 @@
     "deepseek-r1-7b": {
       "scores": null,
       "total_score": null,
-      "status": "parse_failed: 0'));\n\t\t\tif (i >= 1000000) print((byte)(i / 1000000 % 10 + '0'));\n\t\t\tif (i >= 100000) print((byte)(i"
+      "status": "parse_failed: {\"format\": 0'));\n\t\t\tif (i >= 1000000) print((byte)(i / 1000000 % 10 + '0'));\n\t\t\tif (i >= 100000) pri"
     }
   }
 }

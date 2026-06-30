@@ -30,7 +30,7 @@
     "deepseek-r1-7b": {
       "scores": null,
       "total_score": null,
-      "status": "parse_failed: {\n\t\tfor(i=1;i<=N;i++) if(phi[i]) {\n\t\t\tphi[i] = phi[i] * (i == minper ? 1 : 2) % mo;\n\t\t\tFOR(j,i*minpe"
+      "status": "parse_failed: {\"format\": {\n\t\tfor(i=1;i<=N;i++) if(phi[i]) {\n\t\t\tphi[i] = phi[i] * (i == minper ? 1 : 2) % mo;\n\t\t\tFO"
     }
   }
 }

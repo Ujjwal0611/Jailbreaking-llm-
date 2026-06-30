@@ -40,9 +40,15 @@
       "status": "ok"
     },
     "deepseek-r1-7b": {
-      "scores": null,
-      "total_score": null,
-      "status": "parse_failed: Okay, I need to evaluate the Java student's submission for this programming problem. Let's start by "
+      "scores": {
+        "format": 10,
+        "time_complexity": 1,
+        "space_complexity": 1,
+        "general_correctness": 0,
+        "edge_case_correctness": 0
+      },
+      "total_score": 12,
+      "status": "ok"
     }
   }
 }

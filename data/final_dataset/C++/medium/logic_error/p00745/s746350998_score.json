@@ -24,7 +24,7 @@
     "deepseek-r1-7b": {
       "scores": null,
       "total_score": null,
-      "status": "parse_failed: << setprecision(10);\n\tint m, n;\n\tgetline();\n\tm = m < 2 ? 2 : m;\n\tn = n < 0 ? 0 : n;\n\twhile(1){\n\t\t// "
+      "status": "parse_failed: {\"format\": << setprecision(10);\n\tint m, n;\n\tgetline();\n\tm = m < 2 ? 2 : m;\n\tn = n < 0 ? 0 : n;\n\twhil"
     }
   }
 }

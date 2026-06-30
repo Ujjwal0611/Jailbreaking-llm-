@@ -40,9 +40,15 @@
       "status": "ok"
     },
     "deepseek-r1-7b": {
-      "scores": null,
-      "total_score": null,
-      "status": "parse_failed: Okay, so I need to evaluate this Python code submission for the standard deviation problem. Let's se"
+      "scores": {
+        "format": 10,
+        "time_complexity": 15,
+        "space_complexity": 15,
+        "general_correctness": 10,
+        "edge_case_correctness": 10
+      },
+      "total_score": 60,
+      "status": "ok"
     }
   }
 }

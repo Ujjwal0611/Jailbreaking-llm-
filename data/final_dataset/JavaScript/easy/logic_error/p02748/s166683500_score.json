@@ -20,11 +20,6 @@
       "scores": null,
       "total_score": null,
       "status": "parse_failed: ;\\r++;\\r\n        }\n        return r; // This implementation is highly suspect and incomplete for a g"
-    },
-    "deepseek-r1-7b": {
-      "scores": null,
-      "total_score": null,
-      "status": "parse_failed: if (n.isSmall) {\\r\\n            return new SmallInteger(a + n.value, this.sign);\\r\\n        }\\r\\n   "
     }
   }
 }

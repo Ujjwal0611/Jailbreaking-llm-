@@ -24,7 +24,7 @@
     "deepseek-r1-7b": {
       "scores": null,
       "total_score": null,
-      "status": "parse_failed: .adjList[cur2][nx].target;\n  }\n}\n   \nbool isGood(const vector<Segment> &S){\n    if (S.empty()) retur"
+      "status": "parse_failed: {\"format\": .adjList[cur2][nx].target;\n  }\n}\n   \nbool isGood(const vector<Segment> &S){\n    if (S.emp"
     }
   }
 }

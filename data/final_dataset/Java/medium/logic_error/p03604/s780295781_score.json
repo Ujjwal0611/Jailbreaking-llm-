@@ -30,7 +30,7 @@
     "deepseek-r1-7b": {
       "scores": null,
       "total_score": null,
-      "status": "parse_failed: {\n\t\t\t\t\t\tnf[i].add(u);\n\t\t\t\t\t}\n\t\t\t\t\tfor (int u : backward[i]) {\n\t\t\t\t\t\tnb[i].add(u);\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\tg"
+      "status": "parse_failed: {\"format\": {\n\t\t\t\t\t\tnf[i].add(u);\n\t\t\t\t\t}\n\t\t\t\t\tfor (int u : backward[i]) {\n\t\t\t\t\t\tnb[i].add(u);\n\t\t\t\t\t}\n"
     }
   }
 }

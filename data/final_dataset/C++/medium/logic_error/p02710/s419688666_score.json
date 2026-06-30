@@ -24,7 +24,7 @@
     "deepseek-r1-7b": {
       "scores": null,
       "total_score": null,
-      "status": "parse_failed: node = idx;\n        if (node >= nodecount) return unit;\n\n        if (ranges[node].first >= start && "
+      "status": "parse_failed: {\"format\": node = idx;\n        if (node >= nodecount) return unit;\n\n        if (ranges[node].first >"
     }
   }
 }

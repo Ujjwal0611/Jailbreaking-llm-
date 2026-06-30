@@ -24,7 +24,7 @@
     "deepseek-r1-7b": {
       "scores": null,
       "total_score": null,
-      "status": "parse_failed: [k+1]-hs_ccw[k+1+len];\n            xint h3=hs_cw[i+1]*basepow[len] - hs_cw[i+1+len];\n            xin"
+      "status": "parse_failed: {\"format\": [k+1]-hs_ccw[k+1+len];\n            xint h3=hs_cw[i+1]*basepow[len] - hs_cw[i+1+len];\n    "
     }
   }
 }

@@ -24,7 +24,7 @@
     "deepseek-r1-7b": {
       "scores": null,
       "total_score": null,
-      "status": "parse_failed: }\n\t}\n}\n\nOkay, I need to evaluate this Java code for a programming problem. The problem is about gene"
+      "status": "parse_failed: {\"format\": }\n\t}\n}\n\nIO is an instance of IO.\n</think>\n\nTo solve this problem, we need to generate a s"
     }
   }
 }

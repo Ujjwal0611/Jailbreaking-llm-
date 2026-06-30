@@ -34,9 +34,15 @@
       "status": "parse_failed: 1 = one_step_change_possibilities(position, possibilities, active_blocks)\n                possibilit"
     },
     "deepseek-r1-7b": {
-      "scores": null,
-      "total_score": null,
-      "status": "parse_failed: Okay, I need to evaluate this Python code submission for a programming problem. Let's see what the p"
+      "scores": {
+        "format": 10,
+        "time_complexity": 10,
+        "space_complexity": 10,
+        "general_correctness": 10,
+        "edge_case_correctness": 10
+      },
+      "total_score": 50,
+      "status": "ok"
     }
   }
 }

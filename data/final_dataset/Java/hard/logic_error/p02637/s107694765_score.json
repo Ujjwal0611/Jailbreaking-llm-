@@ -24,7 +24,7 @@
     "deepseek-r1-7b": {
       "scores": null,
       "total_score": null,
-      "status": "parse_failed: in) {\n\t\t\tthis.in = new FileInputStream(new File(in));\n\t\t}\n\n\t\tpublic final void setInputStream(InputS"
+      "status": "parse_failed: {\"format\": in) {\n\t\t\tthis.in = new FileInputStream(new File(in));\n\t\t}\n\n\t\tpublic final void setInputSt"
     }
   }
 }

@@ -20,11 +20,6 @@
       "scores": null,
       "total_score": null,
       "status": "parse_failed: int n)\n{\n    // Implementation omitted for brevity\n    return {};\n}\n\n// --- Main Logic ---\n\nvoid sol"
-    },
-    "deepseek-r1-7b": {
-      "scores": null,
-      "total_score": null,
-      "status": "parse_failed: {\n        a[y] = x;\n    }\n    else\n    {\n        a[x] = y;\n        size[y] += size[x];\n    }\n}\n\nvoid"
     }
   }
 }

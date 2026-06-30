@@ -36,7 +36,7 @@
     "deepseek-r1-7b": {
       "scores": null,
       "total_score": null,
-      "status": "parse_failed: this.x = ps[0].x;\n\t\t\tthis.y = ps[0].y;\n\t\t\tthis.body = 0;\n\t\t\tthis.c = 0;\n\t\t}\n\n\t\t// ... other methods "
+      "status": "parse_failed: {\"format\": this.x = ps[0].x;\n\t\t\tthis.y = ps[0].y;\n\t\t\tthis.body = 0;\n\t\t\tthis.c = 0;\n\t\t}\n\n\t\t// ... oth"
     }
   }
 }

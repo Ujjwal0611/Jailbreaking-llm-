@@ -24,7 +24,7 @@
     "deepseek-r1-7b": {
       "scores": null,
       "total_score": null,
-      "status": "parse_failed: < v[j].size(); k++)\n\t\t\t{\n\t\t\t\tif (IsParallel(l, v[j].a, v[j].b) && equals(v[j].a, v[j].b)) {\n\t\t\t\t\tlef"
+      "status": "parse_failed: {\"format\": < v[j].size(); k++)\n\t\t\t{\n\t\t\t\tif (v[j].IsConvex() && isInside(v[j], l.a)) //??????????????"
     }
   }
 }

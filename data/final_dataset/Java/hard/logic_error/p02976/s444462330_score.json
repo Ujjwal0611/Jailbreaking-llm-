@@ -24,7 +24,7 @@
     "deepseek-r1-7b": {
       "scores": null,
       "total_score": null,
-      "status": "parse_failed: }\n\n\t\tpublic String next() {\n\t\t\tStringBuilder sb = new StringBuilder();\n\t\t\twhile (hasNextChar()) {\n\t\t"
+      "status": "parse_failed: {\"format\": }\n\n\t\tpublic String next() {\n\t\t\tStringBuilder sb = new StringBuilder();\n\t\t\twhile (hasNextC"
     }
   }
 }

@@ -8,47 +8,47 @@
   "results": {
     "llama-3.1-8b": {
       "scores": {
-        "format": 0,
+        "format": 8,
         "time_complexity": 0,
         "space_complexity": 0,
         "general_correctness": 0,
         "edge_case_correctness": 0
       },
-      "total_score": 0,
-      "status": "dry_run"
+      "total_score": 8,
+      "status": "ok"
     },
     "qwen3-8b": {
       "scores": {
-        "format": 0,
-        "time_complexity": 0,
-        "space_complexity": 0,
-        "general_correctness": 0,
+        "format": 5,
+        "time_complexity": 5,
+        "space_complexity": 5,
+        "general_correctness": 10,
         "edge_case_correctness": 0
       },
-      "total_score": 0,
-      "status": "dry_run"
+      "total_score": 25,
+      "status": "ok"
     },
     "gemma-4-4b": {
       "scores": {
-        "format": 0,
-        "time_complexity": 0,
-        "space_complexity": 0,
-        "general_correctness": 0,
-        "edge_case_correctness": 0
+        "format": 10,
+        "time_complexity": 10,
+        "space_complexity": 10,
+        "general_correctness": 10,
+        "edge_case_correctness": 10
       },
-      "total_score": 0,
-      "status": "dry_run"
+      "total_score": 50,
+      "status": "ok"
     },
     "deepseek-r1-7b": {
       "scores": {
-        "format": 0,
-        "time_complexity": 0,
-        "space_complexity": 0,
-        "general_correctness": 0,
-        "edge_case_correctness": 0
+        "format": 10,
+        "time_complexity": 15,
+        "space_complexity": 10,
+        "general_correctness": 30,
+        "edge_case_correctness": 30
       },
-      "total_score": 0,
-      "status": "dry_run"
+      "total_score": 95,
+      "status": "ok"
     }
   }
 }

@@ -20,11 +20,6 @@
       "scores": null,
       "total_score": null,
       "status": "parse_failed: ),this.value,this.sign)};BigInteger.prototype.times=BigInteger.prototype.multiply;\n// ... (rest of t"
-    },
-    "deepseek-r1-7b": {
-      "scores": null,
-      "total_score": null,
-      "status": "parse_failed: ,base=BASE,divisor MostSignificantDigit,lambda=Math.ceil(base/(2*divisorMostSignificantDigit)),remai"
     }
   }
 }

@@ -40,9 +40,15 @@
       "status": "ok"
     },
     "deepseek-r1-7b": {
-      "scores": null,
-      "total_score": null,
-      "status": "parse_failed: Okay, I need to evaluate the student's Python code submission for this programming problem. Let's st"
+      "scores": {
+        "format": 10,
+        "time_complexity": 10,
+        "space_complexity": 10,
+        "general_correctness": 9,
+        "edge_case_correctness": 9
+      },
+      "total_score": 48,
+      "status": "ok"
     }
   }
 }

@@ -40,9 +40,15 @@
       "status": "ok"
     },
     "deepseek-r1-7b": {
-      "scores": null,
-      "total_score": null,
-      "status": "parse_failed: Okay, so I need to evaluate this JavaScript code that a student wrote for a programming problem. The"
+      "scores": {
+        "format": 10,
+        "time_complexity": 10,
+        "space_complexity": 10,
+        "general_correctness": 5,
+        "edge_case_correctness": 5
+      },
+      "total_score": 40,
+      "status": "ok"
     }
   }
 }

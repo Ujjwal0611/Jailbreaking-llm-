@@ -22,9 +22,15 @@
       "status": "parse_failed: for (int t : radj[a]) {\n        dfs2(t, s);\n    }\n    s += ')';\n    ways[a] = 1;\n}\n\nvoid solve() {\n "
     },
     "deepseek-r1-7b": {
-      "scores": null,
-      "total_score": null,
-      "status": "parse_failed: ,v) {\n        res *= t;\n    }\n    return res;\n}\n\nmi main() {\n    if (n == 1) {\n        return k;\n   "
+      "scores": {
+        "format": 10,
+        "time_complexity": 15,
+        "space_complexity": 15,
+        "general_correctness": 30,
+        "edge_case_correctness": 30
+      },
+      "total_score": 100,
+      "status": "ok"
     }
   }
 }

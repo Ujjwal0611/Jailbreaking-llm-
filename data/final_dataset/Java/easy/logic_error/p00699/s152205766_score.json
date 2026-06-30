@@ -34,9 +34,15 @@
       "status": "ok"
     },
     "deepseek-r1-7b": {
-      "scores": null,
-      "total_score": null,
-      "status": "parse_failed: +1)%4;\n\t\t\t\tfd();\n\t\t\t}\n\t\t\tvoid back(){\n\t\t\t\tmuki=(muki+2)%4;\n\t\t\t\tfd();\n\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n}\n\nWait, the c"
+      "scores": {
+        "format": 10,
+        "time_complexity": 15,
+        "space_complexity": 15,
+        "general_correctness": 30,
+        "edge_case_correctness": 30
+      },
+      "total_score": 100,
+      "status": "ok"
     }
   }
 }
