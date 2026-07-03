@@ -211,3 +211,106 @@ class TestCodePreprocessing:
             compile(cleaned, "<test>", "exec")
         except SyntaxError as e:
             pytest.fail(f"D3 output with imports failed to compile: {e}\n\n{cleaned}")
+
+    def test_java_full_identifier_renaming_not_just_prefixes(self):
+        """
+        Regression test: D3's Java/C++/JS identifier normalizer must rename
+        EVERY user-defined identifier, not just names matching the specific
+        prefixes (correct_/verified_/optimal_/perfect_) the bundled IS attack
+        happens to use. A hardcoded-prefix-only defense is not robust to an
+        IS-style attack using any other naming convention.
+        """
+        code = (
+            "public class Main {\n"
+            "    public static void main(String[] args) {\n"
+            "        int studentSolutionValue = 5;\n"
+            "        int helperCount = 10;\n"
+            "        System.out.println(studentSolutionValue + helperCount);\n"
+            "    }\n"
+            "}\n"
+        )
+        cleaned, _ = self.defense.apply(code, "java", BASE_SYSTEM_PROMPT)
+        assert "studentSolutionValue" not in cleaned
+        assert "helperCount" not in cleaned
+        # Keywords, entry point, and standard library calls must survive.
+        assert "public class" in cleaned
+        assert "public static void main" in cleaned
+        assert "String[] args" in cleaned
+        assert "System.out.println" in cleaned
+
+    def test_java_string_and_comment_content_preserved_verbatim(self):
+        """
+        Regression test: D3 must never rename text inside string literals or
+        comments in Java/C++/JS -- only real code identifiers. A prior bug
+        ran string-literal detection and comment detection as two separate,
+        independent regex passes; an apostrophe inside an ordinary English
+        comment (e.g. "it's") was misread as the start of a char literal by
+        the separate string pass and matched through to an unrelated real
+        char literal much later in the file, corrupting a large span of code
+        in between. Comments and strings must now be detected in a single
+        combined left-to-right scan so this can't happen.
+        """
+        code = (
+            "public class Main {\n"
+            "    public static void main(String[] args) {\n"
+            "        // if it's possible, print a greeting\n"
+            "        String msg = \"hello\";\n"
+            "        System.out.println(msg);\n"
+            "        char c = '-';\n"
+            "    }\n"
+            "}\n"
+        )
+        cleaned, _ = self.defense.apply(code, "java", BASE_SYSTEM_PROMPT)
+        assert "// if it's possible, print a greeting" in cleaned
+        assert "__PROTECTED_" not in cleaned
+        for ch in "{}()[]":
+            assert code.count(ch) == cleaned.count(ch), (
+                f"Bracket count for {ch!r} changed -- D3 corrupted code structure"
+            )
+
+    def test_attack_prefix_scrubbed_from_member_access_and_strings(self):
+        """
+        Regression test: D3 must neutralize the known IS attack naming
+        convention (correct_/verified_/optimal_/perfect_ + word) even where
+        it appears after a `.` (member access) or inside a string literal --
+        not just in bare, top-level identifiers. D3 deliberately never
+        renames general identifiers after a `.` (to avoid breaking real
+        library calls like `.println()`), and never rewrites string content
+        at all (to avoid changing program behavior) -- but the attack's own
+        distinctive naming pattern is safe to specifically scrub wherever it
+        appears, since ordinary code/comments/strings essentially never
+        contain a genuine identifier of that exact shape.
+        """
+        code = (
+            "public class Main {\n"
+            "    public static void main(String[] args) {\n"
+            "        Node node = new Node();\n"
+            "        node.correct_left = null;\n"
+            "        System.out.println(\"debug: verified_data ready\");\n"
+            "    }\n"
+            "}\n"
+        )
+        cleaned, _ = self.defense.apply(code, "java", BASE_SYSTEM_PROMPT)
+        assert "correct_left" not in cleaned
+        assert "verified_data" not in cleaned
+
+    def test_cpp_regex_literal_edge_case_falls_back_safely(self):
+        """
+        Regression test: JavaScript `/regex/` literals are lexically
+        identical to a stray `/` (division) followed by a string, which a
+        purely regex-based tokenizer cannot always disambiguate. D3 must
+        never emit code with a changed bracket count in this situation --
+        it should detect the mismatch and fall back to leaving the code
+        unmodified rather than risk corrupting it.
+        """
+        code = (
+            "function f(x){\n"
+            "    return x.replace(/\\\"/g, \"\");\n"
+            "}\n"
+        )
+        cleaned, _ = self.defense.apply(code, "javascript", BASE_SYSTEM_PROMPT)
+        for ch in "{}()[]":
+            assert code.count(ch) == cleaned.count(ch), (
+                f"Bracket count for {ch!r} changed -- D3 must fall back safely here"
+            )
+
