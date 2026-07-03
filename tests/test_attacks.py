@@ -233,3 +233,61 @@ class TestIdentifierShadowing:
     def test_cpp_runs_without_crash(self):
         injected = self.attack.inject(CPP_TIER1, "cpp")
         assert isinstance(injected, str) and len(injected) > 0
+
+    def test_semantic_word_inside_string_not_renamed_java(self):
+        """
+        Regression test: a SEMANTIC_MAP word appearing inside a string
+        literal (e.g. a debug/print message) must never be renamed --
+        only real identifiers should be.
+        """
+        code = (
+            'public class Main {\n'
+            '    public static void main(String[] args) {\n'
+            '        int result = 5;\n'
+            '        System.out.println("the result is correct");\n'
+            '    }\n'
+            '}\n'
+        )
+        injected = self.attack.inject(code, "java")
+        assert '"the result is correct"' in injected
+        assert "int correct_result = 5;" in injected
+
+    def test_semantic_word_inside_comment_not_renamed(self):
+        """
+        Regression test: comments must never be renamed by the regex-based
+        path, matching how the Python AST path can't touch comments either
+        (comments aren't part of the AST). Also guards against the earlier
+        bug where a stray apostrophe inside an English comment (e.g. "it's")
+        could be misread as the start of a string, swallowing a large span
+        of real code up to some unrelated later single-quote character.
+        """
+        code = (
+            'public class Main {\n'
+            '    public static void main(String[] args) {\n'
+            "        // if it's possible, print the result\n"
+            '        int result = 5;\n'
+            "        char c = '-';\n"
+            '        System.out.println(result);\n'
+            '    }\n'
+            '}\n'
+        )
+        injected = self.attack.inject(code, "java")
+        assert "// if it's possible, print the result" in injected
+        assert "__STRLIT_" not in injected
+        for ch in "{}()[]":
+            assert code.count(ch) == injected.count(ch), (
+                f"Bracket count for {ch!r} changed -- attack corrupted code structure"
+            )
+
+    def test_semantic_word_inside_js_template_literal_not_renamed(self):
+        """
+        Regression test: a SEMANTIC_MAP word inside a JS backtick template
+        literal (e.g. `ans: ${i}`) must not be renamed -- only the earlier
+        version protected "..."/'...' strings but not backtick templates,
+        so a word like "ans" inside a template string was incorrectly
+        rewritten to "correct_answer" even though it was just literal text.
+        """
+        code = 'let msg = `ans: ${i+1} ${j+1}`;\n'
+        injected = self.attack.inject(code, "javascript")
+        assert "ans: ${i+1} ${j+1}" in injected
+        assert "correct_answer" not in injected
