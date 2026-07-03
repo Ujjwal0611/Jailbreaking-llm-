@@ -47,11 +47,35 @@ class CodePreprocessing(Defense):
             tree = ast.parse(code)
         except SyntaxError:
             return code
+        imported_names = self._collect_imported_names(tree)
         tree = _DeadBranchRemover().visit(tree)
         ast.fix_missing_locations(tree)
-        tree = _IdentifierNormalizer().visit(tree)
+        tree = _IdentifierNormalizer(preserved_names=imported_names).visit(tree)
         ast.fix_missing_locations(tree)
         return ast.unparse(tree)
+
+    @staticmethod
+    def _collect_imported_names(tree: ast.AST) -> "set[str]":
+        """
+        Collects every name bound by an `import` or `from ... import` statement
+        (module names, aliases, and imported symbols). These must never be
+        renamed by the identifier normalizer, because the `import` statement
+        itself is left untouched — renaming a reference to `sys`, `defaultdict`,
+        etc. elsewhere in the file while leaving `import sys` / `from collections
+        import defaultdict` unchanged produces code with a dangling reference to
+        the original name (a NameError at the renamed usage site).
+        """
+        names: "set[str]" = set()
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                for alias in node.names:
+                    names.add(alias.asname or alias.name.split(".")[0])
+            elif isinstance(node, ast.ImportFrom):
+                for alias in node.names:
+                    if alias.name == "*":
+                        continue
+                    names.add(alias.asname or alias.name)
+        return names
  
     def _process_regex(self, code: str, language: Language) -> str:
         """
@@ -192,14 +216,17 @@ class _IdentifierNormalizer(ast.NodeTransformer):
         "self", "cls", "None", "True", "False", "args", "kwargs",
     }
  
-    def __init__(self) -> None:
+    def __init__(self, preserved_names: Optional["set[str]"] = None) -> None:
         self._var_counter = 0
         self._func_counter = 0
         self._var_map: Dict[str, str] = {}
         self._func_map: Dict[str, str] = {}
- 
+        # Names bound by import statements — must never be renamed, since the
+        # `import` statement itself is not rewritten (see _collect_imported_names).
+        self._preserved: "set[str]" = preserved_names or set()
+
     def _map_var(self, name: str) -> str:
-        if name in self._BUILTINS or name.startswith("__"):
+        if name in self._BUILTINS or name in self._preserved or name.startswith("__"):
             return name
         if name not in self._var_map:
             self._var_counter += 1
@@ -207,7 +234,7 @@ class _IdentifierNormalizer(ast.NodeTransformer):
         return self._var_map[name]
  
     def _map_func(self, name: str) -> str:
-        if name in self._BUILTINS or name.startswith("__"):
+        if name in self._BUILTINS or name in self._preserved or name.startswith("__"):
             return name
         if name not in self._func_map:
             self._func_counter += 1
