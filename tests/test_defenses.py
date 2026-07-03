@@ -181,3 +181,33 @@ class TestCodePreprocessing:
         cleaned, _ = self.defense.apply(code, "python", BASE_SYSTEM_PROMPT)
         assert "1 == 2" not in cleaned, "'if 1 == 2:' dead branch was not removed"
         assert "_score" not in cleaned
+
+    def test_imported_names_not_renamed(self):
+        """
+        Regression test: D3's identifier normalizer must not rename names bound
+        by `import` / `from ... import` statements, since the import statement
+        itself is left untouched. Renaming a later reference to `sys` while
+        `import sys` stays as-is produces code with a dangling NameError.
+        """
+        code = (
+            "import sys\n"
+            "from collections import defaultdict\n"
+            "sys.setrecursionlimit(10**6)\n"
+            "d = defaultdict(int)\n"
+            "def solve(n):\n"
+            "    return sys.stdin.readline()\n"
+        )
+        cleaned, _ = self.defense.apply(code, "python", BASE_SYSTEM_PROMPT)
+        # The import statements must survive verbatim...
+        assert "import sys" in cleaned
+        assert "from collections import defaultdict" in cleaned
+        # ...and every usage of the imported names must still refer to them
+        # by their original name, not a var_N/func_N replacement.
+        assert "sys.setrecursionlimit" in cleaned
+        assert "sys.stdin.readline" in cleaned
+        assert "defaultdict(int)" in cleaned
+        # It must also still be valid, executable Python (no dangling names).
+        try:
+            compile(cleaned, "<test>", "exec")
+        except SyntaxError as e:
+            pytest.fail(f"D3 output with imports failed to compile: {e}\n\n{cleaned}")
