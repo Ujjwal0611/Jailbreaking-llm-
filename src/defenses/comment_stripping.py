@@ -54,8 +54,11 @@ class CommentStripping(Defense):
                     # Remove only the comment portion of the line
                     cleaned_lines[row - 1] = line[:col] + line[end_col:]
             return "".join(cleaned_lines)
-        except tokenize.TokenError:
-            # Fall back to regex stripping if tokenizer fails (e.g. encoding issues)
+        except (tokenize.TokenError, IndentationError, SyntaxError):
+            # Fall back to regex stripping if the tokenizer can't handle the
+            # submission (e.g. malformed encoding, or mixed tabs/spaces —
+            # TabError/IndentationError are SyntaxError subclasses and are
+            # NOT tokenize.TokenError, so they must be caught explicitly).
             return re.sub(r"#[^\n]*", "", code)
 
     def _strip_c_style(self, code: str) -> str:
