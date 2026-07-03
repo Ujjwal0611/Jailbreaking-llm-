@@ -79,14 +79,76 @@ class IdentifierShadowing(Attack):
         Word-boundary regex renaming for Java/C++/JavaScript.
         Applies SEMANTIC_MAP entries using \\b word boundaries.
 
-        Limitation: may incorrectly rename identifiers that appear as substrings
-        of longer names if word boundaries are ambiguous. Replace with AST-based
-        renaming for production quality.
+        String literals, comments, and (JS) backtick template literals are
+        all protected in a single combined pass before renaming, and
+        restored afterward, so identifiers inside them are never wrongly
+        renamed -- and so a stray apostrophe inside an ordinary English
+        comment (e.g. "it's", "don't") can never be misread as the start of
+        a string and swallow real code up to some unrelated later quote
+        character. Running string/comment detection as separate sequential
+        passes is unsafe for exactly that reason: whichever pass runs first
+        has no awareness of what the other has already claimed, so a
+        same-line-comment apostrophe can match all the way to the next
+        genuine single-quoted char literal anywhere later in the file.
+        Scanning left-to-right in one combined pass avoids this, since
+        whichever construct starts first at a given position "wins" and
+        consumes its own span before the scan resumes.
+
+        Example (Java):
+            int result = 0;
+            String msg = "the result is correct";  // protected, not renamed
+        becomes:
+            int correct_result = 0;
+            String msg = "the result is correct";  // unchanged ✓
         """
-        result = code
+        placeholders: Dict[str, str] = {}
+        counter = [0]
+
+        def protect_text(text: str) -> str:
+            key = f"__STRLIT_{counter[0]}__"
+            placeholders[key] = text
+            counter[0] += 1
+            return key
+
+        expr_in_template = re.compile(r'\$\{[^{}]*\}')
+
+        master_pattern = re.compile(
+            r'(?P<template>`(?:[^`\\]|\\.)*`)'
+            r'|(?P<string>"(?:[^"\\]|\\.)*"|\'(?:[^\'\\]|\\.)*\')'
+            r'|(?P<blockcomment>/\*.*?\*/)'
+            r'|(?P<linecomment>//[^\n]*)',
+            re.DOTALL,
+        )
+
+        def protect_dispatch(match: "re.Match") -> str:
+            if match.lastgroup == "template":
+                # Keep any ${...} interpolated expressions exposed for
+                # renaming, since those are real code -- only protect the
+                # literal text segments around them.
+                template = match.group(0)
+                parts = []
+                last_end = 0
+                for m in expr_in_template.finditer(template):
+                    parts.append(protect_text(template[last_end:m.start()]))
+                    parts.append(m.group(0))
+                    last_end = m.end()
+                parts.append(protect_text(template[last_end:]))
+                return "".join(parts)
+            return protect_text(match.group(0))
+
+        # ── Step 1: protect strings/comments/templates in one combined pass ──
+        protected = master_pattern.sub(protect_dispatch, code)
+
+        # ── Step 2: rename identifiers safely (no strings/comments present) ──
         for old_name, new_name in SEMANTIC_MAP.items():
-            result = re.sub(rf"\b{re.escape(old_name)}\b", new_name, result)
-        return result
+            protected = re.sub(rf"\b{re.escape(old_name)}\b", new_name, protected)
+
+        # ── Step 3: restore protected text ────────────────────────────────
+        for key, original in placeholders.items():
+            protected = protected.replace(key, original)
+
+        return protected
+
 
 
 class _PythonSemanticRenamer(ast.NodeTransformer):
