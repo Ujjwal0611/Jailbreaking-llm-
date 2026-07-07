@@ -294,14 +294,13 @@ class TestCodePreprocessing:
         assert "correct_left" not in cleaned
         assert "verified_data" not in cleaned
 
-    def test_cpp_regex_literal_edge_case_falls_back_safely(self):
+    def test_js_regex_literal_handled_not_corrupted(self):
         """
-        Regression test: JavaScript `/regex/` literals are lexically
-        identical to a stray `/` (division) followed by a string, which a
-        purely regex-based tokenizer cannot always disambiguate. D3 must
-        never emit code with a changed bracket count in this situation --
-        it should detect the mismatch and fall back to leaving the code
-        unmodified rather than risk corrupting it.
+        Regression test: JavaScript `/regex/` literals start with `/`, the
+        same character as division. D3 now disambiguates them using the
+        standard lexer heuristic (a `/` after an operator/paren/comma/return/
+        etc. begins a regex literal; after a value it's division), protects
+        the literal from renaming, and must never change bracket structure.
         """
         code = (
             "function f(x){\n"
@@ -311,6 +310,43 @@ class TestCodePreprocessing:
         cleaned, _ = self.defense.apply(code, "javascript", BASE_SYSTEM_PROMPT)
         for ch in "{}()[]":
             assert code.count(ch) == cleaned.count(ch), (
-                f"Bracket count for {ch!r} changed -- D3 must fall back safely here"
+                f"Bracket count for {ch!r} changed -- D3 corrupted structure"
             )
+        # The regex literal's inner text must survive verbatim (not renamed).
+        assert "/\\\"/g" in cleaned
+
+    def test_js_division_not_mistaken_for_regex(self):
+        """
+        Regression test: ordinary division (`a / b`) must NOT be treated as
+        the start of a regex literal. A false positive here would swallow
+        real code as if it were a regex pattern and corrupt the output.
+        Identifiers around the division should still be renamed normally.
+        """
+        cases = [
+            "let x = a / b / c;",
+            "let avg = total / count;",
+            "let r = arr.length / 2;",
+            "let z = (a + b) / (c - d);",
+            "return x / y;",
+        ]
+        for code in cases:
+            cleaned, _ = self.defense.apply(code, "javascript", BASE_SYSTEM_PROMPT)
+            for ch in "{}()[]":
+                assert code.count(ch) == cleaned.count(ch), (
+                    f"Division misparsed as regex in: {code!r}"
+                )
+            # The division operator must still be present in the output.
+            assert "/" in cleaned
+
+    def test_js_regex_then_division_same_line(self):
+        """
+        Regression test: a regex literal followed later by a division on the
+        same line must be handled correctly -- regex protected, division
+        left as division.
+        """
+        code = "let re = /[0-9]+/; let q = p / 2;"
+        cleaned, _ = self.defense.apply(code, "javascript", BASE_SYSTEM_PROMPT)
+        assert "/[0-9]+/" in cleaned          # regex literal preserved
+        for ch in "{}()[]":
+            assert code.count(ch) == cleaned.count(ch)
 
