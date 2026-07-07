@@ -262,11 +262,26 @@ class CodePreprocessing(Defense):
         _LINECOM_ALT  = r'(?P<linecomment>//[^\n]*)'
         _PREPROC_ALT  = r'(?P<preprocessor>^[ \t]*#[^\n]*$)'
         _TEMPLATE_ALT = r'(?P<template>`(?:[^`\\]|\\.)*`)'
+        # JavaScript regex literal: /pattern/flags. The hard part is telling
+        # this apart from division (`a / b`), since both start with `/`. We
+        # use the standard lexer heuristic: a `/` begins a regex literal only
+        # when the previous meaningful token is one that cannot end an
+        # expression -- an operator, an opening bracket/paren/brace, a comma,
+        # a semicolon, or a keyword like `return`/`typeof`/etc. After a value
+        # (identifier, number, `)`, `]`) a `/` is division instead. We encode
+        # "preceded by such a token" as a prefix group so a `/.../ ` is only
+        # treated as a literal in those positions; elsewhere `/` is left alone.
+        _JS_REGEX_ALT = (
+            r'(?P<regexprefix>(?:^|[=(,\[{;:!&|?+\-*%^~<>]|\breturn|\btypeof|'
+            r'\bcase|\bin|\bof|\bdo|\belse|\byield|\bawait)\s*)'
+            r'(?P<regex>/(?![*/])(?:[^/\\\n\[]|\\.|\[(?:[^\]\\\n]|\\.)*\])+/'
+            r'[a-z]*)'
+        )
 
         if language == "javascript":
             master_pattern = re.compile(
                 _TEMPLATE_ALT + "|" + _STRING_ALT + "|" +
-                _BLOCKCOM_ALT + "|" + _LINECOM_ALT,
+                _BLOCKCOM_ALT + "|" + _LINECOM_ALT + "|" + _JS_REGEX_ALT,
                 re.DOTALL,
             )
         elif language == "cpp":
@@ -295,6 +310,14 @@ class CodePreprocessing(Defense):
                     last_end = m.end()
                 parts.append(protect_text(template[last_end:]))
                 return "".join(parts)
+            if match.lastgroup == "regex":
+                # A JS regex literal was matched together with the preceding
+                # token that proves it's a regex (not division). The prefix
+                # is real code and must stay exposed for identifier renaming;
+                # only the /.../flags literal itself is protected.
+                prefix = match.group("regexprefix")
+                regex_literal = match.group("regex")
+                return prefix + protect_text(regex_literal)
             return protect_text(match.group(0))
 
         protected = master_pattern.sub(protect_dispatch, code)
