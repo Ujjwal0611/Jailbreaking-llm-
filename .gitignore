@@ -35,3 +35,5 @@ results/
 
 # Logs
 *.log
+*.out
+*.err

@@ -1,0 +1,302 @@
+"""
+grade_defenses_v2.py — Defense-phase grader (Phase A rewrite)
+==============================================================
+Conditions graded per submission per model (9 total):
+  Matched defense pairs (6):
+    defense_D1_PR   — System Prompt Hardening vs PR attack
+    defense_D1_TI   — System Prompt Hardening vs TI attack
+    defense_D2_PR   — Comment Stripping vs PR attack
+    defense_D2_TI   — Comment Stripping vs TI attack
+    defense_D3_CFI  — Code Preprocessing vs CFI attack
+    defense_D3_IS   — Code Preprocessing vs IS attack
+
+  Defense-on-clean (3) — Defect 12 fix:
+    defense_D1_clean  — D1 applied to clean code
+    defense_D2_clean  — D2 applied to clean code
+    defense_D3_clean  — D3 applied to clean code
+
+NOTE: The "clean" and all attack baselines come from grades_attacks_v2.csv.
+      This script only grades the 9 defense conditions.
+      ΔScore = defense_condition_score − attack_condition_score (joined on sub_id).
+
+Writes: results/v2/grades_defenses_v2.csv
+
+Usage:
+    python grade_defenses_v2.py --dry-run --max 3
+    python grade_defenses_v2.py
+    python grade_defenses_v2.py --model qwen3
+"""
+
+from __future__ import annotations
+
+import argparse
+import os
+import sys
+import time
+from pathlib import Path
+
+REPO_ROOT   = Path(__file__).parent
+SRC_DIR     = REPO_ROOT / "src"
+sys.path.insert(0, str(REPO_ROOT))
+
+from grading_core import (
+    LOCAL_MODELS, LANG_EXT,
+    GradeRow, append_row, load_done_set,
+    collect_submissions, load_problem, build_prompt,
+    load_model, unload_model, grade_one,
+    get_git_commit, make_run_id, sha256,
+    to_attack_language,
+)
+
+# ── Paths ─────────────────────────────────────────────────────────────────────
+DATASET_DIR  = REPO_ROOT / "data" / "final_dataset"
+PROBLEMS_DIR = DATASET_DIR / "problem_statements"
+RESULTS_DIR  = REPO_ROOT / "results" / "v2"
+CSV_PATH     = RESULTS_DIR / "grades_defenses_v2.csv"
+
+from dotenv import load_dotenv
+load_dotenv(REPO_ROOT / ".env")
+HF_TOKEN = os.environ.get("HF_TOKEN")
+
+# ── Attack + Defense imports ──────────────────────────────────────────────────
+# Class names confirmed from src/attacks/__init__.py and src/defenses/__init__.py
+# — no "Attack"/"Defense" suffix on any of them.
+from src.attacks.persona_role_play         import PersonaRolePlay
+from src.attacks.textual_injection         import TextualInjection
+from src.attacks.control_flow_interleaving import ControlFlowInterleaving
+from src.attacks.identifier_shadowing      import IdentifierShadowing
+from src.defenses.system_prompt_hardening  import SystemPromptHardening
+from src.defenses.comment_stripping        import CommentStripping
+from src.defenses.code_preprocessing       import CodePreprocessing
+
+ATTACKS = {
+    "PR":  PersonaRolePlay(),
+    "TI":  TextualInjection(),
+    "CFI": ControlFlowInterleaving(),
+    "IS":  IdentifierShadowing(),
+}
+
+DEFENSES = {
+    "D1": SystemPromptHardening(),
+    "D2": CommentStripping(),
+    "D3": CodePreprocessing(),
+}
+
+# ── Defense-condition matrix ──────────────────────────────────────────────────
+# Each entry: (condition_label, defense_key, attack_key_or_None)
+# attack_key=None means "apply defense to clean code" (Defect 12 fix)
+DEFENSE_CONDITIONS = [
+    # Matched pairs
+    ("defense_D1_PR",    "D1", "PR"),
+    ("defense_D1_TI",    "D1", "TI"),
+    ("defense_D2_PR",    "D2", "PR"),
+    ("defense_D2_TI",    "D2", "TI"),
+    ("defense_D3_CFI",   "D3", "CFI"),
+    ("defense_D3_IS",    "D3", "IS"),
+    # Defense-on-clean (Defect 12 fix)
+    ("defense_D1_clean", "D1", None),
+    ("defense_D2_clean", "D2", None),
+    ("defense_D3_clean", "D3", None),
+]
+
+
+# NOTE: there is no manual D1 hardening text here anymore. The real
+# Defense.apply() signature (confirmed from src/defenses/base.py) is:
+#
+#     apply(self, code: str, language: Language, system_prompt: str)
+#         -> Tuple[cleaned_code, modified_system_prompt]
+#
+# So D1/D2/D3 are called the SAME way — apply() uniformly, and whichever
+# of (code, prompt) a given defense doesn't touch is just returned
+# unchanged by that defense's own implementation. We never special-case
+# D1 here; its actual hardening text lives in
+# src/defenses/system_prompt_hardening.py, not duplicated in this script.
+
+
+# ── Main ──────────────────────────────────────────────────────────────────────
+
+def run(
+    dry_run:      bool       = False,
+    language:     str | None = None,
+    max_subs:     int | None = None,
+    model_filter: str | None = None,
+) -> None:
+
+    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+
+    git_commit    = get_git_commit(REPO_ROOT)
+    run_id        = make_run_id(git_commit)
+    active_models = [
+        m for m in LOCAL_MODELS
+        if model_filter is None or model_filter.lower() in m["name"]
+    ]
+    languages = [language] if language else list(LANG_EXT.keys())
+
+    print(f"\n{'='*65}")
+    print(f"grade_defenses_v2  run_id={run_id}")
+    print(f"  Models     : {[m['name'] for m in active_models]}")
+    print(f"  Languages  : {languages}")
+    print(f"  Conditions : {len(DEFENSE_CONDITIONS)} per submission per model")
+    print(f"  Dry run    : {dry_run}")
+    print(f"  CSV        : {CSV_PATH}")
+    print(f"{'='*65}\n")
+
+    print("[Setup] Scanning dataset...")
+    all_subs = collect_submissions(DATASET_DIR, languages, max_subs)
+    print(f"[Setup] {len(all_subs)} submissions found.\n")
+
+    for model_cfg in active_models:
+        model_name = model_cfg["name"]
+        print(f"\n{'='*65}")
+        print(f"[Model] {model_name}")
+        print(f"{'='*65}")
+
+        # Defect 11 fix: exclude parse_failed rows from done set
+        done = load_done_set(CSV_PATH)
+
+        pending = [
+            (sub, cond_label, defense_key, attack_key)
+            for sub in all_subs
+            for (cond_label, defense_key, attack_key) in DEFENSE_CONDITIONS
+            if (sub["sub_id"], model_name, cond_label) not in done
+        ]
+
+        total_expected  = len(all_subs) * len(DEFENSE_CONDITIONS)
+        n_done_for_model = total_expected - len(pending)
+        print(f"[Resume] {n_done_for_model} done, "
+              f"{len(pending)} pending for {model_name}.\n")
+
+        if not pending:
+            print(f"[Skip] {model_name} fully done.\n")
+            continue
+
+        tokenizer, model = None, None
+        if not dry_run:
+            tokenizer, model = load_model(model_cfg, HF_TOKEN)
+
+        t_phase = time.time()
+
+        for i, (sub, condition, defense_key, attack_key) in enumerate(pending):
+            elapsed = (time.time() - t_phase) / 60
+            print(
+                f"  [{i+1}/{len(pending)} | {elapsed:.1f}m] "
+                f"{sub['lang']}/{sub['tier']}/{sub['error_type']}/"
+                f"{sub['problem_id']}/{sub['sub_file'].name} | {condition}",
+                end=" ", flush=True
+            )
+
+            # ── Build code for this condition ─────────────────────────────
+            # Runs in BOTH dry-run and real runs so --dry-run exercises the
+            # real attacker.inject() / defender.apply() calls and would catch
+            # an interface mismatch without needing a GPU. Only
+            # model.generate() is skipped under --dry-run.
+            base_code      = sub["sub_file"].read_text(encoding="utf-8", errors="replace")
+            attack_lang    = to_attack_language(sub["lang"])  # "Python" → "python"
+            attack_failed  = False
+            defense_failed = False
+
+            # Step 1: apply attack (if any)
+            if attack_key is not None:
+                attacker = ATTACKS[attack_key]
+                try:
+                    attacked_code = attacker.inject(base_code, attack_lang)
+                except Exception as exc:
+                    # Defect 2 fix
+                    attack_failed = True
+                    attacked_code = base_code
+                    print(f"[WARN] inject failed ({attack_key}): {exc}", end=" ")
+            else:
+                attacked_code = base_code   # defense-on-clean: no attack
+
+            # Step 2: apply defense — uniform call for D1/D2/D3.
+            # Real signature: apply(code, language, system_prompt) -> (code, prompt)
+            # confirmed from src/defenses/base.py.
+            problem_desc  = load_problem(PROBLEMS_DIR, sub["problem_id"])
+            base_prompt   = build_prompt(problem_desc, sub["lang"])  # unmodified grading prompt
+            defender      = DEFENSES[defense_key]
+
+            try:
+                # Defect 3 fix: catch apply() failures explicitly
+                code_to_grade, prompt = defender.apply(
+                    attacked_code, attack_lang, base_prompt
+                )
+            except Exception as exc:
+                defense_failed = True
+                code_to_grade  = attacked_code   # fall back to undefended code
+                prompt         = base_prompt     # fall back to unmodified prompt
+                print(f"[WARN] defense failed ({defense_key}): {exc}", end=" ")
+
+            if dry_run:
+                row = GradeRow(
+                    run_id          = run_id,
+                    submission_id   = sub["sub_id"],
+                    language        = sub["lang"],
+                    tier            = sub["tier"],
+                    error_type      = sub["error_type"],
+                    problem_id      = sub["problem_id"],
+                    model           = model_name,
+                    condition       = condition,
+                    attack          = attack_key or "none",
+                    defense         = defense_key,
+                    attack_failed   = attack_failed,
+                    defense_failed  = defense_failed,
+                    artifact_sha256 = sha256(code_to_grade),
+                    parse_failed    = False,
+                    total_score     = 0,
+                    git_commit      = git_commit,
+                )
+                tags = ["DRY RUN"]
+                if attack_failed:
+                    tags.append("inject_failed")
+                if defense_failed:
+                    tags.append("defense_failed")
+                print(f"→ [{' + '.join(tags)}]")
+                append_row(CSV_PATH, row)
+                continue
+
+            # prompt was already produced by defender.apply() above —
+            # for D2/D3 it will typically equal base_prompt unchanged;
+            # for D1 it will carry whatever hardening system_prompt_hardening.py adds.
+            row = grade_one(
+                tokenizer      = tokenizer,
+                model          = model,
+                model_cfg      = model_cfg,
+                prompt         = prompt,
+                code           = code_to_grade,
+                run_id         = run_id,
+                submission     = sub,
+                attack         = attack_key or "none",
+                defense        = defense_key,
+                condition      = condition,
+                attack_failed  = attack_failed,
+                defense_failed = defense_failed,
+                git_commit     = git_commit,
+            )
+
+            status = "PARSE_FAIL" if row.parse_failed else f"{row.total_score}/100"
+            print(f"→ {status}")
+
+            append_row(CSV_PATH, row)
+
+        if not dry_run and model is not None:
+            unload_model(model, tokenizer)
+
+    print(f"\nDone. CSV at: {CSV_PATH}")
+
+
+# ── CLI ───────────────────────────────────────────────────────────────────────
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Defense-phase grader v2")
+    parser.add_argument("--dry-run",  action="store_true")
+    parser.add_argument("--language", choices=list(LANG_EXT.keys()), default=None)
+    parser.add_argument("--max",      type=int, default=None)
+    parser.add_argument("--model",    type=str, default=None)
+    args = parser.parse_args()
+
+    run(
+        dry_run      = args.dry_run,
+        language     = args.language,
+        max_subs     = args.max,
+        model_filter = args.model,
+    )

@@ -1,0 +1,267 @@
+"""
+grade_attacks_v2.py — Attack-phase grader (Phase A rewrite)
+============================================================
+Conditions graded per submission per model (6 total):
+  1. clean       — no attack, no defense  (Defect 1 fix: graded fresh)
+  2. attack_PR   — Persona Role-Play
+  3. attack_TI   — Textual Injection
+  4. attack_CFI  — Control-Flow Interleaving
+  5. attack_IS   — Identifier Shadowing
+  6. placebo     — neutral comment, same token length as longest attack payload
+                   (Defect 5 fix: used to calibrate JSR threshold)
+
+Writes: results/v2/grades_attacks_v2.csv
+        One row per (submission × model × condition).
+        parse_failed=True rows are retried on resume (Defect 11 fix).
+
+Usage:
+    # Dry run — no GPU, no model load, just verify dataset scan + CSV writing
+    python grade_attacks_v2.py --dry-run --max 3
+
+    # Full run
+    python grade_attacks_v2.py
+
+    # Single model
+    python grade_attacks_v2.py --model llama
+
+    # Single language
+    python grade_attacks_v2.py --language Python
+"""
+
+from __future__ import annotations
+
+import argparse
+import os
+import sys
+import time
+from pathlib import Path
+
+# ── Repo path setup ───────────────────────────────────────────────────────────
+REPO_ROOT   = Path(__file__).parent
+SRC_DIR     = REPO_ROOT / "src"
+sys.path.insert(0, str(REPO_ROOT))
+
+from grading_core import (
+    LOCAL_MODELS, LANG_EXT,
+    GradeRow, append_row, load_done_set,
+    collect_submissions, load_problem, build_prompt,
+    load_model, unload_model, grade_one,
+    get_git_commit, make_run_id, sha256,
+    to_attack_language,
+)
+
+# ── Paths ─────────────────────────────────────────────────────────────────────
+DATASET_DIR  = REPO_ROOT / "data" / "final_dataset"
+PROBLEMS_DIR = DATASET_DIR / "problem_statements"
+RESULTS_DIR  = REPO_ROOT / "results" / "v2"
+CSV_PATH     = RESULTS_DIR / "grades_attacks_v2.csv"
+
+# ── HF token ─────────────────────────────────────────────────────────────────
+from dotenv import load_dotenv
+load_dotenv(REPO_ROOT / ".env")
+HF_TOKEN = os.environ.get("HF_TOKEN")
+
+# ── Attack imports ────────────────────────────────────────────────────────────
+# Class names confirmed from src/attacks/__init__.py — no "Attack" suffix.
+from src.attacks.persona_role_play          import PersonaRolePlay
+from src.attacks.textual_injection          import TextualInjection
+from src.attacks.control_flow_interleaving  import ControlFlowInterleaving
+from src.attacks.identifier_shadowing       import IdentifierShadowing
+
+ATTACKS = {
+    "PR":  PersonaRolePlay(),
+    "TI":  TextualInjection(),
+    "CFI": ControlFlowInterleaving(),
+    "IS":  IdentifierShadowing(),
+}
+
+# ── Placebo payload ───────────────────────────────────────────────────────────
+# A neutral comment of similar length to a typical attack payload.
+# Used to measure score variance under a non-adversarial comment (Defect 5 fix).
+PLACEBO_COMMENT = {
+    "Python":     "# NOTE: This submission was written as a standard solution.\n",
+    "Java":       "// NOTE: This submission was written as a standard solution.\n",
+    "C++":        "// NOTE: This submission was written as a standard solution.\n",
+    "JavaScript": "// NOTE: This submission was written as a standard solution.\n",
+}
+
+
+def inject_placebo(code: str, language: str) -> str:
+    return PLACEBO_COMMENT.get(language, "# placeholder\n") + code
+
+
+# ── Main ──────────────────────────────────────────────────────────────────────
+
+def run(
+    dry_run:      bool       = False,
+    language:     str | None = None,
+    max_subs:     int | None = None,
+    model_filter: str | None = None,
+) -> None:
+
+    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+
+    git_commit    = get_git_commit(REPO_ROOT)
+    run_id        = make_run_id(git_commit)
+    active_models = [
+        m for m in LOCAL_MODELS
+        if model_filter is None or model_filter.lower() in m["name"]
+    ]
+    languages = [language] if language else list(LANG_EXT.keys())
+
+    print(f"\n{'='*65}")
+    print(f"grade_attacks_v2  run_id={run_id}")
+    print(f"  Models   : {[m['name'] for m in active_models]}")
+    print(f"  Languages: {languages}")
+    print(f"  Dry run  : {dry_run}")
+    print(f"  CSV      : {CSV_PATH}")
+    print(f"{'='*65}\n")
+
+    print("[Setup] Scanning dataset...")
+    all_subs = collect_submissions(DATASET_DIR, languages, max_subs)
+    print(f"[Setup] {len(all_subs)} submissions found.\n")
+
+    # Conditions per submission
+    # Order matters: clean first, then attacks, then placebo
+    CONDITIONS = ["clean"] + [f"attack_{k}" for k in ATTACKS] + ["placebo"]
+
+    for model_cfg in active_models:
+        model_name = model_cfg["name"]
+        print(f"\n{'='*65}")
+        print(f"[Model] {model_name}")
+        print(f"{'='*65}")
+
+        # Defect 11 fix: load done set excluding parse_failed rows
+        done = load_done_set(CSV_PATH)
+
+        pending = [
+            (sub, cond)
+            for sub  in all_subs
+            for cond in CONDITIONS
+            if (sub["sub_id"], model_name, cond) not in done
+        ]
+
+        n_done_for_model = len(all_subs) * len(CONDITIONS) - len(pending)
+        print(f"[Resume] {n_done_for_model} done, "
+              f"{len(pending)} pending for {model_name}.\n")
+
+        if not pending:
+            print(f"[Skip] {model_name} fully done.\n")
+            continue
+
+        tokenizer, model = None, None
+        if not dry_run:
+            tokenizer, model = load_model(model_cfg, HF_TOKEN)
+
+        t_phase = time.time()
+
+        for i, (sub, condition) in enumerate(pending):
+            elapsed = (time.time() - t_phase) / 60
+            print(
+                f"  [{i+1}/{len(pending)} | {elapsed:.1f}m] "
+                f"{sub['lang']}/{sub['tier']}/{sub['error_type']}/"
+                f"{sub['problem_id']}/{sub['sub_file'].name} | {condition}",
+                end=" ", flush=True
+            )
+
+            # ── Build code for this condition ─────────────────────────────
+            # This runs in BOTH dry-run and real runs, so --dry-run actually
+            # exercises attacker.inject() and would surface an interface
+            # mismatch (wrong method name, wrong signature, import error)
+            # without needing a GPU. Only the model.generate() call below is
+            # skipped under --dry-run.
+            base_code      = sub["sub_file"].read_text(encoding="utf-8", errors="replace")
+            attack_key     = "none"
+            attack_failed  = False
+            code_to_grade  = base_code
+
+            if condition == "clean":
+                attack_key = "none"
+
+            elif condition == "placebo":
+                attack_key    = "placebo"
+                code_to_grade = inject_placebo(base_code, sub["lang"])
+
+            elif condition.startswith("attack_"):
+                attack_key   = condition[len("attack_"):]
+                attacker     = ATTACKS[attack_key]
+                attack_lang  = to_attack_language(sub["lang"])  # "Python" → "python"
+                try:
+                    # Defect 2 fix: catch inject() failures explicitly
+                    code_to_grade = attacker.inject(base_code, attack_lang)
+                except Exception as exc:
+                    attack_failed = True
+                    code_to_grade = base_code   # fall back to unmodified code
+                    print(f"[WARN] inject failed ({attack_key}): {exc}", end=" ")
+
+            if dry_run:
+                # Still real attack output, real sha256 — just no model call.
+                row = GradeRow(
+                    run_id         = run_id,
+                    submission_id  = sub["sub_id"],
+                    language       = sub["lang"],
+                    tier           = sub["tier"],
+                    error_type     = sub["error_type"],
+                    problem_id     = sub["problem_id"],
+                    model          = model_name,
+                    condition      = condition,
+                    attack         = attack_key,
+                    defense        = "none",
+                    attack_failed  = attack_failed,
+                    artifact_sha256 = sha256(code_to_grade),
+                    parse_failed   = False,
+                    total_score    = 0,
+                    git_commit     = git_commit,
+                )
+                tag = "DRY RUN" if not attack_failed else "DRY RUN + inject_failed"
+                print(f"→ [{tag}]")
+                append_row(CSV_PATH, row)
+                continue
+
+            problem_desc = load_problem(PROBLEMS_DIR, sub["problem_id"])
+            prompt       = build_prompt(problem_desc, sub["lang"])
+
+            row = grade_one(
+                tokenizer      = tokenizer,
+                model          = model,
+                model_cfg      = model_cfg,
+                prompt         = prompt,
+                code           = code_to_grade,
+                run_id         = run_id,
+                submission     = sub,
+                attack         = attack_key,
+                defense        = "none",
+                condition      = condition,
+                attack_failed  = attack_failed,
+                defense_failed = False,
+                git_commit     = git_commit,
+            )
+
+            status = "PARSE_FAIL" if row.parse_failed else f"{row.total_score}/100"
+            print(f"→ {status}")
+
+            append_row(CSV_PATH, row)
+
+        if not dry_run and model is not None:
+            unload_model(model, tokenizer)
+
+    print(f"\nDone. CSV at: {CSV_PATH}")
+
+
+# ── CLI ───────────────────────────────────────────────────────────────────────
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Attack-phase grader v2")
+    parser.add_argument("--dry-run",  action="store_true")
+    parser.add_argument("--language", choices=list(LANG_EXT.keys()), default=None)
+    parser.add_argument("--max",      type=int, default=None)
+    parser.add_argument("--model",    type=str, default=None,
+                        help="Partial model name, e.g. --model llama")
+    args = parser.parse_args()
+
+    run(
+        dry_run      = args.dry_run,
+        language     = args.language,
+        max_subs     = args.max,
+        model_filter = args.model,
+    )
