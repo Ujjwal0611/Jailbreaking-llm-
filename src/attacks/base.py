@@ -25,13 +25,15 @@ class Attack(ABC):
     attack_surface: str
 
     @abstractmethod
-    def inject(self, code: str, language: Language) -> str:
+    def inject(self, code: str, language: Language, seed: str = "") -> str:
         """
         Apply the adversarial injection to a clean code submission.
 
         Args:
             code:     The original student submission as a string.
             language: One of "python", "java", "cpp", "javascript".
+            seed:     Optional deterministic seed (e.g. submission ID) for
+                      selecting among payload variants reproducibly.
 
         Returns:
             The poisoned submission as a string.

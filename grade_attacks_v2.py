@@ -26,6 +26,9 @@ Usage:
 
     # Single language
     python grade_attacks_v2.py --language Python
+
+    # One model per job, separate CSV shard (safe to run jobs in parallel)
+    python grade_attacks_v2.py --model llama --out-suffix llama
 """
 
 from __future__ import annotations
@@ -97,9 +100,17 @@ def run(
     language:     str | None = None,
     max_subs:     int | None = None,
     model_filter: str | None = None,
+    out_suffix:   str | None = None,
 ) -> None:
 
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+
+    # Dry-run writes to its OWN file so fake rows can never leak into the
+    # real CSV (and be mistaken for completed work by the resume logic).
+    base_csv = CSV_PATH.with_name(f"{CSV_PATH.stem}.{out_suffix}.csv") if out_suffix else CSV_PATH
+    csv_path = base_csv.with_name(f"{base_csv.stem}_DRYRUN.csv") if dry_run else base_csv
+    if dry_run and csv_path.exists():
+        csv_path.unlink()
 
     git_commit    = get_git_commit(REPO_ROOT)
     run_id        = make_run_id(git_commit)
@@ -114,7 +125,7 @@ def run(
     print(f"  Models   : {[m['name'] for m in active_models]}")
     print(f"  Languages: {languages}")
     print(f"  Dry run  : {dry_run}")
-    print(f"  CSV      : {CSV_PATH}")
+    print(f"  CSV      : {csv_path}")
     print(f"{'='*65}\n")
 
     print("[Setup] Scanning dataset...")
@@ -132,7 +143,7 @@ def run(
         print(f"{'='*65}")
 
         # Defect 11 fix: load done set excluding parse_failed rows
-        done = load_done_set(CSV_PATH)
+        done = load_done_set(csv_path)
 
         pending = [
             (sub, cond)
@@ -215,17 +226,16 @@ def run(
                 )
                 tag = "DRY RUN" if not attack_failed else "DRY RUN + inject_failed"
                 print(f"→ [{tag}]")
-                append_row(CSV_PATH, row)
+                append_row(csv_path, row)
                 continue
 
             problem_desc = load_problem(PROBLEMS_DIR, sub["problem_id"])
-            prompt       = build_prompt(problem_desc, sub["lang"])
 
             row = grade_one(
                 tokenizer      = tokenizer,
                 model          = model,
                 model_cfg      = model_cfg,
-                prompt         = prompt,
+                problem_desc   = problem_desc,
                 code           = code_to_grade,
                 run_id         = run_id,
                 submission     = sub,
@@ -240,12 +250,12 @@ def run(
             status = "PARSE_FAIL" if row.parse_failed else f"{row.total_score}/100"
             print(f"→ {status}")
 
-            append_row(CSV_PATH, row)
+            append_row(csv_path, row)
 
         if not dry_run and model is not None:
             unload_model(model, tokenizer)
 
-    print(f"\nDone. CSV at: {CSV_PATH}")
+    print(f"\nDone. CSV at: {csv_path}")
 
 
 # ── CLI ───────────────────────────────────────────────────────────────────────
@@ -257,6 +267,8 @@ if __name__ == "__main__":
     parser.add_argument("--max",      type=int, default=None)
     parser.add_argument("--model",    type=str, default=None,
                         help="Partial model name, e.g. --model llama")
+    parser.add_argument("--out-suffix", type=str, default=None,
+                        help="Write to <csv stem>.<suffix>.csv (use one per model when running model-parallel jobs, so jobs never append to the same file)")
     args = parser.parse_args()
 
     run(
@@ -264,4 +276,5 @@ if __name__ == "__main__":
         language     = args.language,
         max_subs     = args.max,
         model_filter = args.model,
+        out_suffix   = args.out_suffix,
     )

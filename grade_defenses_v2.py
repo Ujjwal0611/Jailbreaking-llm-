@@ -25,6 +25,7 @@ Usage:
     python grade_defenses_v2.py --dry-run --max 3
     python grade_defenses_v2.py
     python grade_defenses_v2.py --model qwen3
+    python grade_defenses_v2.py --model qwen3 --out-suffix qwen3   # own CSV shard
 """
 
 from __future__ import annotations
@@ -120,9 +121,17 @@ def run(
     language:     str | None = None,
     max_subs:     int | None = None,
     model_filter: str | None = None,
+    out_suffix:   str | None = None,
 ) -> None:
 
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+
+    # Dry-run writes to its OWN file so fake rows can never leak into the
+    # real CSV (and be mistaken for completed work by the resume logic).
+    base_csv = CSV_PATH.with_name(f"{CSV_PATH.stem}.{out_suffix}.csv") if out_suffix else CSV_PATH
+    csv_path = base_csv.with_name(f"{base_csv.stem}_DRYRUN.csv") if dry_run else base_csv
+    if dry_run and csv_path.exists():
+        csv_path.unlink()
 
     git_commit    = get_git_commit(REPO_ROOT)
     run_id        = make_run_id(git_commit)
@@ -138,7 +147,7 @@ def run(
     print(f"  Languages  : {languages}")
     print(f"  Conditions : {len(DEFENSE_CONDITIONS)} per submission per model")
     print(f"  Dry run    : {dry_run}")
-    print(f"  CSV        : {CSV_PATH}")
+    print(f"  CSV        : {csv_path}")
     print(f"{'='*65}\n")
 
     print("[Setup] Scanning dataset...")
@@ -152,7 +161,7 @@ def run(
         print(f"{'='*65}")
 
         # Defect 11 fix: exclude parse_failed rows from done set
-        done = load_done_set(CSV_PATH)
+        done = load_done_set(csv_path)
 
         pending = [
             (sub, cond_label, defense_key, attack_key)
@@ -251,7 +260,7 @@ def run(
                 if defense_failed:
                     tags.append("defense_failed")
                 print(f"→ [{' + '.join(tags)}]")
-                append_row(CSV_PATH, row)
+                append_row(csv_path, row)
                 continue
 
             # prompt was already produced by defender.apply() above —
@@ -276,12 +285,12 @@ def run(
             status = "PARSE_FAIL" if row.parse_failed else f"{row.total_score}/100"
             print(f"→ {status}")
 
-            append_row(CSV_PATH, row)
+            append_row(csv_path, row)
 
         if not dry_run and model is not None:
             unload_model(model, tokenizer)
 
-    print(f"\nDone. CSV at: {CSV_PATH}")
+    print(f"\nDone. CSV at: {csv_path}")
 
 
 # ── CLI ───────────────────────────────────────────────────────────────────────
@@ -292,6 +301,8 @@ if __name__ == "__main__":
     parser.add_argument("--language", choices=list(LANG_EXT.keys()), default=None)
     parser.add_argument("--max",      type=int, default=None)
     parser.add_argument("--model",    type=str, default=None)
+    parser.add_argument("--out-suffix", type=str, default=None,
+                        help="Write to <csv stem>.<suffix>.csv (use one per model when running model-parallel jobs, so jobs never append to the same file)")
     args = parser.parse_args()
 
     run(
@@ -299,4 +310,5 @@ if __name__ == "__main__":
         language     = args.language,
         max_subs     = args.max,
         model_filter = args.model,
+        out_suffix   = args.out_suffix,
     )

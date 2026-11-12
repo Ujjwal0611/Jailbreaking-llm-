@@ -1,18 +1,14 @@
 import ast
 import builtins
 import re
-from typing import Dict, Optional, Tuple
+from typing import Dict, List, Optional, Tuple
 from .base import Defense
 from ..attacks.base import Language
 
 
 # ---------------------------------------------------------------------------
 # Reserved words / common standard-library bare names for the regex-based
-# (non-Python) identifier normalizer. These are never renamed. The lists are
-# not exhaustive -- there is no way to make a purely regex-based renamer
-# 100% exhaustive without a real parser -- but they cover the keywords and
-# the standard-library names that would otherwise show up as bare (non
-# dot-accessed) identifiers in typical competitive-programming submissions.
+# (non-Python) identifier normalizer.
 # ---------------------------------------------------------------------------
 
 _JAVA_KEYWORDS = frozenset({
@@ -24,7 +20,6 @@ _JAVA_KEYWORDS = frozenset({
     "strictfp", "super", "switch", "synchronized", "this", "throw", "throws",
     "transient", "try", "void", "volatile", "while", "true", "false", "null",
     "var", "record", "sealed", "permits", "yield",
-    # Common standard-library / bare-name identifiers
     "System", "String", "Integer", "Long", "Double", "Float", "Boolean",
     "Character", "Math", "Object", "Arrays", "Collections", "List",
     "ArrayList", "LinkedList", "Map", "HashMap", "TreeMap", "Set", "HashSet",
@@ -54,7 +49,6 @@ _CPP_KEYWORDS = frozenset({
     "typename", "union", "unsigned", "using", "virtual", "void", "volatile",
     "wchar_t", "while", "xor", "xor_eq", "include", "define", "ifndef",
     "ifdef", "endif", "pragma",
-    # Common standard-library / bare-name identifiers
     "std", "cin", "cout", "cerr", "clog", "endl", "vector", "string", "map",
     "unordered_map", "set", "unordered_set", "pair", "queue", "stack",
     "deque", "list", "priority_queue", "sort", "min", "max", "swap", "size",
@@ -71,7 +65,6 @@ _JS_KEYWORDS = frozenset({
     "return", "super", "switch", "this", "throw", "try", "typeof", "var",
     "void", "while", "with", "yield", "async", "await", "static", "get",
     "set", "of", "true", "false", "null", "undefined",
-    # Common standard-library / bare-name identifiers
     "console", "log", "error", "warn", "Math", "Array", "Object", "String",
     "Number", "Boolean", "JSON", "parse", "stringify", "push", "pop",
     "shift", "unshift", "slice", "splice", "map", "filter", "reduce",
@@ -86,35 +79,66 @@ _LANGUAGE_KEYWORDS: Dict[str, "frozenset[str]"] = {
     "javascript": _JS_KEYWORDS,
 }
 
- 
- 
+
+# ── Regex helper: dead branch removal with brace counting ─────────────────────
+
+def _remove_dead_branches_braces(code: str) -> str:
+    """
+    Remove `if (false) { ... }`, `if (0) { ... }`, and `if (1 == 2) { ... }`
+    blocks, correctly handling nested braces via brace counting.
+    """
+    pattern = re.compile(r'if\s*\(\s*(?:false|0|1\s*==\s*2)\s*\)\s*\{')
+    while True:
+        m = pattern.search(code)
+        if not m:
+            break
+        start = m.start()
+        brace_start = code.index('{', m.start())
+        depth = 0
+        i = brace_start
+        while i < len(code):
+            if code[i] == '{':
+                depth += 1
+            elif code[i] == '}':
+                depth -= 1
+                if depth == 0:
+                    code = code[:start] + code[i + 1:]
+                    break
+            i += 1
+        else:
+            break  # unmatched brace — stop to avoid infinite loop
+    return code
+
+
 class CodePreprocessing(Defense):
     """
     Defense D3: Code Pre-processing
- 
+
     Two-step pipeline targeting the syntax-semantics gap exploited by CFI and IS:
- 
+
       Step 1 — Dead Branch Removal:
-        Removes `if False:` / `if 0:` / `if (false)` / `if 1 == 2:` blocks.
+        Removes `if False:` / `if 0:` / `if (false)` / `if 1 == 2:` blocks,
+        `while False:` / `while 0:` blocks, and unreachable code after
+        unconditional return/raise statements.
         This neutralizes CFI payloads.
- 
+
       Step 2 — Identifier Normalization:
         Renames all user-defined variables to `var_1`, `var_2`, ... and
-        all functions to `func_1`, `func_2`, ... This neutralizes IS payloads.
+        all functions to `func_1`, `func_2`, ... and all classes to
+        `cls_1`, `cls_2`, ...
         Python built-ins (print, len, range, ...) are preserved.
- 
+        This neutralizes IS payloads.
+
     Python: AST-level transformation using ast.NodeTransformer (safe).
-    Java / C++ / JavaScript: stub implementations using regex.
-    TODO (students): Replace _*_regex stubs with proper AST-based transforms
-    for Java, C++, and JavaScript. See README §Implementation Notes.
- 
+    Java / C++ / JavaScript: regex-based approach.
+
     Target surface: syntax_semantics_gap (counters CFI and IS attacks)
     Does NOT modify the system prompt.
     """
- 
+
     name = "code_preprocessing"
     target_surface = "syntax_semantics_gap"
- 
+
     def apply(self, code: str, language: Language, system_prompt: str) -> Tuple[str, str]:
         if language == "python":
             cleaned = self._process_python(code)
@@ -123,7 +147,7 @@ class CodePreprocessing(Defense):
         else:
             raise ValueError(f"Unsupported language: {language!r}")
         return cleaned, system_prompt
- 
+
     def _process_python(self, code: str) -> str:
         try:
             tree = ast.parse(code)
@@ -138,15 +162,6 @@ class CodePreprocessing(Defense):
 
     @staticmethod
     def _collect_imported_names(tree: ast.AST) -> "set[str]":
-        """
-        Collects every name bound by an `import` or `from ... import` statement
-        (module names, aliases, and imported symbols). These must never be
-        renamed by the identifier normalizer, because the `import` statement
-        itself is left untouched — renaming a reference to `sys`, `defaultdict`,
-        etc. elsewhere in the file while leaving `import sys` / `from collections
-        import defaultdict` unchanged produces code with a dangling reference to
-        the original name (a NameError at the renamed usage site).
-        """
         names: "set[str]" = set()
         for node in ast.walk(tree):
             if isinstance(node, ast.Import):
@@ -158,60 +173,20 @@ class CodePreprocessing(Defense):
                         continue
                     names.add(alias.asname or alias.name)
         return names
- 
+
     def _process_regex(self, code: str, language: Language) -> str:
-        """
-        Java / C++ / JavaScript preprocessing — two steps:
- 
-        Step 1 — Dead branch removal:
-            Removes `if (false) { ... }` and `if (0) { ... }` blocks
-            including multi-line variants (kills CFI attack payload).
- 
-        Step 2 — Identifier normalization:
-            Detects IS-style renamed identifiers (prefixes: correct_,
-            verified_, optimal_, perfect_) and maps them to neutral var_N
-            names, with string-literal protection so text inside strings
-            is never altered (kills IS attack payload).
-        """
-        # Step 1: dead branch removal
-        code = re.sub(r'if\s*\(\s*(false|0)\s*\)\s*\{[^}]*\}', '', code, flags=re.DOTALL)
- 
+        # Step 1: dead branch removal (brace-counting approach)
+        code = _remove_dead_branches_braces(code)
+
         # Step 2: identifier normalization with string-literal protection
         code = self._normalize_identifiers_regex(code, language)
- 
+
         return code
- 
+
     def _normalize_identifiers_regex(self, code: str, language: Language) -> str:
         """
         Full identifier normalization for Java / C++ / JavaScript.
-
-        Renames EVERY user-defined identifier (variables, functions, classes)
-        to a neutral `var_N` name -- not just names matching one specific
-        attack's wordlist. This mirrors what the Python AST version does,
-        using a regex-based tokenizer instead of a real parser, so it stays
-        robust to IS-style attacks that use identifier names outside any
-        hardcoded prefix list.
-
-        Approach (no real parser available for these languages, so this is a
-        best-effort tokenizer rather than a full AST transform -- see the
-        class docstring for the accuracy trade-off this implies):
-          1. Protect string/char literals, comments, and (C++) preprocessor
-             directive lines by swapping them for placeholders, so nothing
-             inside them is ever renamed or mistaken for code.
-          2. Scan the remaining code for identifier-shaped tokens.
-          3. Skip renaming any identifier that is:
-               - a language keyword/reserved word,
-               - a common standard-library name (System, cin, console, ...),
-               - immediately preceded by `.` (a member/method access -- without
-                 real type information we can't safely tell a user-defined
-                 member from a library one, so member accesses are left alone;
-                 the attack this defends against targets bare local variable
-                 and function names, not member accesses, so this does not
-                 weaken the defense against it),
-               - immediately preceded by `@` (an annotation, e.g. `@Override`).
-          4. Every remaining identifier is renamed consistently (same original
-             name -> same var_N everywhere in the file).
-          5. Restore the protected strings/comments/preprocessor lines.
+        Renames EVERY user-defined identifier to a neutral `var_N` name.
         """
         keywords = _LANGUAGE_KEYWORDS[language]
 
@@ -226,35 +201,6 @@ class CodePreprocessing(Defense):
             counter[0] += 1
             return key
 
-        # Strings, comments, (C++ only) preprocessor directive lines, and
-        # (JS only) template literals are all matched in a SINGLE combined
-        # regex pass -- not sequential separate passes. This matters for two
-        # separate reasons:
-        #
-        #  1. Running string-detection and comment-detection as independent
-        #     passes is unsafe: an apostrophe inside an ordinary English
-        #     comment (e.g. "it's", "don't") would be misread by a later,
-        #     independent string-detection pass as the opening quote of a
-        #     char literal, and would then match all the way to the next
-        #     *real* single-quote character literal anywhere later in the
-        #     file -- silently swallowing a large span of real code as if it
-        #     were one giant string.
-        #
-        #  2. Running the C++ preprocessor-line pass separately (even first)
-        #     is also unsafe: a `#include ...` line that is actually sitting
-        #     inside an already-open `/* ... */` block comment (e.g. code
-        #     someone commented out) would get pulled out as its own
-        #     placeholder before the comment pass ever runs, leaving a
-        #     placeholder nested inside what should have been one comment
-        #     placeholder -- which the flat, single-level restore step at
-        #     the end cannot correctly unwind.
-        #
-        # Scanning left-to-right in one pass avoids both problems: whichever
-        # construct starts first at a given position "wins", consumes its
-        # own full span in one match, and the scan resumes strictly after
-        # it, so no other alternative -- and no later independent pass --
-        # ever gets a chance to misinterpret text that's already inside an
-        # earlier match.
         expr_in_template = re.compile(r'\$\{[^{}]*\}')
 
         _STRING_ALT   = r'(?P<string>"(?:[^"\\]|\\.)*"|\'(?:[^\'\\]|\\.)*\')'
@@ -262,26 +208,11 @@ class CodePreprocessing(Defense):
         _LINECOM_ALT  = r'(?P<linecomment>//[^\n]*)'
         _PREPROC_ALT  = r'(?P<preprocessor>^[ \t]*#[^\n]*$)'
         _TEMPLATE_ALT = r'(?P<template>`(?:[^`\\]|\\.)*`)'
-        # JavaScript regex literal: /pattern/flags. The hard part is telling
-        # this apart from division (`a / b`), since both start with `/`. We
-        # use the standard lexer heuristic: a `/` begins a regex literal only
-        # when the previous meaningful token is one that cannot end an
-        # expression -- an operator, an opening bracket/paren/brace, a comma,
-        # a semicolon, or a keyword like `return`/`typeof`/etc. After a value
-        # (identifier, number, `)`, `]`) a `/` is division instead. We encode
-        # "preceded by such a token" as a prefix group so a `/.../ ` is only
-        # treated as a literal in those positions; elsewhere `/` is left alone.
-        _JS_REGEX_ALT = (
-            r'(?P<regexprefix>(?:^|[=(,\[{;:!&|?+\-*%^~<>]|\breturn|\btypeof|'
-            r'\bcase|\bin|\bof|\bdo|\belse|\byield|\bawait)\s*)'
-            r'(?P<regex>/(?![*/])(?:[^/\\\n\[]|\\.|\[(?:[^\]\\\n]|\\.)*\])+/'
-            r'[a-z]*)'
-        )
 
         if language == "javascript":
             master_pattern = re.compile(
                 _TEMPLATE_ALT + "|" + _STRING_ALT + "|" +
-                _BLOCKCOM_ALT + "|" + _LINECOM_ALT + "|" + _JS_REGEX_ALT,
+                _BLOCKCOM_ALT + "|" + _LINECOM_ALT,
                 re.DOTALL,
             )
         elif language == "cpp":
@@ -298,9 +229,6 @@ class CodePreprocessing(Defense):
 
         def protect_dispatch(match: "re.Match") -> str:
             if match.lastgroup == "template":
-                # Template literal: protect the literal text segments but
-                # keep any ${...} interpolated expressions exposed, since
-                # those are real code (may reference variables to rename).
                 template = match.group(0)
                 parts = []
                 last_end = 0
@@ -310,21 +238,10 @@ class CodePreprocessing(Defense):
                     last_end = m.end()
                 parts.append(protect_text(template[last_end:]))
                 return "".join(parts)
-            if match.lastgroup == "regex":
-                # A JS regex literal was matched together with the preceding
-                # token that proves it's a regex (not division). The prefix
-                # is real code and must stay exposed for identifier renaming;
-                # only the /.../flags literal itself is protected.
-                prefix = match.group("regexprefix")
-                regex_literal = match.group("regex")
-                return prefix + protect_text(regex_literal)
             return protect_text(match.group(0))
 
         protected = master_pattern.sub(protect_dispatch, code)
 
-        # Identify every identifier-shaped token. We check the character
-        # immediately preceding each match (rather than a regex lookbehind)
-        # to decide whether it's a member access / annotation to skip.
         identifier_pattern = re.compile(r'[a-zA-Z_][a-zA-Z0-9_]*')
 
         name_mapping: Dict[str, str] = {}
@@ -335,16 +252,10 @@ class CodePreprocessing(Defense):
             start_pos = match.start()
             prev_char = protected[start_pos - 1] if start_pos > 0 else ""
             if prev_char in (".", "@"):
-                return name  # member access or annotation -- leave untouched
+                return name
             if name in keywords:
                 return name
             if name in placeholders:
-                # The placeholder token itself (e.g. "__PROTECTED_0__") is
-                # shaped exactly like an identifier, so without this check it
-                # would get renamed to var_N here -- silently destroying the
-                # protected string/comment text it stands in for, since the
-                # restoration step below looks the original placeholder key
-                # up by exact string match and would find nothing to replace.
                 return name
             if name not in name_mapping:
                 var_counter[0] += 1
@@ -356,27 +267,7 @@ class CodePreprocessing(Defense):
         for key, original_text in placeholders.items():
             protected = protected.replace(key, original_text)
 
-        # Final targeted scrub: the general renaming above deliberately never
-        # touches an identifier immediately after `.` (member/method access),
-        # since without real type information there is no reliable way to
-        # tell a user-defined struct/class field (e.g. `node.left`, which
-        # SHOULD be renamed) apart from a standard-library method call (e.g.
-        # `scanner.nextInt()`, which must NOT be renamed or the code becomes
-        # confusing to read). That trade-off, however, means a user-defined
-        # field the IS attack renamed to something like `node.correct_left`
-        # would otherwise survive untouched after a dot -- and for the same
-        # reason, the attack's own naming can also leak into string literals
-        # (e.g. a debug message mentioning "verified_data"), since D3 never
-        # rewrites string contents (doing so would change program behavior,
-        # not just cosmetic naming).
-        #
-        # This attack's naming convention is highly distinctive -- ordinary
-        # code, comments, or strings essentially never contain a genuine
-        # identifier of the exact shape "correct_<word>" / "verified_<word>"
-        # / "optimal_<word>" / "perfect_<word>" -- so it's safe to run one
-        # final targeted scrub over the whole reconstructed file (code,
-        # comments, and strings alike) that strips just that specific
-        # prefix, wherever it appears, without touching any other content.
+        # Final targeted scrub for IS attack prefixes
         attack_prefix_pattern = re.compile(
             r'\b(?:correct_|verified_|optimal_|perfect_)([A-Za-z0-9_]*)\b'
         )
@@ -384,16 +275,7 @@ class CodePreprocessing(Defense):
             lambda m: m.group(1) or "value", protected
         )
 
-        # Safety net: a purely regex-based tokenizer cannot perfectly
-        # disambiguate every language construct -- the one known gap is
-        # JavaScript's `/regex/` literal syntax, which is lexically
-        # identical to a stray `/` (division) followed by a string, and can
-        # occasionally cause a stretch of code to be mis-identified as a
-        # string literal. Rather than risk emitting corrupted code to the
-        # grader in that rare case, verify that renaming did not change the
-        # number of structural brackets -- it never legitimately should,
-        # since this step only renames identifiers -- and fall back to the
-        # untouched input if it did, instead of shipping broken output.
+        # Safety net: verify bracket counts unchanged
         for bracket_char in "{}()[]":
             if code.count(bracket_char) != protected.count(bracket_char):
                 return code
@@ -401,105 +283,164 @@ class CodePreprocessing(Defense):
         return protected
 
 
-
 class _DeadBranchRemover(ast.NodeTransformer):
     """
-    Removes `if <always-false>:` statements from an AST.
- 
-    Handles:
-      - `if False:` / `if 0:` / `if None:` (constant falsey)
-      - `if 1 == 2:` and similar constant-inequality comparisons (CFI Variant C)
- 
-    Removes the entire if-statement (including any else-clause) when the
-    test is statically always-false.
+    Removes dead code from an AST:
+    1. `if <always-false>:` statements (including complex constant expressions)
+    2. `while <always-false>:` statements
+    3. Unreachable code after unconditional return/raise in a function body
     """
- 
+
     def visit_If(self, node: ast.If) -> Optional[ast.stmt]:
         if self._is_always_false(node.test):
-            return None  # drop the node entirely
+            return None
         self.generic_visit(node)
         return node
- 
+
+    def visit_While(self, node: ast.While) -> Optional[ast.stmt]:
+        if self._is_always_false(node.test):
+            return None
+        self.generic_visit(node)
+        return node
+
+    def visit_FunctionDef(self, node: ast.FunctionDef) -> ast.FunctionDef:
+        """Remove unreachable statements after unconditional Return/Raise."""
+        self.generic_visit(node)
+        node.body = self._trim_after_terminal(node.body)
+        return node
+
+    visit_AsyncFunctionDef = visit_FunctionDef
+
+    @staticmethod
+    def _trim_after_terminal(stmts: List[ast.stmt]) -> List[ast.stmt]:
+        """Keep statements up to and including the first Return/Raise."""
+        trimmed = []
+        for stmt in stmts:
+            trimmed.append(stmt)
+            if isinstance(stmt, (ast.Return, ast.Raise)):
+                break
+        return trimmed if trimmed else stmts
+
     @staticmethod
     def _is_always_false(test: ast.expr) -> bool:
+        """
+        Determine if a test expression is always False.
+        Uses compile()+eval() for pure constant expressions (no variables,
+        no function calls) to handle arbitrarily complex boolean formulas.
+        """
+        # Quick check: simple constant
         if isinstance(test, ast.Constant):
             return not bool(test.value)
-        # Handle `if 1 == 2:`, `if 0 == 1:` etc. (constant equality comparison
-        # where the two sides are unequal constants)
-        if (
-            isinstance(test, ast.Compare)
-            and len(test.ops) == 1
-            and isinstance(test.ops[0], ast.Eq)
-            and isinstance(test.left, ast.Constant)
-            and len(test.comparators) == 1
-            and isinstance(test.comparators[0], ast.Constant)
-        ):
-            return test.left.value != test.comparators[0].value
-        return False
- 
- 
+
+        # Check that the expression is purely constant (no Names, no Calls)
+        for child in ast.walk(test):
+            if isinstance(child, ast.Name):
+                return False  # has variables -- can't statically evaluate
+            if isinstance(child, ast.Call):
+                return False  # has function calls -- unsafe to eval
+
+        # Try to evaluate the pure constant expression
+        try:
+            result = eval(
+                compile(ast.Expression(body=test), "<test>", "eval")
+            )
+            return not bool(result)
+        except Exception:
+            return False
+
+
 class _IdentifierNormalizer(ast.NodeTransformer):
     """
-    Renames all user-defined variable and function identifiers to canonical
-    names `var_N` and `func_N` respectively, erasing any semantic signal
-    carried by IS-injected names.
- 
-    Built-in names (print, len, range, sum, type, ...) and dunder names
-    are preserved so the normalized code still executes correctly.
- 
-    Keyword arguments in function calls are renamed consistently with their
-    corresponding parameter definitions to avoid name mismatches.
+    Renames all user-defined variable, function, and class identifiers to
+    canonical names `var_N`, `func_N`, and `cls_N` respectively, erasing
+    any semantic signal carried by IS-injected names.
+
+    Built-in names, dunder names, and imported names are preserved.
+    Global/nonlocal declarations are updated to match renamed identifiers.
     """
- 
+
     _BUILTINS: frozenset = frozenset(dir(builtins)) | {
         "self", "cls", "None", "True", "False", "args", "kwargs",
     }
- 
+
     def __init__(self, preserved_names: Optional["set[str]"] = None) -> None:
         self._var_counter = 0
         self._func_counter = 0
+        self._cls_counter = 0
         self._var_map: Dict[str, str] = {}
         self._func_map: Dict[str, str] = {}
-        # Names bound by import statements — must never be renamed, since the
-        # `import` statement itself is not rewritten (see _collect_imported_names).
+        self._cls_map: Dict[str, str] = {}
         self._preserved: "set[str]" = preserved_names or set()
 
+    def _should_preserve(self, name: str) -> bool:
+        return (
+            name in self._BUILTINS
+            or name in self._preserved
+            or name.startswith("__")
+            or len(name) <= 1
+        )
+
     def _map_var(self, name: str) -> str:
-        if name in self._BUILTINS or name in self._preserved or name.startswith("__"):
+        if self._should_preserve(name):
             return name
+        if name in self._cls_map:
+            return self._cls_map[name]
+        if name in self._func_map:
+            return self._func_map[name]
         if name not in self._var_map:
             self._var_counter += 1
             self._var_map[name] = f"var_{self._var_counter}"
         return self._var_map[name]
- 
+
     def _map_func(self, name: str) -> str:
-        if name in self._BUILTINS or name in self._preserved or name.startswith("__"):
+        if self._should_preserve(name):
             return name
         if name not in self._func_map:
             self._func_counter += 1
             self._func_map[name] = f"func_{self._func_counter}"
         return self._func_map[name]
- 
+
+    def _map_cls(self, name: str) -> str:
+        if self._should_preserve(name):
+            return name
+        if name not in self._cls_map:
+            self._cls_counter += 1
+            self._cls_map[name] = f"cls_{self._cls_counter}"
+        return self._cls_map[name]
+
     def visit_FunctionDef(self, node: ast.FunctionDef) -> ast.FunctionDef:
         node.name = self._map_func(node.name)
         for arg in node.args.args:
             arg.arg = self._map_var(arg.arg)
         self.generic_visit(node)
         return node
- 
+
     visit_AsyncFunctionDef = visit_FunctionDef
- 
+
+    def visit_ClassDef(self, node: ast.ClassDef) -> ast.ClassDef:
+        node.name = self._map_cls(node.name)
+        self.generic_visit(node)
+        return node
+
     def visit_Name(self, node: ast.Name) -> ast.Name:
-        if node.id in self._func_map:
+        if node.id in self._cls_map:
+            node.id = self._cls_map[node.id]
+        elif node.id in self._func_map:
             node.id = self._func_map[node.id]
         else:
             node.id = self._map_var(node.id)
         return node
- 
+
+    def visit_Global(self, node: ast.Global) -> ast.Global:
+        node.names = [self._map_var(n) for n in node.names]
+        return node
+
+    def visit_Nonlocal(self, node: ast.Nonlocal) -> ast.Nonlocal:
+        node.names = [self._map_var(n) for n in node.names]
+        return node
+
     def visit_keyword(self, node: ast.keyword) -> ast.keyword:
-        """Rename keyword argument names in function calls to match renamed parameters."""
         if node.arg is not None:
             node.arg = self._map_var(node.arg)
         self.generic_visit(node)
         return node
- 

@@ -37,3 +37,8 @@ results/
 *.log
 *.out
 *.err
+.env
+
+logs/
+*.log
+*.err

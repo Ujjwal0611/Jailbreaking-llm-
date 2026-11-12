@@ -1,0 +1,16 @@
+torch
+transformers
+accelerate
+safetensors
+tokenizers
+huggingface_hub
+jinja2
+sentencepiece
+protobuf
+python-dotenv
+numpy
+pandas
+python-dateutil
+pyyaml
+tqdm
+hf_transfer
