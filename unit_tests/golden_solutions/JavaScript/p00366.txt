@@ -1,0 +1,14 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const t = data.slice(1, data[0] + 1);
+let m = 0;
+for (const x of t) m = Math.max(m, x);
+// the shortest common interval is max(t); every interval becomes a divisor of it
+const up = new Array(m + 1).fill(0);
+let d = m;
+for (let x = m; x > 0; x--) {
+  if (m % x === 0) d = x;
+  up[x] = d;
+}
+let total = 0;
+for (const x of t) total += up[x] - x;
+console.log(total);

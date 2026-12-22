@@ -1,0 +1,3 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const [h, w, n] = data;
+console.log(Math.ceil(n / Math.max(h, w)));

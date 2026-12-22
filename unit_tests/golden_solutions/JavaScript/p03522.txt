@@ -1,0 +1,34 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const n = data[0];
+const a = data.slice(1, 1 + n);
+const vals = [...new Set(a)].sort((x, y) => x - y);
+const idx = new Map(vals.map((v, i) => [v, i]));
+let size = 1;
+while (size < vals.length) size *= 2;
+// leaf c holds c + (number of earlier elements greater than c)
+const mn = new Float64Array(2 * size).fill(Infinity);
+const add = new Float64Array(2 * size);
+for (let i = 0; i < vals.length; i++) mn[size + i] = vals[i];
+for (let i = size - 1; i > 0; i--) mn[i] = Math.min(mn[2 * i], mn[2 * i + 1]);
+let ans = 0;
+for (const x of a) {
+  const leaf = idx.get(x) + size;
+  // minimum over c >= x
+  let best = mn[leaf];
+  for (let i = leaf; i > 1; ) {
+    if (i % 2 === 0 && mn[i + 1] < best) best = mn[i + 1];
+    i >>= 1;
+    best += add[i];
+  }
+  ans += best - x;
+  // every c < x gets one more greater element
+  for (let i = leaf; i > 1; ) {
+    if (i % 2 === 1) {
+      mn[i - 1]++;
+      add[i - 1]++;
+    }
+    i >>= 1;
+    mn[i] = Math.min(mn[2 * i], mn[2 * i + 1]) + add[i];
+  }
+}
+console.log(ans);

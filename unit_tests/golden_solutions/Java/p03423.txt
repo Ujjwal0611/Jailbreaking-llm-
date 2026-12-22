@@ -1,0 +1,22 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    static final BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+    static StringTokenizer tokens = new StringTokenizer("");
+
+    static String next() throws IOException {
+        while (!tokens.hasMoreTokens()) {
+            tokens = new StringTokenizer(in.readLine());
+        }
+        return tokens.nextToken();
+    }
+
+    static int nextInt() throws IOException {
+        return Integer.parseInt(next());
+    }
+
+    public static void main(String[] args) throws IOException {
+        System.out.println(nextInt() / 3);
+    }
+}

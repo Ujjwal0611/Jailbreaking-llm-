@@ -1,0 +1,27 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const n = data[0];
+const a = data.slice(1, n + 1);
+const buffer = new Array(n);
+let count = 0; // one comparison per merged element
+
+function merge(left, mid, right) {
+  let i = left, j = mid;
+  for (let k = left; k < right; k++) {
+    count++;
+    if (j >= right || (i < mid && a[i] <= a[j])) buffer[k] = a[i++];
+    else buffer[k] = a[j++];
+  }
+  for (let k = left; k < right; k++) a[k] = buffer[k];
+}
+
+function mergeSort(left, right) {
+  if (right - left <= 1) return;
+  const mid = (left + right) >> 1;
+  mergeSort(left, mid);
+  mergeSort(mid, right);
+  merge(left, mid, right);
+}
+
+mergeSort(0, n);
+console.log(a.join(' '));
+console.log(count);

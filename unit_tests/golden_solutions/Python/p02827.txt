@@ -1,0 +1,55 @@
+import sys
+
+
+def main():
+    data = list(map(int, sys.stdin.read().split()))
+    n, m, t = data[:3]
+    xs = [v - 1 for v in data[3::2]]
+    ys = [v - 1 for v in data[4::2]]
+    ans = ['^'] * m
+    if t == 1:
+        # reach[i]: set of final wires that can be forced from wire i
+        reach = [1 << i for i in range(n)]
+        for i in range(m - 1, -1, -1):
+            x, y = xs[i], ys[i]
+            reach[x] = reach[y] = reach[x] | reach[y]
+        common = reach[0]
+        for r in reach:
+            common &= r
+            if not common:
+                print(-1)
+                return
+        w = (common & -common).bit_length() - 1
+        good = [False] * n
+        good[w] = True
+        for i in range(m - 1, -1, -1):
+            x, y = xs[i], ys[i]
+            if good[x]:
+                good[y] = True
+            elif good[y]:
+                ans[i] = 'v'
+                good[x] = True
+        print(''.join(ans))
+    else:
+        if n == 2:
+            print(-1)
+            return
+        final = list(range(n))
+        count = [1] * n
+        for i in range(m - 1, -1, -1):
+            x, y = xs[i], ys[i]
+            if final[x] == final[y]:
+                continue
+            if count[final[x]] + 1 < n:
+                count[final[y]] -= 1
+                count[final[x]] += 1
+                final[y] = final[x]
+            else:
+                ans[i] = 'v'
+                count[final[x]] -= 1
+                count[final[y]] += 1
+                final[x] = final[y]
+        print(''.join(ans))
+
+
+main()

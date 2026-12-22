@@ -1,0 +1,24 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    static final BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+    static StringTokenizer tokens = new StringTokenizer("");
+
+    static String next() throws IOException {
+        while (!tokens.hasMoreTokens()) {
+            tokens = new StringTokenizer(in.readLine());
+        }
+        return tokens.nextToken();
+    }
+
+    public static void main(String[] args) throws IOException {
+        String[] decks = {next(), next(), next()};
+        int[] used = new int[3];
+        int turn = 0;
+        while (used[turn] < decks[turn].length()) {
+            turn = decks[turn].charAt(used[turn]++) - 'a';
+        }
+        System.out.println("ABC".charAt(turn));
+    }
+}

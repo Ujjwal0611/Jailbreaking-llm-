@@ -1,0 +1,48 @@
+def main():
+    n = int(input())
+    a = [int(input()) for _ in range(n)]
+    if a.count(90) != a.count(270) + 4:
+        print(-1)
+        return
+    # cancel neighbouring (90, 270) / (270, 90) pairs until a square is left
+    stack = []
+    removed = []
+    for i in range(n):
+        if stack and a[stack[-1]] != a[i]:
+            j = stack.pop()
+            removed.append((stack[-1] if stack else -1, j, i))
+        else:
+            stack.append(i)
+    seq = stack
+    x = [0] * n
+    y = [0] * n
+    for v, (px, py) in zip(seq, ((0, 0), (1, 0), (1, 1), (0, 1))):
+        x[v], y[v] = px, py
+
+    def jog(u, w, along, across, p, q, v1, v2, towards_positive):
+        """Split edge p-q (parallel to `along`) and shift its second half sideways."""
+        lo = min(along[p], along[q])
+        level = across[p]
+        for v in seq:
+            if along[v] > lo:
+                along[v] += 1
+            if across[v] > level or (across[v] == level and not towards_positive):
+                across[v] += 1
+        along[v1] = along[v2] = lo + 1
+        across[v1] = across[p]
+        across[v2] = across[q] = level + 1 if towards_positive else level
+
+    for before, v1, v2 in reversed(removed):
+        at = seq.index(before) + 1 if before != -1 else 0
+        p, q = seq[at - 1], seq[at % len(seq)]
+        left = a[v1] == 90
+        if y[p] == y[q]:
+            jog(p, q, x, y, p, q, v1, v2, (x[q] > x[p]) == left)
+        else:
+            jog(p, q, y, x, p, q, v1, v2, (y[q] < y[p]) == left)
+        seq[at:at] = [v1, v2]
+    for i in range(n):
+        print(x[i], y[i])
+
+
+main()

@@ -1,0 +1,21 @@
+#include <algorithm>
+#include <iostream>
+#include <limits>
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n;
+    cin >> n;
+    bool same = true;
+    long long sum = 0, smallest = numeric_limits<long long>::max();
+    while (n--) {
+        long long a, b;
+        cin >> a >> b;
+        sum += a;
+        if (a != b) same = false;
+        if (a > b) smallest = min(smallest, b);
+    }
+    cout << (same ? 0 : sum - smallest) << '\n';
+}

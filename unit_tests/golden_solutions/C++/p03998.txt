@@ -1,0 +1,12 @@
+#include <iostream>
+#include <string>
+using namespace std;
+
+int main() {
+    string decks[3];
+    for (auto &d : decks) cin >> d;
+    size_t used[3] = {0, 0, 0};
+    int turn = 0;
+    while (used[turn] < decks[turn].size()) turn = decks[turn][used[turn]++] - 'a';
+    cout << char('A' + turn) << '\n';
+}

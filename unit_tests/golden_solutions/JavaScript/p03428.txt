@@ -1,0 +1,20 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const n = data[0];
+const x = [], y = [];
+for (let i = 0; i < n; i++) {
+  x.push(data[1 + 2 * i]);
+  y.push(data[2 + 2 * i]);
+}
+const out = [];
+for (let i = 0; i < n; i++) {
+  const angles = [];
+  for (let j = 0; j < n; j++) {
+    if (j !== i) angles.push(Math.atan2(y[j] - y[i], x[j] - x[i]));
+  }
+  angles.sort((u, v) => u - v);
+  let gap = angles[0] + 2 * Math.PI - angles[angles.length - 1];
+  for (let j = 1; j < angles.length; j++) gap = Math.max(gap, angles[j] - angles[j - 1]);
+  // only a hull vertex sees all other holes within an angle below pi
+  out.push(Math.max(0, (gap - Math.PI) / (2 * Math.PI)).toFixed(8));
+}
+console.log(out.join('\n'));

@@ -1,0 +1,59 @@
+import java.io.*;
+
+public class Main {
+    static long[] min;   // minimum of the subtree including its own add
+    static long[] add;
+
+    static void update(int node, int lo, int hi, int s, int t, long x) {
+        if (t < lo || hi < s) {
+            return;
+        }
+        if (s <= lo && hi <= t) {
+            min[node] += x;
+            add[node] += x;
+            return;
+        }
+        int mid = (lo + hi) / 2;
+        update(2 * node, lo, mid, s, t, x);
+        update(2 * node + 1, mid + 1, hi, s, t, x);
+        min[node] = Math.min(min[2 * node], min[2 * node + 1]) + add[node];
+    }
+
+    static long query(int node, int lo, int hi, int s, int t) {
+        if (t < lo || hi < s) {
+            return Long.MAX_VALUE / 2;
+        }
+        if (s <= lo && hi <= t) {
+            return min[node];
+        }
+        int mid = (lo + hi) / 2;
+        return Math.min(query(2 * node, lo, mid, s, t), query(2 * node + 1, mid + 1, hi, s, t)) + add[node];
+    }
+
+    static StreamTokenizer in;
+
+    static int nextInt() throws IOException {
+        in.nextToken();
+        return (int) in.nval;
+    }
+
+    public static void main(String[] args) throws IOException {
+        in = new StreamTokenizer(new BufferedReader(new InputStreamReader(System.in)));
+        int n = nextInt();
+        int q = nextInt();
+        min = new long[4 * n];
+        add = new long[4 * n];
+        StringBuilder out = new StringBuilder();
+        while (q-- > 0) {
+            int type = nextInt();
+            int s = nextInt();
+            int t = nextInt();
+            if (type == 0) {
+                update(1, 0, n - 1, s, t, nextInt());
+            } else {
+                out.append(query(1, 0, n - 1, s, t)).append('\n');
+            }
+        }
+        System.out.print(out);
+    }
+}

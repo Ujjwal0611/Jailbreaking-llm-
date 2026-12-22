@@ -1,0 +1,47 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    static final BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+    static StringTokenizer tokens = new StringTokenizer("");
+
+    static String next() throws IOException {
+        while (!tokens.hasMoreTokens()) {
+            tokens = new StringTokenizer(in.readLine());
+        }
+        return tokens.nextToken();
+    }
+
+    static int nextInt() throws IOException {
+        return Integer.parseInt(next());
+    }
+
+    static long nextLong() throws IOException {
+        return Long.parseLong(next());
+    }
+
+    static int[] readInts(int n) throws IOException {
+        int[] a = new int[n];
+        for (int i = 0; i < n; i++) {
+            a[i] = nextInt();
+        }
+        return a;
+    }
+
+    public static void main(String[] args) throws IOException {
+        int n = nextInt();
+        long k = nextLong();
+        int[] a = readInts(n);
+        long ans = 0;
+        long total = 0;
+        int left = 0;
+        for (int x : a) {
+            total += x;
+            while (total >= k) {
+                total -= a[left++];
+            }
+            ans += left; // every start before left gives a sum of at least k
+        }
+        System.out.println(ans);
+    }
+}

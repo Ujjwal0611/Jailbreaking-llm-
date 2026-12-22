@@ -1,0 +1,31 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const n = data[0];
+const edges = [];
+for (let axis = 0; axis < 2; axis++) {
+  const coord = i => data[1 + 2 * i + axis];
+  const order = Array.from({ length: n }, (_, i) => i).sort((u, v) => coord(u) - coord(v));
+  // only neighbours in sorted order can be useful edges
+  for (let i = 1; i < n; i++) {
+    edges.push([coord(order[i]) - coord(order[i - 1]), order[i - 1], order[i]]);
+  }
+}
+edges.sort((x, y) => x[0] - y[0]);
+const parent = Array.from({ length: n }, (_, i) => i);
+
+function find(x) {
+  while (parent[x] !== x) {
+    parent[x] = parent[parent[x]];
+    x = parent[x];
+  }
+  return x;
+}
+
+let ans = 0;
+for (const [w, a, b] of edges) {
+  const u = find(a), v = find(b);
+  if (u !== v) {
+    parent[u] = v;
+    ans += w;
+  }
+}
+console.log(ans);

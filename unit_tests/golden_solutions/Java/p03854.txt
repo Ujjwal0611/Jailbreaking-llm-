@@ -1,0 +1,33 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    static final BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+    static StringTokenizer tokens = new StringTokenizer("");
+
+    static String next() throws IOException {
+        while (!tokens.hasMoreTokens()) {
+            tokens = new StringTokenizer(in.readLine());
+        }
+        return tokens.nextToken();
+    }
+
+    public static void main(String[] args) throws IOException {
+        String s = next();
+        String[] words = {"dream", "dreamer", "erase", "eraser"};
+        // from the right end at most one word fits
+        int end = s.length();
+        boolean found = true;
+        while (end > 0 && found) {
+            found = false;
+            for (String word : words) {
+                if (s.startsWith(word, end - word.length())) {
+                    end -= word.length();
+                    found = true;
+                    break;
+                }
+            }
+        }
+        System.out.println(end == 0 ? "YES" : "NO");
+    }
+}

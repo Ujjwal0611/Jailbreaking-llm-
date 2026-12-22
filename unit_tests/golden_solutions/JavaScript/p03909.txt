@@ -1,0 +1,4 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/);
+const w = Number(data[1]);
+const at = data.indexOf('snuke', 2) - 2;
+console.log(String.fromCharCode(65 + at % w) + (Math.floor(at / w) + 1));

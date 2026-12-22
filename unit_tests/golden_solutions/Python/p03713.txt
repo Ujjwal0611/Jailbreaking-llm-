@@ -1,0 +1,15 @@
+def solve(h, w):
+    best = h * w
+    for x in range(1, h):
+        first = x * w
+        rest = h - x
+        splits = [(rest * (w // 2), rest * (w - w // 2))]
+        if rest > 1:
+            splits.append((rest // 2 * w, (rest - rest // 2) * w))
+        for a, b in splits:
+            best = min(best, max(first, a, b) - min(first, a, b))
+    return best
+
+
+h, w = map(int, input().split())
+print(min(solve(h, w), solve(w, h)))

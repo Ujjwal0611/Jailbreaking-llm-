@@ -1,0 +1,4 @@
+const [a, b, c, d] = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(BigInt);
+const low = a > c ? a : c;
+const high = b < d ? b : d;
+console.log(low <= high ? 'Yes' : 'No');

@@ -1,0 +1,132 @@
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.*;
+
+public class Main {
+    static final long FAR = 100_000_000;
+
+    static class Crossing {
+        final long[] pin;
+        final boolean above;
+        final boolean right;
+
+        Crossing(long[] pin, boolean above, boolean right) {
+            this.pin = pin;
+            this.above = above;
+            this.right = right;
+        }
+    }
+
+    static long area(long[] a, long[] b, long[] c) {
+        return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+    }
+
+    static double solve(long[][] path, long[][] pins) {
+        Arrays.sort(pins, Comparator.comparingLong((long[] p) -> p[0]));
+        // the string as a reduced sequence of vertical rays it crosses
+        List<Crossing> word = new ArrayList<>();
+        for (int k = 0; k + 1 < path.length; k++) {
+            boolean right = path[k][0] < path[k + 1][0];
+            long[] lo = right ? path[k] : path[k + 1];
+            long[] hi = right ? path[k + 1] : path[k];
+            List<long[]> crossed = new ArrayList<>();
+            for (long[] p : pins) {
+                if (lo[0] < p[0] && p[0] < hi[0]) {
+                    crossed.add(p);
+                }
+            }
+            if (!right) {
+                Collections.reverse(crossed);
+            }
+            for (long[] p : crossed) {
+                boolean above = area(lo, hi, p) < 0;   // the string passes above the pin
+                int last = word.size() - 1;
+                if (last >= 0 && word.get(last).pin == p && word.get(last).above == above) {
+                    word.remove(last);
+                } else {
+                    word.add(new Crossing(p, above, right));
+                }
+            }
+        }
+        long[] target = path[path.length - 1];
+        List<long[][]> portals = new ArrayList<>();
+        for (Crossing c : word) {
+            long[] end = {c.pin[0], c.above ? FAR : -FAR};
+            portals.add(c.above == c.right ? new long[][]{end, c.pin} : new long[][]{c.pin, end});
+        }
+        portals.add(new long[][]{target, target});
+        // funnel algorithm
+        List<long[]> result = new ArrayList<>();
+        result.add(path[0]);
+        long[] apex = path[0];
+        long[] left = apex;
+        long[] right = apex;
+        int li = -1;
+        int ri = -1;
+        int i = 0;
+        while (i < portals.size()) {
+            long[] nl = portals.get(i)[0];
+            long[] nr = portals.get(i)[1];
+            if (area(apex, right, nr) >= 0) {
+                if (Arrays.equals(apex, right) || area(apex, left, nr) < 0) {
+                    right = nr;
+                    ri = i;
+                } else {
+                    apex = left;
+                    result.add(apex);
+                    i = li + 1;
+                    right = apex;
+                    ri = li;
+                    continue;
+                }
+            }
+            if (area(apex, left, nl) <= 0) {
+                if (Arrays.equals(apex, left) || area(apex, right, nl) > 0) {
+                    left = nl;
+                    li = i;
+                } else {
+                    apex = right;
+                    result.add(apex);
+                    i = ri + 1;
+                    left = apex;
+                    li = ri;
+                    continue;
+                }
+            }
+            i++;
+        }
+        result.add(target);
+        double total = 0;
+        for (int k = 0; k + 1 < result.size(); k++) {
+            long[] a = result.get(k);
+            long[] b = result.get(k + 1);
+            total += Math.hypot((b[0] - b[1] - a[0] + a[1]) / 2001, b[1] - a[1]);
+        }
+        return total;
+    }
+
+    /** A shear makes all first coordinates different and keeps orientations. */
+    static long[][] readPoints(Scanner in, int count) {
+        long[][] points = new long[count][];
+        for (int i = 0; i < count; i++) {
+            long x = in.nextInt();
+            long y = in.nextInt();
+            points[i] = new long[]{2001 * x + y, y};
+        }
+        return points;
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        while (true) {
+            int m = in.nextInt();
+            int n = in.nextInt();
+            if (m == 0 && n == 0) {
+                break;
+            }
+            long[][] path = readPoints(in, m);
+            long[][] pins = readPoints(in, n);
+            System.out.println(new BigDecimal(solve(path, pins)).setScale(6, RoundingMode.HALF_EVEN).toPlainString());
+        }
+    }
+}

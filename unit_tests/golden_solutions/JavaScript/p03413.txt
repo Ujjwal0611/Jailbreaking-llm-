@@ -1,0 +1,25 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const n = data[0];
+const a = data.slice(1, 1 + n);
+const total = idx => idx.reduce((s, i) => s + a[i], 0);
+const largest = Math.max(...a);
+let keep;
+if (largest <= 0) {
+  keep = [a.indexOf(largest)];
+} else {
+  // all kept elements have the same parity of position
+  const options = [[], []];
+  for (let i = 0; i < n; i++) if (a[i] > 0) options[i % 2].push(i);
+  keep = total(options[0]) >= total(options[1]) ? options[0] : options[1];
+}
+const ops = [];
+// drop everything right of the last kept element
+for (let i = n; i > keep[keep.length - 1] + 1; i--) ops.push(i);
+for (let t = keep.length - 2; t >= 0; t--) {
+  const p = keep[t];
+  // shrink the gap between two kept elements, then merge them
+  for (let gap = keep[t + 1] - p; gap > 2; gap -= 2) ops.push(p + 3);
+  ops.push(p + 2);
+}
+for (let i = 0; i < keep[0]; i++) ops.push(1);
+console.log([total(keep), ops.length, ...ops].join('\n'));

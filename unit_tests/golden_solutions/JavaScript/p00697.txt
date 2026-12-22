@@ -1,0 +1,49 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/);
+
+function swapCase(c) {
+  return c === c.toUpperCase() ? c.toLowerCase() : c.toUpperCase();
+}
+
+function solve(pieces) {
+  const ANY = '*';
+  const byTopLeft = new Map(); // top + left (either may be ANY) -> list of [piece, right, bottom]
+  const add = (key, entry) => {
+    if (!byTopLeft.has(key)) byTopLeft.set(key, []);
+    byTopLeft.get(key).push(entry);
+  };
+  pieces.forEach((p, k) => {
+    for (let r = 0; r < 4; r++) {
+      const [top, right, bottom, left] = p.slice(r) + p.slice(0, r);
+      const entry = [k, right, bottom];
+      add(top + left, entry);
+      add(top + ANY, entry);
+      add(ANY + left, entry);
+      add(ANY + ANY, entry);
+    }
+  });
+  const rights = new Array(9).fill('');
+  const bottoms = new Array(9).fill('');
+
+  function place(i, used) {
+    if (i === 9) return 1;
+    const top = i >= 3 ? swapCase(bottoms[i - 3]) : ANY;
+    const left = i % 3 ? swapCase(rights[i - 1]) : ANY;
+    let total = 0;
+    for (const [k, right, bottom] of byTopLeft.get(top + left) || []) {
+      if (!((used >> k) & 1)) {
+        rights[i] = right;
+        bottoms[i] = bottom;
+        total += place(i + 1, used | (1 << k));
+      }
+    }
+    return total;
+  }
+
+  return place(0, 0);
+}
+
+const out = [];
+for (let k = 0; k < Number(data[0]); k++) {
+  out.push(solve(data.slice(1 + 9 * k, 10 + 9 * k)));
+}
+console.log(out.join('\n'));

@@ -1,0 +1,52 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    static final BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+    static StringTokenizer tokens = new StringTokenizer("");
+
+    static String next() throws IOException {
+        while (!tokens.hasMoreTokens()) {
+            tokens = new StringTokenizer(in.readLine());
+        }
+        return tokens.nextToken();
+    }
+
+    static int nextInt() throws IOException {
+        return Integer.parseInt(next());
+    }
+
+    public static void main(String[] args) throws IOException {
+        int q = nextInt();
+        StringBuilder out = new StringBuilder();
+        while (q-- > 0) {
+            long a = nextInt();
+            long b = nextInt();
+            long c = nextInt();
+            long d = nextInt();
+            long k = (a + b) / (Math.min(a, b) + 1); // shortest possible longest run
+            // longest prefix of the form A^k B A^k B ... that can still be completed
+            long lo = 0;
+            long hi = a + 1;
+            while (hi - lo > 1) {
+                long usedA = (lo + hi) / 2;
+                long usedB = (usedA - 1) / k;
+                if (b - usedB <= (a - usedA + 1) * k) {
+                    lo = usedA;
+                } else {
+                    hi = usedA;
+                }
+            }
+            long cut = lo + (lo > 0 ? (lo - 1) / k : 0);
+            for (long i = c; i <= d; i++) {
+                if (i <= cut) {
+                    out.append(i % (k + 1) == 0 ? 'B' : 'A');
+                } else { // the suffix is ... A B^k A B^k, read from the right end
+                    out.append((a + b - i) % (k + 1) == k ? 'A' : 'B');
+                }
+            }
+            out.append('\n');
+        }
+        System.out.print(out);
+    }
+}

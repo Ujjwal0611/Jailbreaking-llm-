@@ -1,0 +1,96 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const D = 1e7; // direction (D, 1) of the test ray: it misses every intersection point
+
+function cross(ax, ay, bx, by) {
+  return ax * by - ay * bx;
+}
+
+// Point shared by two parallel walls (only an end point is possible), or null.
+function commonEnd([ax, ay, bx, by], [cx, cy, ex, ey]) {
+  for (const [s, x, y] of [[0, ax, ay], [1, bx, by]]) {
+    if (x === cx && y === cy) return [s, 0];
+    if (x === ex && y === ey) return [s, 1];
+  }
+  return null;
+}
+
+function solve(segs) {
+  const n = segs.length;
+  const parent = segs.map((_, i) => i);
+  const parity = new Array(n).fill(0);
+
+  function find(x) {
+    let p = 0;
+    while (parent[x] !== x) {
+      p ^= parity[x];
+      x = parent[x];
+    }
+    return [x, p];
+  }
+
+  // parameter [num, den] at which the ray cuts the segment, or null
+  const ray = segs.map(([x1, y1, x2, y2]) => {
+    const dx = x2 - x1, dy = y2 - y1;
+    let den = cross(dx, dy, D, 1);
+    let num = -cross(x1, y1, D, 1);
+    if (den < 0) {
+      num = -num;
+      den = -den;
+    }
+    // the point must lie on the positive side of the line
+    const ok = den !== 0 && num > 0 && num < den && x1 * den + dx * num > 0;
+    return ok ? [num, den] : null;
+  });
+
+  for (let i = 0; i < n; i++) {
+    const [ax, ay, bx, by] = segs[i];
+    for (let j = 0; j < i; j++) {
+      const [cx, cy, ex, ey] = segs[j];
+      const dx = bx - ax, dy = by - ay, fx = ex - cx, fy = ey - cy;
+      let den = cross(dx, dy, fx, fy);
+      let s, t;
+      if (den === 0) {
+        const common = commonEnd(segs[i], segs[j]);
+        if (common === null) continue;
+        [s, t] = common;
+        den = 1;
+      } else {
+        s = cross(cx - ax, cy - ay, fx, fy);
+        t = cross(cx - ax, cy - ay, dx, dy);
+        if (den < 0) {
+          s = -s;
+          t = -t;
+          den = -den;
+        }
+        if (s < 0 || s > den || t < 0 || t > den) continue;
+      }
+      // does the ray cut the part between the first end and the meeting point?
+      // (all products stay below 2^53 because the coordinates are at most 50)
+      let bit = 0;
+      for (const [k, u] of [[i, s], [j, t]]) {
+        if (ray[k] !== null && ray[k][0] * den < u * ray[k][1]) bit ^= 1;
+      }
+      const [a, p] = find(i), [b, q] = find(j);
+      if (a === b) {
+        if (p ^ q ^ bit) return true; // a closed curve around the origin
+      } else {
+        parent[a] = b;
+        parity[a] = p ^ q ^ bit;
+      }
+    }
+  }
+  return false;
+}
+
+const out = [];
+let pos = 0;
+while (data[pos]) {
+  const n = data[pos++];
+  const segs = [];
+  for (let i = 0; i < n; i++) {
+    segs.push(data.slice(pos, pos + 4));
+    pos += 4;
+  }
+  out.push(solve(segs) ? 'yes' : 'no');
+}
+console.log(out.join('\n'));

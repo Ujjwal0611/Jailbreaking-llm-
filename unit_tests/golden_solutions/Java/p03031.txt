@@ -1,0 +1,53 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    static final BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+    static StringTokenizer tokens = new StringTokenizer("");
+
+    static String next() throws IOException {
+        while (!tokens.hasMoreTokens()) {
+            tokens = new StringTokenizer(in.readLine());
+        }
+        return tokens.nextToken();
+    }
+
+    static int nextInt() throws IOException {
+        return Integer.parseInt(next());
+    }
+
+    static int[] readInts(int n) throws IOException {
+        int[] a = new int[n];
+        for (int i = 0; i < n; i++) {
+            a[i] = nextInt();
+        }
+        return a;
+    }
+
+    public static void main(String[] args) throws IOException {
+        int n = nextInt();
+        int m = nextInt();
+        int[] masks = new int[m];
+        for (int i = 0; i < m; i++) {
+            int k = nextInt();
+            for (int j = 0; j < k; j++) {
+                masks[i] |= 1 << (nextInt() - 1);
+            }
+        }
+        int[] p = readInts(m);
+        int ans = 0;
+        for (int x = 0; x < 1 << n; x++) {
+            boolean ok = true;
+            for (int i = 0; i < m; i++) {
+                if (Integer.bitCount(x & masks[i]) % 2 != p[i]) {
+                    ok = false;
+                    break;
+                }
+            }
+            if (ok) {
+                ans++;
+            }
+        }
+        System.out.println(ans);
+    }
+}

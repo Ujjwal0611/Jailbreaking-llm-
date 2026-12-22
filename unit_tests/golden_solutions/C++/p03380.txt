@@ -1,0 +1,22 @@
+#include <algorithm>
+#include <cstdlib>
+#include <iostream>
+#include <vector>
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int m;
+    cin >> m;
+    vector<long long> a(m);
+    for (auto &x : a) cin >> x;
+    sort(a.begin(), a.end());
+    long long n = a.back();
+    a.pop_back();
+    // C(n, r) grows as r gets closer to n / 2
+    long long best = a[0];
+    for (long long r : a)
+        if (llabs(2 * r - n) < llabs(2 * best - n)) best = r;
+    cout << n << ' ' << best << '\n';
+}

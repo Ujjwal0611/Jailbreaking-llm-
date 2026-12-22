@@ -1,0 +1,7 @@
+from math import gcd
+
+ans = 1
+for _ in range(int(input())):
+    t = int(input())
+    ans = ans // gcd(ans, t) * t
+print(ans)

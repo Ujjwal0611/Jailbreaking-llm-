@@ -1,0 +1,19 @@
+#include <iostream>
+#include <string>
+#include <vector>
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n, q;
+    string s;
+    cin >> n >> q >> s;
+    vector<int> pre(n + 1, 0);  // pre[i]: occurrences of AC ending at position <= i (1-based)
+    for (int i = 1; i < n; i++) pre[i + 1] = pre[i] + (s[i - 1] == 'A' && s[i] == 'C');
+    while (q--) {
+        int l, r;
+        cin >> l >> r;
+        cout << pre[r] - pre[l] << '\n';
+    }
+}

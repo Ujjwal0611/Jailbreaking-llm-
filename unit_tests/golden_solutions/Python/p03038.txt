@@ -1,0 +1,16 @@
+import sys
+
+data = list(map(int, sys.stdin.read().split()))
+n, m = data[0], data[1]
+cards = [(a, 1) for a in data[2:2 + n]]
+for i in range(m):
+    cards.append((data[3 + n + 2 * i], data[2 + n + 2 * i]))
+cards.sort(reverse=True)
+ans = 0
+for value, count in cards:
+    take = min(n, count)
+    ans += value * take
+    n -= take
+    if n == 0:
+        break
+print(ans)

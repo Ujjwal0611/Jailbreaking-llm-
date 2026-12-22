@@ -1,0 +1,36 @@
+import sys
+
+
+def main():
+    data = sys.stdin.read().split()
+    pos = 0
+    while data[pos] != '#':
+        g = data[pos:pos + 18]
+        pos += 18
+        # holes as (x, y, z, face); x to the right, y up, z towards the back
+        holes = []
+        for f in range(6):
+            for r in range(3):
+                for c in range(3):
+                    if g[3 * f + r][c] != '*':
+                        continue
+                    a, b = c - 1, 1 - r
+                    holes.append([(a, b, -2), (2, b, a), (-a, b, 2), (-2, b, -a),
+                                  (a, 2, b), (a, -2, -b)][f])
+        turns = (lambda x, y, z: (y, -x, z), lambda x, y, z: (-y, x, z),
+                 lambda x, y, z: (x, z, -y), lambda x, y, z: (x, -z, y))
+        start = frozenset(holes)
+        dist = {start: 0}
+        queue = [start]
+        for s in queue:
+            if any(y == -1 and z == -2 for x, y, z in s) and any(y == -1 and z == 2 for x, y, z in s):
+                print(dist[s])
+                break
+            for f in turns:
+                t = frozenset(f(*p) for p in s)
+                if t not in dist:
+                    dist[t] = dist[s] + 1
+                    queue.append(t)
+
+
+main()

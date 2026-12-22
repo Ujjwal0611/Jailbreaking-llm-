@@ -1,0 +1,24 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const n = data[0];
+const count = new Array(13).fill(0);
+count[0] = 1;
+for (let i = 1; i <= n; i++) count[data[i]]++;
+if (count[0] > 1 || count[12] > 1 || Math.max(...count) > 2) {
+  console.log(0);
+} else {
+  const fixed = [0];
+  const single = [];
+  for (let x = 1; x <= 12; x++) {
+    if (count[x] === 2) fixed.push(x, 24 - x);
+    else if (count[x] === 1) single.push(x);
+  }
+  let best = 0;
+  for (let mask = 0; mask < 1 << single.length; mask++) {
+    const hours = fixed.concat(single.map((x, i) => ((mask >> i) & 1 ? 24 - x : x)));
+    hours.sort((x, y) => x - y);
+    let gap = hours[0] + 24 - hours[hours.length - 1];
+    for (let i = 1; i < hours.length; i++) gap = Math.min(gap, hours[i] - hours[i - 1]);
+    best = Math.max(best, gap);
+  }
+  console.log(best);
+}

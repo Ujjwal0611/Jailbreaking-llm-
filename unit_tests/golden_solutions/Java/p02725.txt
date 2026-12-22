@@ -1,0 +1,27 @@
+import java.io.*;
+
+public class Main {
+    public static void main(String[] args) throws IOException {
+        StreamTokenizer in = new StreamTokenizer(new BufferedReader(new InputStreamReader(System.in)));
+        in.nextToken();
+        int k = (int) in.nval;
+        in.nextToken();
+        int n = (int) in.nval;
+        // the largest gap between neighbouring houses is the part that is not walked
+        int first = 0;
+        int last = 0;
+        int gap = 0;
+        for (int i = 0; i < n; i++) {
+            in.nextToken();
+            int a = (int) in.nval;
+            if (i == 0) {
+                first = a;
+            } else {
+                gap = Math.max(gap, a - last);
+            }
+            last = a;
+        }
+        gap = Math.max(gap, k - last + first);
+        System.out.println(k - gap);
+    }
+}

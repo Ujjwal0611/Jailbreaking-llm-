@@ -1,0 +1,29 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const h = data[0], w = data[1], n = data[2];
+// Each black cell adds one to the 3x3 blocks containing it. A block is keyed by its top-left
+// corner; rows are renumbered so that the keys stay below 2^53.
+const rowId = new Map();
+const keys = new Float64Array(9 * n);
+let size = 0;
+for (let t = 0; t < n; t++) {
+  const a = data[3 + 2 * t], b = data[4 + 2 * t];
+  for (let i = Math.max(1, a - 2); i <= Math.min(a, h - 2); i++) {
+    if (!rowId.has(i)) rowId.set(i, rowId.size);
+    const row = rowId.get(i);
+    for (let j = Math.max(1, b - 2); j <= Math.min(b, w - 2); j++) {
+      keys[size++] = row * w + j;
+    }
+  }
+}
+const sorted = keys.subarray(0, size).sort();
+const ans = new Array(10).fill(0);
+let blocks = 0;
+for (let i = 0; i < size; ) {
+  let j = i;
+  while (j < size && sorted[j] === sorted[i]) j++;
+  ans[j - i]++;
+  blocks++;
+  i = j;
+}
+ans[0] = BigInt(h - 2) * BigInt(w - 2) - BigInt(blocks);
+console.log(ans.map(String).join('\n'));

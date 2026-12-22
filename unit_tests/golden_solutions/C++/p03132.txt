@@ -1,0 +1,25 @@
+#include <algorithm>
+#include <iostream>
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n;
+    cin >> n;
+    // phases: untouched, even visits, odd visits, even visits, untouched
+    long long d[5] = {0, 0, 0, 0, 0};
+    for (int i = 0; i < n; i++) {
+        long long x;
+        cin >> x;
+        long long even = x == 0 ? 2 : x % 2;
+        long long odd = 1 - x % 2;
+        for (int j = 1; j < 5; j++) d[j] = min(d[j], d[j - 1]);
+        d[0] += x;
+        d[1] += even;
+        d[2] += odd;
+        d[3] += even;
+        d[4] += x;
+    }
+    cout << *min_element(d, d + 5) << '\n';
+}

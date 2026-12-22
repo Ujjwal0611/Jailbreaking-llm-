@@ -1,0 +1,101 @@
+#include <algorithm>
+#include <iostream>
+#include <string>
+#include <vector>
+using namespace std;
+
+// Centroid decomposition. A path u -> v through the centroid c is split into u .. c and the rest.
+// The first part needs nonnegative prefixes and leaves some height, the second one has to use
+// exactly that height without going below its final level.
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n;
+    string label;
+    cin >> n >> label;
+    vector<int> sign(n);
+    for (int i = 0; i < n; i++) sign[i] = label[i] == '(' ? 1 : -1;
+    vector<vector<int>> adj(n);
+    for (int i = 0; i + 1 < n; i++) {
+        int a, b;
+        cin >> a >> b;
+        a--;
+        b--;
+        adj[a].push_back(b);
+        adj[b].push_back(a);
+    }
+    vector<char> removed(n, 0);
+    vector<int> parent(n, -1), size(n, 0), total(n, 0);
+    vector<int> upMin(n, 0);      // minimum prefix of the string vertex -> centroid
+    vector<int> downMin(n, 0);    // minimum prefix of the string child -> vertex
+    vector<long long> ups(n + 2, 0), downs(n + 2, 0);   // number of parts by height
+    long long ans = 0;
+    vector<int> order, todo = {0};
+    while (!todo.empty()) {
+        int root = todo.back();
+        todo.pop_back();
+        parent[root] = -1;
+        order.assign(1, root);
+        for (size_t i = 0; i < order.size(); i++) {
+            int v = order[i];
+            size[v] = 1;
+            for (int u : adj[v]) {
+                if (u != parent[v] && !removed[u]) {
+                    parent[u] = v;
+                    order.push_back(u);
+                }
+            }
+        }
+        const int half = order.size() / 2;
+        int c = root;
+        for (size_t i = order.size(); i-- > 0;) {
+            int v = order[i];
+            if (size[v] > half) {
+                c = v;
+                break;
+            }
+            size[parent[v]] += size[v];
+        }
+        removed[c] = 1;
+        const int sc = sign[c];
+        vector<int> usedUps, usedDowns = {0};   // heights to clear afterwards
+        downs[0] = 1;
+        if (sc == 1) {
+            ups[1] = 1;
+            usedUps.push_back(1);
+        }
+        for (int r : adj[c]) {
+            if (removed[r]) continue;
+            todo.push_back(r);
+            parent[r] = c;
+            total[r] = sign[r];
+            upMin[r] = min(0, sign[r] + min(0, sc));
+            downMin[r] = min(0, sign[r]);
+            order.assign(1, r);
+            vector<int> myUps, myDowns;
+            for (size_t i = 0; i < order.size(); i++) {
+                int v = order[i];
+                if (upMin[v] == 0) myUps.push_back(total[v] + sc);
+                if (downMin[v] == total[v]) myDowns.push_back(-total[v]);
+                for (int u : adj[v]) {
+                    if (u == parent[v] || removed[u]) continue;
+                    parent[u] = v;
+                    total[u] = total[v] + sign[u];
+                    upMin[u] = min(0, sign[u] + upMin[v]);
+                    downMin[u] = min(downMin[v], total[u]);
+                    order.push_back(u);
+                }
+            }
+            for (int x : myUps) ans += downs[x];
+            for (int x : myDowns) ans += ups[x];
+            for (int x : myUps) ups[x]++;
+            for (int x : myDowns) downs[x]++;
+            usedUps.insert(usedUps.end(), myUps.begin(), myUps.end());
+            usedDowns.insert(usedDowns.end(), myDowns.begin(), myDowns.end());
+        }
+        for (int x : usedUps) ups[x] = 0;
+        for (int x : usedDowns) downs[x] = 0;
+    }
+    cout << ans << '\n';
+    return 0;
+}

@@ -1,0 +1,41 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    static final BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+    static StringTokenizer tokens = new StringTokenizer("");
+
+    static String next() throws IOException {
+        while (!tokens.hasMoreTokens()) {
+            tokens = new StringTokenizer(in.readLine());
+        }
+        return tokens.nextToken();
+    }
+
+    public static void main(String[] args) throws IOException {
+        final long mod = 1_000_000_007L;
+        long total = 1;
+        long a = 0;
+        long ab = 0;
+        long abc = 0;
+        for (char c : next().toCharArray()) {
+            if (c == 'A') {
+                a += total;
+            } else if (c == 'B') {
+                ab += a;
+            } else if (c == 'C') {
+                abc += ab;
+            } else {
+                abc = 3 * abc + ab;
+                ab = 3 * ab + a;
+                a = 3 * a + total;
+                total = 3 * total;
+            }
+            total %= mod;
+            a %= mod;
+            ab %= mod;
+            abc %= mod;
+        }
+        System.out.println(abc);
+    }
+}

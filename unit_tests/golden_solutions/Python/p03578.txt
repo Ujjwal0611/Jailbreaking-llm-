@@ -1,0 +1,7 @@
+from collections import Counter
+
+input()
+have = Counter(input().split())
+input()
+need = Counter(input().split())
+print('YES' if all(have[x] >= c for x, c in need.items()) else 'NO')

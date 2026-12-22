@@ -1,0 +1,29 @@
+import java.util.Scanner;
+
+public class Main {
+    static final long MOD = 1_000_000_007;
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt();
+        String s = in.next();
+        long ans = 1;
+        long opened = 0;
+        // every cell is forced to be a left or a right end; a right end chooses one of the open left ends
+        for (int i = 0; i < s.length(); i++) {
+            if ((s.charAt(i) == 'B') == (opened % 2 == 0)) {
+                opened++;
+            } else {
+                ans = ans * opened % MOD;
+                opened--;
+            }
+        }
+        if (opened > 0) {
+            ans = 0;
+        }
+        for (int i = 1; i <= n; i++) {
+            ans = ans * i % MOD;
+        }
+        System.out.println(ans);
+    }
+}

@@ -1,0 +1,36 @@
+#include <iostream>
+#include <vector>
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n;
+    cin >> n;
+    vector<vector<int>> adj(n + 1);
+    for (int i = 0; i < n - 1; i++) {
+        int a, b;
+        cin >> a >> b;
+        adj[a].push_back(b);
+        adj[b].push_back(a);
+    }
+    vector<int> parent(n + 1, 0), order = {1};
+    for (size_t i = 0; i < order.size(); i++) {
+        int v = order[i];
+        for (int u : adj[v])
+            if (u != parent[v]) {
+                parent[u] = v;
+                order.push_back(u);
+            }
+    }
+    // the second player wins iff the tree has a perfect matching
+    vector<char> matched(n + 1, 0);
+    bool perfect = true;
+    for (int i = n - 1; i >= 0 && perfect; i--) {
+        int v = order[i], p = parent[v];
+        if (matched[v]) continue;
+        if (p == 0 || matched[p]) perfect = false;
+        else matched[v] = matched[p] = 1;
+    }
+    cout << (perfect ? "Second" : "First") << '\n';
+}

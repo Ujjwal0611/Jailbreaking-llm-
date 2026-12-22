@@ -1,0 +1,6 @@
+8 4
+CCAAACCB
+C L
+B R
+B R
+C L

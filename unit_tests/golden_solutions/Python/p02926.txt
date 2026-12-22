@@ -1,0 +1,18 @@
+from math import atan2, sqrt
+
+n = int(input())
+v = []
+for _ in range(n):
+    x, y = map(int, input().split())
+    if x or y:
+        v.append((x, y))
+v.sort(key=lambda p: atan2(p[1], p[0]))
+best = 0
+for i in range(len(v)):
+    sx = sy = 0
+    for j in range(len(v)):
+        x, y = v[(i + j) % len(v)]
+        sx += x
+        sy += y
+        best = max(best, sx * sx + sy * sy)
+print('%.12f' % sqrt(best))

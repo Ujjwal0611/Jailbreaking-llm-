@@ -1,0 +1,11 @@
+import sys
+
+data = list(map(int, sys.stdin.read().split()))
+n, k = data[0], data[1]
+items = list(zip(data[2::2], data[3::2]))
+masks = [k]
+for b in range(30):
+    if k >> b & 1:
+        # drop bit b, lower bits become free
+        masks.append((k >> b ^ 1) << b | (1 << b) - 1)
+print(max(sum(v for a, v in items if a | m == m) for m in masks))

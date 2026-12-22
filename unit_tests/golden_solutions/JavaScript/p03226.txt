@@ -1,0 +1,64 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const MOD = 998244353;
+
+function mul(a, b) {
+  return (((a * (b >>> 16)) % MOD) * 65536 + a * (b & 65535)) % MOD;
+}
+
+function main() {
+  const n = data[0];
+  let a = data.slice(1, 1 + n);
+  if (a.every(x => x === a[0])) {
+    let ans = a[0] === 1 ? 1 : 0;
+    for (let i = 1; i <= n; i++) ans = mul(ans, i);
+    return ans;
+  }
+  let start = 0;
+  while (a[start] === a[(start + n - 1) % n]) start++;
+  a = a.slice(start).concat(a.slice(0, start));
+  const value = [], length = [];
+  for (const x of a) {
+    if (value.length && value[value.length - 1] === x) {
+      length[length.length - 1]++;
+    } else {
+      value.push(x);
+      length.push(1);
+    }
+  }
+  const m = value.length;
+  if (new Set(value).size !== m) return 0;
+  let smallest = 0;
+  for (let i = 1; i < m; i++) if (value[i] < value[smallest]) smallest = i;
+  const k = length[smallest]; // window length
+  const shown = new Uint8Array(n + 1);
+  const choices = new Array(n + 1).fill(1); // positions at which v itself can stand
+  const spare = new Array(n + 1).fill(0);   // positions left for hidden values above v
+  for (let i = 0; i < m; i++) {
+    const v = value[i], c = length[i];
+    const before = value[(i + m - 1) % m], after = value[(i + 1) % m];
+    shown[v] = 1;
+    if (c > k) return 0;
+    if (before > v && after > v && c !== k) return 0;
+    if (before < v && after < v) {
+      choices[v] = k - c + 1;
+      spare[v] = k + c - 2;
+    } else if (before < v || after < v) {
+      spare[v] = c - 1;
+    }
+  }
+  let ans = 1;
+  let free = 0;
+  for (let v = 1; v <= n; v++) {
+    if (!shown[v]) {
+      if (free === 0) return 0;
+      ans = mul(ans, free % MOD);
+      free--;
+    } else {
+      ans = mul(ans, choices[v]);
+      free += spare[v];
+    }
+  }
+  return ans;
+}
+
+console.log(main());

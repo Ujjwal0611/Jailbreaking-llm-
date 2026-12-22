@@ -1,0 +1,14 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const n = data[0], k = data[1];
+// keys[i]: (prefix sum - i) mod k; a good range has equal keys at both ends
+const keys = [0];
+for (let i = 0; i < n; i++) keys.push((keys[i] + data[2 + i] - 1) % k);
+const count = new Map();
+let ans = 0;
+for (let i = 0; i <= n; i++) {
+  if (i >= k) count.set(keys[i - k], count.get(keys[i - k]) - 1); // the length must stay below k
+  const c = count.get(keys[i]) || 0;
+  ans += c;
+  count.set(keys[i], c + 1);
+}
+console.log(ans);

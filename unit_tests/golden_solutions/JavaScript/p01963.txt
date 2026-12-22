@@ -1,0 +1,52 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/);
+const MOD = 1000000007;
+
+function main() {
+  const n = Number(data[0]);
+  const words = data.slice(1, n + 1), text = data[n + 1];
+  // Aho-Corasick automaton; exits[v] links to the next shorter word ending at v
+  const child = [new Map()];
+  const length = [0];
+  for (const w of words) {
+    let v = 0;
+    for (const c of w) {
+      let u = child[v].get(c);
+      if (u === undefined) {
+        u = child.length;
+        child[v].set(c, u);
+        child.push(new Map());
+        length.push(0);
+      }
+      v = u;
+    }
+    length[v] = w.length;
+  }
+  const fail = new Int32Array(child.length);
+  const exits = new Int32Array(child.length);
+  const order = [...child[0].values()];
+  for (let i = 0; i < order.length; i++) {
+    const v = order[i];
+    exits[v] = length[fail[v]] ? fail[v] : exits[fail[v]];
+    for (const [c, u] of child[v]) {
+      let f = fail[v];
+      while (f && !child[f].has(c)) f = fail[f];
+      fail[u] = child[f].get(c) || 0;
+      order.push(u);
+    }
+  }
+  // dp[i]: number of ways to split the first i characters into words
+  const dp = new Array(text.length + 1).fill(0);
+  dp[0] = 1;
+  let v = 0;
+  for (let i = 1; i <= text.length; i++) {
+    const c = text[i - 1];
+    while (v && !child[v].has(c)) v = fail[v];
+    v = child[v].get(c) || 0;
+    let s = 0;
+    for (let u = length[v] ? v : exits[v]; u; u = exits[u]) s += dp[i - length[u]];
+    dp[i] = s % MOD;
+  }
+  return dp[text.length];
+}
+
+console.log(main());

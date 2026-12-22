@@ -1,0 +1,7 @@
+import sys
+
+data = list(map(int, sys.stdin.read().split()))
+xs, ys = data[1::2], data[2::2]
+s = [x + y for x, y in zip(xs, ys)]
+d = [x - y for x, y in zip(xs, ys)]
+print(max(max(s) - min(s), max(d) - min(d)))

@@ -1,0 +1,31 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const MOD = 998244353;
+
+function mul(a, b) {
+  return ((a * (b >>> 16)) % MOD * 65536 + a * (b & 65535)) % MOD;
+}
+
+function power(a, e) {
+  let r = 1;
+  while (e > 0) {
+    if (e & 1) r = mul(r, a);
+    a = mul(a, a);
+    e >>= 1;
+  }
+  return r;
+}
+
+const n = data[0];
+const d = data.slice(1, n + 1);
+const count = new Array(n).fill(0);
+let deepest = 0;
+for (const x of d) {
+  count[x]++;
+  deepest = Math.max(deepest, x);
+}
+let ans = 0;
+if (d[0] === 0 && count[0] === 1) {
+  ans = 1;
+  for (let i = 1; i <= deepest; i++) ans = mul(ans, power(count[i - 1], count[i]));
+}
+console.log(ans);

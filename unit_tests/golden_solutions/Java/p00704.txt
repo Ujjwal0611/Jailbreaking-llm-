@@ -1,0 +1,68 @@
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.*;
+
+public class Main {
+    static double angle(double a) {
+        double full = 2 * Math.PI;
+        a %= full;
+        return a < 0 ? a + full : a;
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        while (true) {
+            int n = Integer.parseInt(in.next());
+            if (n == 0) {
+                break;
+            }
+            double[][] c = new double[n][3];
+            for (double[] q : c) {
+                for (int k = 0; k < 3; k++) {
+                    q[k] = Double.parseDouble(in.next());
+                }
+            }
+            // the length is the integral of the support function max(x cos t + y sin t + r)
+            List<Double> cuts = new ArrayList<>();
+            cuts.add(0.0);
+            cuts.add(2 * Math.PI);
+            for (int i = 0; i < n; i++) {
+                for (int j = 0; j < i; j++) {
+                    double dx = c[i][0] - c[j][0];
+                    double dy = c[i][1] - c[j][1];
+                    double dr = c[j][2] - c[i][2];
+                    double d = Math.hypot(dx, dy);
+                    if (d > Math.abs(dr)) {
+                        double mid = Math.atan2(dy, dx);
+                        double half = Math.acos(dr / d);
+                        cuts.add(angle(mid - half));
+                        cuts.add(angle(mid + half));
+                    }
+                }
+            }
+            Collections.sort(cuts);
+            double total = 0;
+            for (int i = 0; i + 1 < cuts.size(); i++) {
+                double u = cuts.get(i);
+                double v = cuts.get(i + 1);
+                if (v - u < 1e-15) {
+                    continue;
+                }
+                double cm = Math.cos((u + v) / 2);
+                double sm = Math.sin((u + v) / 2);
+                double[] best = c[0];
+                double bestValue = Double.NEGATIVE_INFINITY;
+                for (double[] q : c) {
+                    double value = q[0] * cm + q[1] * sm + q[2];
+                    if (value > bestValue) {
+                        bestValue = value;
+                        best = q;
+                    }
+                }
+                total += best[0] * (Math.sin(v) - Math.sin(u)) - best[1] * (Math.cos(v) - Math.cos(u))
+                        + best[2] * (v - u);
+            }
+            System.out.println(new BigDecimal(total).setScale(5, RoundingMode.HALF_EVEN).toPlainString());
+        }
+    }
+}

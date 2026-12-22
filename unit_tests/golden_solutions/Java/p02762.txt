@@ -1,0 +1,65 @@
+import java.io.*;
+
+public class Main {
+    static int[] parent;
+
+    static int find(int x) {
+        while (parent[x] != x) {
+            parent[x] = parent[parent[x]];
+            x = parent[x];
+        }
+        return x;
+    }
+
+    static StreamTokenizer in;
+
+    static int nextInt() throws IOException {
+        in.nextToken();
+        return (int) in.nval;
+    }
+
+    public static void main(String[] args) throws IOException {
+        in = new StreamTokenizer(new BufferedReader(new InputStreamReader(System.in)));
+        int n = nextInt();
+        int m = nextInt();
+        int k = nextInt();
+        parent = new int[n + 1];
+        int[] size = new int[n + 1];
+        int[] excluded = new int[n + 1];   // the user, direct friends and blocked users of the same component
+        for (int i = 1; i <= n; i++) {
+            parent[i] = i;
+            size[i] = 1;
+            excluded[i] = 1;
+        }
+        while (m-- > 0) {
+            int a = nextInt();
+            int b = nextInt();
+            excluded[a]++;
+            excluded[b]++;
+            a = find(a);
+            b = find(b);
+            if (a != b) {
+                if (size[a] < size[b]) {
+                    int tmp = a;
+                    a = b;
+                    b = tmp;
+                }
+                parent[b] = a;
+                size[a] += size[b];
+            }
+        }
+        while (k-- > 0) {
+            int a = nextInt();
+            int b = nextInt();
+            if (find(a) == find(b)) {
+                excluded[a]++;
+                excluded[b]++;
+            }
+        }
+        StringBuilder out = new StringBuilder();
+        for (int i = 1; i <= n; i++) {
+            out.append(size[find(i)] - excluded[i]).append(i < n ? ' ' : '\n');
+        }
+        System.out.print(out);
+    }
+}

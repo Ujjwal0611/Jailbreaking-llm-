@@ -1,0 +1,30 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    static final BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+    static StringTokenizer tokens = new StringTokenizer("");
+
+    static String next() throws IOException {
+        while (!tokens.hasMoreTokens()) {
+            tokens = new StringTokenizer(in.readLine());
+        }
+        return tokens.nextToken();
+    }
+
+    static int nextInt() throws IOException {
+        return Integer.parseInt(next());
+    }
+
+    public static void main(String[] args) throws IOException {
+        int h = nextInt();
+        int w = nextInt();
+        for (int i = 1; i <= h; i++) {
+            for (int j = 0; j < w; j++) {
+                if (next().equals("snuke")) {
+                    System.out.println((char) ('A' + j) + "" + i);
+                }
+            }
+        }
+    }
+}

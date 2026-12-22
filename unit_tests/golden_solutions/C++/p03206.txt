@@ -1,0 +1,10 @@
+#include <iostream>
+using namespace std;
+
+int main() {
+    int d;
+    cin >> d;
+    cout << "Christmas";
+    for (int i = d; i < 25; i++) cout << " Eve";
+    cout << '\n';
+}

@@ -1,0 +1,47 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const n = data[0], T = data[2];
+let m = data[1];
+const NONE = -1;
+
+// best[r]: largest sum congruent to r using at most one ball
+let best = new Float64Array(T).fill(NONE);
+best[0] = 0;
+for (let i = 0; i < n; i++) {
+  const a = data[3 + i];
+  if (a > best[a % T]) best[a % T] = a;
+}
+
+function combine(f, g) {
+  const res = new Float64Array(T).fill(NONE);
+  for (let i = 0; i < T; i++) {
+    const x = f[i];
+    if (x < 0) continue;
+    let r = i;
+    for (let j = 0; j < T; j++) {
+      if (g[j] >= 0 && x + g[j] > res[r]) res[r] = x + g[j];
+      if (++r === T) r = 0;
+    }
+  }
+  return res;
+}
+
+// total = best combined with itself m times, by repeated squaring
+let total = new Float64Array(T).fill(NONE);
+total[0] = 0;
+while (m > 0) {
+  if (m % 2 === 1) total = combine(total, best);
+  m = Math.floor(m / 2);
+  if (m > 0) best = combine(best, best);
+}
+
+// quotient[r]: largest quotient reachable with a remainder of at least r
+const quotient = Array.from(total, (x) => (x >= 0 ? Math.floor(x / T) : -1));
+for (let r = T - 2; r >= 0; r--) quotient[r] = Math.max(quotient[r], quotient[r + 1]);
+
+const out = [];
+let pos = 4 + n;
+for (let q = data[3 + n]; q > 0; q--) {
+  out.push(quotient[data[pos]] >= data[pos + 1] ? 'yes' : 'no');
+  pos += 2;
+}
+console.log(out.join('\n'));

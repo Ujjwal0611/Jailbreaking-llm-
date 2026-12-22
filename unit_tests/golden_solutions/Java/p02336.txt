@@ -1,0 +1,18 @@
+import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt();
+        int k = in.nextInt();
+        // C(n - 1, k - 1) with Pascal's triangle
+        int[] row = new int[k];
+        row[0] = 1;
+        for (int i = 1; i < n; i++) {
+            for (int j = k - 1; j > 0; j--) {
+                row[j] = (row[j] + row[j - 1]) % 1_000_000_007;
+            }
+        }
+        System.out.println(row[k - 1]);
+    }
+}

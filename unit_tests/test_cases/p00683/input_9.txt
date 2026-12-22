@@ -1,0 +1,15 @@
+3
+a
+2
+backward char
+backward word
+a
+3
+forward char
+forward char
+delete char
+ab cd
+3
+forward word
+delete word
+delete word

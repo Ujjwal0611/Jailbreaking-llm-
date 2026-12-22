@@ -1,0 +1,15 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const a = data.slice(1, data[0] + 1);
+let M = 0;
+for (const x of a) M = Math.max(M, x);
+const count = new Int32Array(M + 1);
+for (const x of a) count[x]++;
+const bad = new Uint8Array(M + 1); // has a proper divisor in the list
+let ans = 0;
+for (let x = 1; x <= M; x++) {
+  if (count[x] > 0 && !bad[x]) {
+    if (count[x] === 1) ans++;
+    for (let m = 2 * x; m <= M; m += x) bad[m] = 1;
+  }
+}
+console.log(ans);

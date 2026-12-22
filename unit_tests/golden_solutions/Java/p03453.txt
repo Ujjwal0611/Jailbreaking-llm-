@@ -1,0 +1,93 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    static final BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+    static StringTokenizer tokens = new StringTokenizer("");
+
+    static String next() throws IOException {
+        while (!tokens.hasMoreTokens()) {
+            tokens = new StringTokenizer(in.readLine());
+        }
+        return tokens.nextToken();
+    }
+
+    static int nextInt() throws IOException {
+        return Integer.parseInt(next());
+    }
+
+    static final long MOD = 1_000_000_007L;
+    static final long INF = Long.MAX_VALUE / 4;
+
+    static void dijkstra(List<List<int[]>> adj, int source, long[] dist, long[] ways) {
+        Arrays.fill(dist, INF);
+        dist[source] = 0;
+        ways[source] = 1;
+        PriorityQueue<long[]> queue = new PriorityQueue<>((p, q) -> Long.compare(p[0], q[0]));
+        queue.add(new long[]{0, source});
+        while (!queue.isEmpty()) {
+            long[] top = queue.poll();
+            int u = (int) top[1];
+            if (top[0] > dist[u]) {
+                continue;
+            }
+            for (int[] edge : adj.get(u)) {
+                int v = edge[0];
+                long d = top[0] + edge[1];
+                if (d < dist[v]) {
+                    dist[v] = d;
+                    ways[v] = ways[u];
+                    queue.add(new long[]{d, v});
+                } else if (d == dist[v]) {
+                    ways[v] = (ways[v] + ways[u]) % MOD;
+                }
+            }
+        }
+    }
+
+    static long squaredProduct(long a, long b) {
+        long product = a * b % MOD;
+        return product * product % MOD;
+    }
+
+    public static void main(String[] args) throws IOException {
+        int n = nextInt();
+        int m = nextInt();
+        int s = nextInt();
+        int t = nextInt();
+        List<List<int[]>> adj = new ArrayList<>();
+        for (int i = 0; i <= n; i++) {
+            adj.add(new ArrayList<>());
+        }
+        for (int i = 0; i < m; i++) {
+            int u = nextInt();
+            int v = nextInt();
+            int d = nextInt();
+            adj.get(u).add(new int[]{v, d});
+            adj.get(v).add(new int[]{u, d});
+        }
+        long[] distS = new long[n + 1];
+        long[] waysS = new long[n + 1];
+        long[] distT = new long[n + 1];
+        long[] waysT = new long[n + 1];
+        dijkstra(adj, s, distS, waysS);
+        dijkstra(adj, t, distT, waysT);
+        long shortest = distS[t];
+        // all pairs of shortest paths minus the pairs that meet at the midpoint
+        long ans = squaredProduct(waysS[t], 1);
+        for (int u = 1; u <= n; u++) {
+            if (2 * distS[u] == shortest && 2 * distT[u] == shortest) {
+                ans -= squaredProduct(waysS[u], waysT[u]);
+            }
+            for (int[] edge : adj.get(u)) {
+                int v = edge[0];
+                // the midpoint of a shortest path lies strictly inside edge u -> v
+                if (distS[u] + edge[1] + distT[v] == shortest
+                        && 2 * distS[u] < shortest && 2 * distT[v] < shortest) {
+                    ans -= squaredProduct(waysS[u], waysT[v]);
+                }
+            }
+        }
+        System.out.println(Math.floorMod(ans, MOD));
+    }
+}

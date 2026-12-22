@@ -1,0 +1,68 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    static final BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+    static StringTokenizer tokens = new StringTokenizer("");
+
+    static String next() throws IOException {
+        while (!tokens.hasMoreTokens()) {
+            tokens = new StringTokenizer(in.readLine());
+        }
+        return tokens.nextToken();
+    }
+
+    static int nextInt() throws IOException {
+        return Integer.parseInt(next());
+    }
+
+    static int[] readInts(int n) throws IOException {
+        int[] a = new int[n];
+        for (int i = 0; i < n; i++) {
+            a[i] = nextInt();
+        }
+        return a;
+    }
+
+    public static void main(String[] args) throws IOException {
+        int n = nextInt();
+        long length = nextInt();
+        int[] x = readInts(n);
+        int[] t = readInts(n);
+        long laps = n + 1;
+        int flexible = 0;
+        char[] kind = new char[n]; // B: both, F: far side, H: home side, '-': neither
+        for (int i = 0; i < n; i++) {
+            laps += (t[i] - 1) / (2 * length);
+            long r = (t[i] - 1) % (2 * length) + 1;
+            // can finish before the train returns from the far end / from home
+            boolean far = r <= 2 * (length - x[i]);
+            boolean home = r <= 2L * x[i];
+            kind[i] = far && home ? 'B' : far ? 'F' : home ? 'H' : '-';
+        }
+        if (kind[n - 1] == 'B' || kind[n - 1] == 'F') {
+            laps--;
+        }
+        // F shops pair with a flexible shop to their left, H shops with one to their right
+        int usedLeft = 0;
+        for (int i = 0; i < n - 1; i++) {
+            if (kind[i] == 'B') {
+                flexible++;
+            } else if (kind[i] == 'F' && usedLeft < flexible) {
+                usedLeft++;
+            }
+        }
+        int right = 0;
+        int usedRight = 0;
+        for (int i = n - 2; i >= 0; i--) {
+            if (kind[i] == 'B') {
+                right++;
+            } else if (kind[i] == 'H' && usedRight < Math.min(right, flexible - usedLeft)) {
+                usedRight++;
+            }
+        }
+        // the remaining flexible shops pair with each other
+        long matches = usedLeft + usedRight + (flexible - usedLeft - usedRight) / 2;
+        System.out.println((laps - matches) * 2 * length);
+    }
+}

@@ -1,0 +1,36 @@
+#include <algorithm>
+#include <iostream>
+#include <vector>
+using namespace std;
+
+// First walk to tree i counter-clockwise, then alternate directions.
+long long solve(const vector<long long> &x, long long L) {
+    int n = x.size();
+    vector<long long> pre(n + 1, 0);
+    for (int i = 0; i < n; i++) pre[i + 1] = pre[i] + x[i];
+    long long best = 0;
+    for (int i = 1; i <= n; i++) {
+        int rest = n - i;
+        int r = (rest + 1) / 2;  // trees reached clockwise
+        int l = rest / 2;        // further trees reached counter-clockwise
+        long long total = 2 * (pre[i + l] - pre[i - 1]);
+        total += 2 * (r * L - (pre[n] - pre[n - r]));
+        long long last = rest % 2 == 0 ? x[i + l - 1] : L - x[n - r];
+        best = max(best, total - last);
+    }
+    return best;
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    long long L;
+    int n;
+    cin >> L >> n;
+    vector<long long> x(n);
+    for (auto &v : x) cin >> v;
+    long long ans = solve(x, L);
+    reverse(x.begin(), x.end());
+    for (auto &v : x) v = L - v;
+    cout << max(ans, solve(x, L)) << '\n';
+}

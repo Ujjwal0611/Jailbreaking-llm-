@@ -1,0 +1,36 @@
+#include <algorithm>
+#include <iostream>
+#include <utility>
+#include <vector>
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    const long long MOD = 1000000007;
+    int n;
+    cin >> n;
+    vector<pair<int, int>> p(n);  // (position, speed)
+    for (auto &[x, s] : p) cin >> x >> s;
+    sort(p.begin(), p.end());
+    vector<int> pre(n), suf(n);  // prefix maxima and suffix minima of the speeds
+    for (int i = 0; i < n; i++) pre[i] = i ? max(pre[i - 1], p[i].second) : p[i].second;
+    for (int i = n - 1; i >= 0; i--) suf[i] = i + 1 < n ? min(suf[i + 1], p[i].second) : p[i].second;
+    // copy i is converted exactly when someone in [l, r] (by position) is converted at time 0
+    vector<int> need(n + 2, 0);  // need[r]: largest l over the intervals ending at r
+    for (auto [x, s] : p) {
+        int l = lower_bound(pre.begin(), pre.end(), s) - pre.begin() + 1;
+        int r = upper_bound(suf.begin(), suf.end(), s) - suf.begin();
+        need[r] = max(need[r], l);
+    }
+    // dp[i]: ways in which i is the last one converted at time 0
+    vector<long long> acc(n + 2, 0);  // acc[i + 1] = dp[0] + ... + dp[i]
+    acc[1] = 1;
+    int low = 0;
+    for (int i = 1; i <= n; i++) {
+        low = max(low, need[i - 1]);
+        acc[i + 1] = (2 * acc[i] - acc[low] + MOD) % MOD;
+    }
+    low = max(low, need[n]);
+    cout << (acc[n + 1] - acc[low] + MOD) % MOD << '\n';
+}

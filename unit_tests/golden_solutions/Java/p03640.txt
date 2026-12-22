@@ -1,0 +1,43 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    static final BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+    static StringTokenizer tokens = new StringTokenizer("");
+
+    static String next() throws IOException {
+        while (!tokens.hasMoreTokens()) {
+            tokens = new StringTokenizer(in.readLine());
+        }
+        return tokens.nextToken();
+    }
+
+    static int nextInt() throws IOException {
+        return Integer.parseInt(next());
+    }
+
+    public static void main(String[] args) throws IOException {
+        int h = nextInt();
+        int w = nextInt();
+        int n = nextInt();
+        int[][] grid = new int[h][w];
+        int cell = 0;
+        for (int color = 1; color <= n; color++) {
+            int count = nextInt();
+            for (int i = 0; i < count; i++) {
+                int y = cell / w;
+                int x = cell % w;
+                grid[y][y % 2 == 0 ? x : w - 1 - x] = color; // snake order
+                cell++;
+            }
+        }
+        StringBuilder out = new StringBuilder();
+        for (int[] row : grid) {
+            for (int x = 0; x < w; x++) {
+                out.append(x > 0 ? " " : "").append(row[x]);
+            }
+            out.append('\n');
+        }
+        System.out.print(out);
+    }
+}

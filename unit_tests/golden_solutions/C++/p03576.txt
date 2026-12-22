@@ -1,0 +1,24 @@
+#include <algorithm>
+#include <iostream>
+#include <limits>
+#include <utility>
+#include <vector>
+using namespace std;
+
+int main() {
+    int n, k;
+    cin >> n >> k;
+    vector<pair<long long, long long>> p(n);
+    for (auto &[x, y] : p) cin >> x >> y;
+    sort(p.begin(), p.end());
+    long long best = numeric_limits<long long>::max();
+    for (int i = 0; i < n; i++)
+        for (int j = i + k - 1; j < n; j++) {
+            vector<long long> ys;
+            for (int t = i; t <= j; t++) ys.push_back(p[t].second);
+            sort(ys.begin(), ys.end());
+            long long width = p[j].first - p[i].first;
+            for (size_t t = 0; t + k <= ys.size(); t++) best = min(best, width * (ys[t + k - 1] - ys[t]));
+        }
+    cout << best << '\n';
+}

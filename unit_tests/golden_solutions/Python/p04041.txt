@@ -1,0 +1,29 @@
+def main():
+    n, x, y, z = map(int, input().split())
+    MOD = 10 ** 9 + 7
+    size = 1 << (x + y + z)
+    # bit s - 1 of a state is set when some suffix sums to s
+    haiku = 1 << (x + y + z - 1) | 1 << (y + z - 1) | 1 << (z - 1)
+    moves = {}
+
+    def step(state):
+        res = []
+        for d in range(1, 11):
+            t = (state << d | 1 << (d - 1)) & (size - 1)
+            if t & haiku != haiku:
+                res.append(t)
+        return res
+
+    dp = {0: 1}
+    for _ in range(n):
+        new = {}
+        for state, c in dp.items():
+            if state not in moves:
+                moves[state] = step(state)
+            for t in moves[state]:
+                new[t] = new.get(t, 0) + c
+        dp = {s: c % MOD for s, c in new.items()}
+    print((pow(10, n, MOD) - sum(dp.values())) % MOD)
+
+
+main()

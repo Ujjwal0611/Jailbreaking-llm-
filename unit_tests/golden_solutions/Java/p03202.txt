@@ -1,0 +1,85 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    static final BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+    static StringTokenizer tokens = new StringTokenizer("");
+
+    static String next() throws IOException {
+        while (!tokens.hasMoreTokens()) {
+            tokens = new StringTokenizer(in.readLine());
+        }
+        return tokens.nextToken();
+    }
+
+    static int nextInt() throws IOException {
+        return Integer.parseInt(next());
+    }
+
+    static int[] readInts(int n) throws IOException {
+        int[] a = new int[n];
+        for (int i = 0; i < n; i++) {
+            a[i] = nextInt();
+        }
+        return a;
+    }
+
+    // Keeps the smallest string over k letters; only non-zero digits are stored, on a stack.
+    static boolean possible(int[] a, int k) {
+        int n = a.length;
+        int[] position = new int[n + 1];
+        int[] digit = new int[n + 1];
+        int size = 0;
+        for (int i = 1; i < n; i++) {
+            if (a[i] > a[i - 1]) {
+                continue;
+            }
+            int pos = a[i];
+            while (size > 0 && position[size - 1] > pos) {
+                size--;
+            }
+            while (true) {
+                if (pos == 0) {
+                    return false;
+                }
+                int current = 0;
+                if (size > 0 && position[size - 1] == pos) {
+                    current = digit[--size];
+                }
+                if (current + 1 < k) {
+                    position[size] = pos;
+                    digit[size++] = current + 1;
+                    break;
+                }
+                pos--; // carry
+            }
+        }
+        return true;
+    }
+
+    public static void main(String[] args) throws IOException {
+        int n = nextInt();
+        int[] a = readInts(n);
+        boolean increasing = true;
+        for (int i = 1; i < n; i++) {
+            if (a[i] <= a[i - 1]) {
+                increasing = false;
+            }
+        }
+        if (increasing) {
+            System.out.println(1);
+            return;
+        }
+        int lo = 1;
+        int hi = n;
+        while (hi - lo > 1) {
+            int mid = (lo + hi) / 2;
+            if (possible(a, mid)) {
+                hi = mid;
+            } else {
+                lo = mid;
+            }
+        }
+        System.out.println(hi);
+    }
+}

@@ -1,0 +1,76 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    static final BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+    static StringTokenizer tokens = new StringTokenizer("");
+
+    static String next() throws IOException {
+        while (!tokens.hasMoreTokens()) {
+            tokens = new StringTokenizer(in.readLine());
+        }
+        return tokens.nextToken();
+    }
+
+    static int nextInt() throws IOException {
+        return Integer.parseInt(next());
+    }
+
+    static final long MOD = 1_000_000_007L;
+
+    public static void main(String[] args) throws IOException {
+        int n = nextInt();
+        int k = nextInt();
+        int m = 2 * n;
+        int[] partner = new int[m];
+        Arrays.fill(partner, -1);
+        for (int i = 0; i < k; i++) {
+            int a = nextInt() - 1;
+            int b = nextInt() - 1;
+            partner[a] = b;
+            partner[b] = a;
+        }
+        long[] pairings = new long[m + 1]; // perfect matchings of x free points
+        pairings[0] = 1;
+        for (int x = 2; x <= m; x += 2) {
+            pairings[x] = pairings[x - 2] * (x - 1) % MOD;
+        }
+        int[] pre = new int[m + 1]; // free points among the first i
+        for (int i = 0; i < m; i++) {
+            pre[i + 1] = pre[i] + (partner[i] == -1 ? 1 : 0);
+        }
+        int free = m - 2 * k;
+        long ans = 0;
+        for (int i = 0; i < m; i++) {
+            // comp[j]: matchings of [i, j] in which i and j are the ends of one component
+            long[] comp = new long[m];
+            int lo = i;
+            int hi = i;
+            for (int j = i; j < m; j++) {
+                if (partner[j] != -1) {
+                    lo = Math.min(lo, partner[j]);
+                    hi = Math.max(hi, partner[j]);
+                }
+                if (lo < i) {
+                    break;
+                }
+                if ((j - i) % 2 == 0 || hi > j) {
+                    continue;
+                }
+                long total = pairings[pre[j + 1] - pre[i]];
+                for (int t = i; t < j; t++) {
+                    if (comp[t] != 0) {
+                        total -= comp[t] * pairings[pre[j + 1] - pre[t + 1]] % MOD;
+                    }
+                }
+                total %= MOD;
+                if (total < 0) {
+                    total += MOD;
+                }
+                comp[j] = total;
+                ans = (ans + total * pairings[free - (pre[j + 1] - pre[i])]) % MOD;
+            }
+        }
+        System.out.println(ans);
+    }
+}

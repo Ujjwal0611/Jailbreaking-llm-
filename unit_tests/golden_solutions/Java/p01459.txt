@@ -1,0 +1,112 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    static class IntStack {
+        int[] data = new int[16];
+        int size = 0;
+
+        void push(int x) {
+            if (size == data.length) {
+                data = Arrays.copyOf(data, 2 * size);
+            }
+            data[size++] = x;
+        }
+
+        int pop() {
+            return data[--size];
+        }
+    }
+
+    public static void main(String[] args) throws IOException {
+        BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+        StringTokenizer st = new StringTokenizer(in.readLine());
+        int n = Integer.parseInt(st.nextToken());
+        int m = Integer.parseInt(st.nextToken());
+        int a = Integer.parseInt(st.nextToken());
+        int width = m + 2;
+        int size = width * (n + 2);
+        char[] kind = new char[size];
+        Arrays.fill(kind, '#');
+        int start = 0;
+        int goal = 0;
+        for (int i = 0; i < n; i++) {
+            String line = in.readLine();
+            for (int j = 0; j < m; j++) {
+                int p = (i + 1) * width + j + 1;
+                kind[p] = line.charAt(j);
+                if (kind[p] == 'S') {
+                    start = p;
+                } else if (kind[p] == 'G') {
+                    goal = p;
+                }
+            }
+        }
+        int[] step = {-width, 1, width, -1};   // north, east, south, west
+        int[] turnP = {1, 0, 3, 2};            // a '/' mirror
+        int[] turnQ = {3, 2, 1, 0};            // a '\' mirror
+        int inf = a + 1;
+        // dist[4 * cell + d]: fewest type Q mirrors when leaving cell in direction d with p type P mirrors
+        int[] seed = new int[4 * size];
+        Arrays.fill(seed, inf);
+        seed[4 * start + 2] = 0;
+        int best = -1;
+        for (int p = 0; p <= a; p++) {
+            int[] dist = seed;
+            IntStack[] layers = new IntStack[a + 1];
+            for (int q = 0; q <= a; q++) {
+                layers[q] = new IntStack();
+            }
+            for (int s = 0; s < 4 * size; s++) {
+                if (dist[s] < inf) {
+                    layers[dist[s]].push(s);
+                }
+            }
+            for (int q = 0; q <= a; q++) {
+                IntStack stack = layers[q];
+                while (stack.size > 0) {
+                    int s = stack.pop();
+                    if (dist[s] != q) {
+                        continue;
+                    }
+                    int d = s & 3;
+                    int c = (s >> 2) + step[d];
+                    if (kind[c] == '#') {
+                        continue;
+                    }
+                    int t = 4 * c + d;
+                    if (q < dist[t]) {
+                        dist[t] = q;
+                        stack.push(t);
+                    }
+                    if (kind[c] == '.' && q < a) {
+                        t = 4 * c + turnQ[d];
+                        if (q + 1 < dist[t]) {
+                            dist[t] = q + 1;
+                            layers[q + 1].push(t);
+                        }
+                    }
+                }
+            }
+            for (int d = 0; d < 4; d++) {
+                int q = dist[4 * goal + d];
+                if (q < inf && (best == -1 || p + q < best)) {
+                    best = p + q;
+                }
+            }
+            // place one more type P mirror
+            seed = new int[4 * size];
+            Arrays.fill(seed, inf);
+            for (int s = 0; s < 4 * size; s++) {
+                if (dist[s] < inf) {
+                    int c = (s >> 2) + step[s & 3];
+                    if (kind[c] == '.') {
+                        int t = 4 * c + turnP[s & 3];
+                        seed[t] = Math.min(seed[t], dist[s]);
+                    }
+                }
+            }
+        }
+        System.out.println(best);
+    }
+}

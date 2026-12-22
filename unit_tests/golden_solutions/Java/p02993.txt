@@ -1,0 +1,14 @@
+import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+        String s = new Scanner(System.in).next();
+        boolean bad = false;
+        for (int i = 0; i + 1 < s.length(); i++) {
+            if (s.charAt(i) == s.charAt(i + 1)) {
+                bad = true;
+            }
+        }
+        System.out.println(bad ? "Bad" : "Good");
+    }
+}

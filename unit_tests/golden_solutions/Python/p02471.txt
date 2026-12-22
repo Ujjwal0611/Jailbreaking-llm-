@@ -1,0 +1,9 @@
+def ext_gcd(a, b):
+    if b == 0:
+        return 1, 0
+    x, y = ext_gcd(b, a % b)
+    return y, x - a // b * y
+
+
+a, b = map(int, input().split())
+print(*ext_gcd(a, b))

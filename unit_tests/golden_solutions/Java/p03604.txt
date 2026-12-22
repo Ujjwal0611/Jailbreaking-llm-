@@ -1,0 +1,156 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    static final BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+    static StringTokenizer tokens = new StringTokenizer("");
+
+    static String next() throws IOException {
+        while (!tokens.hasMoreTokens()) {
+            tokens = new StringTokenizer(in.readLine());
+        }
+        return tokens.nextToken();
+    }
+
+    static int nextInt() throws IOException {
+        return Integer.parseInt(next());
+    }
+
+    static final long MOD = 1_000_000_007L;
+    static List<List<Integer>> adj = new ArrayList<>(); // columns 0..n-1, rows n..2n-1
+    static int[] match; // the other end of the ball collected by each robot
+    static long[] inverse;
+    static int[] subtree;
+
+    // Product of 1 / (subtree size) over the forest of "must run before" relations:
+    // w runs before v when w collects from the line of v in front of v's own ball.
+    static long inverseHooks(int[] comp) {
+        int[] order = new int[comp.length];
+        int count = 0;
+        for (int v : comp) {
+            int parent = match[v];
+            if (v >= match[parent]) {
+                order[count++] = v; // not a child of any robot
+            }
+        }
+        for (int i = 0; i < count; i++) {
+            int v = order[i];
+            for (int w : adj.get(v)) {
+                if (w < match[v]) {
+                    order[count++] = w;
+                }
+            }
+        }
+        long product = 1;
+        for (int i = count - 1; i >= 0; i--) {
+            int v = order[i];
+            subtree[v] = 1;
+            for (int w : adj.get(v)) {
+                if (w < match[v]) {
+                    subtree[v] += subtree[w];
+                }
+            }
+            product = product * inverse[subtree[v]] % MOD;
+        }
+        return product;
+    }
+
+    public static void main(String[] args) throws IOException {
+        int n = nextInt();
+        int total = 2 * n;
+        for (int i = 0; i < total; i++) {
+            adj.add(new ArrayList<>());
+        }
+        for (int i = 0; i < total; i++) {
+            int x = nextInt() - 1;
+            int y = nextInt() - 1 + n;
+            adj.get(x).add(y);
+            adj.get(y).add(x);
+        }
+        inverse = new long[total + 1];
+        inverse[1] = 1;
+        long ans = 1;
+        for (int i = 2; i <= total; i++) {
+            inverse[i] = (MOD - MOD / i) * inverse[(int) (MOD % i)] % MOD;
+            ans = ans * i % MOD;
+        }
+        match = new int[total];
+        subtree = new int[total];
+        boolean[] seen = new boolean[total];
+        boolean[] gone = new boolean[total];
+        int[] degree = new int[total];
+        for (int v = 0; v < total; v++) {
+            degree[v] = adj.get(v).size();
+        }
+        int[] buffer = new int[total];
+        for (int s = 0; s < total; s++) {
+            if (seen[s]) {
+                continue;
+            }
+            seen[s] = true;
+            int size = 0;
+            buffer[size++] = s;
+            long degreeSum = 0;
+            for (int i = 0; i < size; i++) {
+                List<Integer> neighbours = adj.get(buffer[i]);
+                degreeSum += neighbours.size();
+                for (int u : neighbours) {
+                    if (!seen[u]) {
+                        seen[u] = true;
+                        buffer[size++] = u;
+                    }
+                }
+            }
+            if (degreeSum != 2L * size) { // robots and balls must be equally many
+                System.out.println(0);
+                return;
+            }
+            int[] comp = Arrays.copyOf(buffer, size);
+            // peel leaves: each one must take its only remaining ball
+            int[] leaves = new int[size];
+            int leafCount = 0;
+            for (int v : comp) {
+                if (degree[v] == 1) {
+                    leaves[leafCount++] = v;
+                }
+            }
+            for (int i = 0; i < leafCount; i++) {
+                int v = leaves[i];
+                gone[v] = true;
+                for (int u : adj.get(v)) {
+                    if (!gone[u]) {
+                        match[v] = u;
+                        if (--degree[u] == 1) {
+                            leaves[leafCount++] = u;
+                        }
+                    }
+                }
+            }
+            // the rest is one cycle, whose balls can be assigned in two directions
+            int start = 0;
+            while (gone[comp[start]]) {
+                start++;
+            }
+            int[] cycle = new int[size - leafCount];
+            cycle[0] = comp[start];
+            for (int i = 1; i < cycle.length; i++) {
+                for (int u : adj.get(cycle[i - 1])) {
+                    if (!gone[u] && (i == 1 || u != cycle[i - 2])) {
+                        cycle[i] = u;
+                        break;
+                    }
+                }
+            }
+            int length = cycle.length;
+            long sum = 0;
+            for (int step : new int[]{1, length - 1}) {
+                for (int i = 0; i < length; i++) {
+                    match[cycle[i]] = cycle[(i + step) % length];
+                }
+                sum += inverseHooks(comp);
+            }
+            ans = ans * (sum % MOD) % MOD;
+        }
+        System.out.println(ans);
+    }
+}

@@ -1,0 +1,36 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    static final BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+    static StringTokenizer tokens = new StringTokenizer("");
+
+    static String next() throws IOException {
+        while (!tokens.hasMoreTokens()) {
+            tokens = new StringTokenizer(in.readLine());
+        }
+        return tokens.nextToken();
+    }
+
+    static int nextInt() throws IOException {
+        return Integer.parseInt(next());
+    }
+
+    public static void main(String[] args) throws IOException {
+        int n = nextInt();
+        // phases: untouched, even visits, odd visits, even visits, untouched
+        long[] d = new long[5];
+        for (int i = 0; i < n; i++) {
+            int x = nextInt();
+            int even = x == 0 ? 2 : x % 2;
+            int odd = 1 - x % 2;
+            int[] cost = {x, even, odd, even, x};
+            long best = Long.MAX_VALUE;
+            for (int j = 0; j < 5; j++) {
+                best = Math.min(best, d[j]);
+                d[j] = best + cost[j];
+            }
+        }
+        System.out.println(Arrays.stream(d).min().getAsLong());
+    }
+}

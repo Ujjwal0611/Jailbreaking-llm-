@@ -1,0 +1,87 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    static final BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+    static StringTokenizer tokens = new StringTokenizer("");
+
+    static String next() throws IOException {
+        while (!tokens.hasMoreTokens()) {
+            tokens = new StringTokenizer(in.readLine());
+        }
+        return tokens.nextToken();
+    }
+
+    static int nextInt() throws IOException {
+        return Integer.parseInt(next());
+    }
+
+    static boolean contains(long[] set, int i) {
+        return (set[i >> 6] >> (i & 63) & 1) != 0;
+    }
+
+    public static void main(String[] args) throws IOException {
+        int n = nextInt();
+        int m = nextInt();
+        int words = (n + 63) / 64;
+        int[] from = new int[m];
+        int[] to = new int[m];
+        List<List<Integer>> out = new ArrayList<>(); // edge indices by start vertex
+        for (int i = 0; i < n; i++) {
+            out.add(new ArrayList<>());
+        }
+        long[][] next = new long[n][words];
+        for (int i = 0; i < m; i++) {
+            from[i] = nextInt() - 1;
+            to[i] = nextInt() - 1;
+            out.get(from[i]).add(i);
+            next[from[i]][to[i] >> 6] |= 1L << (to[i] & 63);
+        }
+        // Scan the edges of a in both orders: if b was already reached (avoiding a) through an
+        // earlier edge, there is a path a -> b that does not use the edge itself.
+        boolean[] other = new boolean[m];
+        long[][] unreached = new long[n][];
+        int[] stack = new int[n];
+        for (int a = 0; a < n; a++) {
+            List<Integer> edges = out.get(a);
+            for (int pass = 0; pass < 2; pass++) {
+                long[] todo = new long[words]; // unvisited vertices
+                for (int v = 0; v < n; v++) {
+                    if (v != a) {
+                        todo[v >> 6] |= 1L << (v & 63);
+                    }
+                }
+                for (int i : edges) {
+                    int b = to[i];
+                    if (!contains(todo, b)) {
+                        other[i] = true;
+                        continue;
+                    }
+                    todo[b >> 6] ^= 1L << (b & 63);
+                    int size = 0;
+                    stack[size++] = b;
+                    while (size > 0) {
+                        long[] row = next[stack[--size]];
+                        for (int w = 0; w < words; w++) {
+                            long fresh = row[w] & todo[w];
+                            todo[w] ^= fresh;
+                            while (fresh != 0) {
+                                stack[size++] = w * 64 + Long.numberOfTrailingZeros(fresh);
+                                fresh &= fresh - 1;
+                            }
+                        }
+                    }
+                }
+                unreached[a] = todo;
+                Collections.reverse(edges);
+            }
+        }
+        // reversing the edge changes the count exactly when one of the two facts holds
+        StringBuilder result = new StringBuilder();
+        for (int i = 0; i < m; i++) {
+            boolean back = !contains(unreached[to[i]], from[i]);
+            result.append(back != other[i] ? "diff\n" : "same\n");
+        }
+        System.out.print(result);
+    }
+}

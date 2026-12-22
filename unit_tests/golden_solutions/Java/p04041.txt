@@ -1,0 +1,51 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    static final BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+    static StringTokenizer tokens = new StringTokenizer("");
+
+    static String next() throws IOException {
+        while (!tokens.hasMoreTokens()) {
+            tokens = new StringTokenizer(in.readLine());
+        }
+        return tokens.nextToken();
+    }
+
+    static int nextInt() throws IOException {
+        return Integer.parseInt(next());
+    }
+
+    public static void main(String[] args) throws IOException {
+        final long mod = 1_000_000_007L;
+        int n = nextInt();
+        int x = nextInt();
+        int y = nextInt();
+        int z = nextInt();
+        int size = 1 << (x + y + z);
+        // bit s - 1 of a state is set when some suffix sums to s
+        int haiku = 1 << (x + y + z - 1) | 1 << (y + z - 1) | 1 << (z - 1);
+        // count the sequences that never contain a haiku
+        long[] dp = new long[size];
+        dp[0] = 1;
+        long all = 1;
+        for (int i = 0; i < n; i++) {
+            long[] next = new long[size];
+            for (int state = 0; state < size; state++) {
+                if (dp[state] == 0) {
+                    continue;
+                }
+                for (int d = 1; d <= 10; d++) {
+                    int t = (state << d | 1 << (d - 1)) & (size - 1);
+                    if ((t & haiku) != haiku) {
+                        next[t] = (next[t] + dp[state]) % mod;
+                    }
+                }
+            }
+            dp = next;
+            all = all * 10 % mod;
+        }
+        long without = Arrays.stream(dp).sum() % mod;
+        System.out.println((all - without + mod) % mod);
+    }
+}

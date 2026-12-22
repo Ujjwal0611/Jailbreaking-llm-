@@ -1,0 +1,109 @@
+#include <algorithm>
+#include <cmath>
+#include <cstdio>
+#include <utility>
+#include <vector>
+using namespace std;
+
+typedef pair<long long, long long> Point;
+
+const long long FAR = 100000000;
+
+long long area(const Point &a, const Point &b, const Point &c) {
+    return (b.first - a.first) * (c.second - a.second) - (b.second - a.second) * (c.first - a.first);
+}
+
+struct Crossing {
+    Point pin;
+    bool above, right;
+};
+
+double solve(const vector<Point> &path, vector<Point> pins) {
+    sort(pins.begin(), pins.end());
+    // the string as a reduced sequence of vertical rays it crosses
+    vector<Crossing> word;
+    for (size_t i = 0; i + 1 < path.size(); i++) {
+        Point lo = path[i], hi = path[i + 1];
+        bool right = lo.first < hi.first;
+        if (!right) swap(lo, hi);
+        vector<Point> crossed;
+        for (const Point &p : pins)
+            if (lo.first < p.first && p.first < hi.first) crossed.push_back(p);
+        if (!right) reverse(crossed.begin(), crossed.end());
+        for (const Point &p : crossed) {
+            bool above = area(lo, hi, p) < 0;   // the string passes above the pin
+            if (!word.empty() && word.back().pin == p && word.back().above == above)
+                word.pop_back();
+            else
+                word.push_back({p, above, right});
+        }
+    }
+    vector<pair<Point, Point>> portals;   // (left end, right end)
+    for (const Crossing &w : word) {
+        Point end(w.pin.first, w.above ? FAR : -FAR);
+        if (w.above == w.right)
+            portals.push_back({end, w.pin});
+        else
+            portals.push_back({w.pin, end});
+    }
+    portals.push_back({path.back(), path.back()});
+    // funnel algorithm
+    vector<Point> result = {path[0]};
+    Point apex = path[0], left = apex, right = apex;
+    int li = -1, ri = -1, i = 0;
+    while (i < static_cast<int>(portals.size())) {
+        Point nl = portals[i].first, nr = portals[i].second;
+        if (area(apex, right, nr) >= 0) {
+            if (apex == right || area(apex, left, nr) < 0) {
+                right = nr;
+                ri = i;
+            } else {
+                apex = left;
+                result.push_back(apex);
+                i = li + 1;
+                right = left = apex;
+                ri = li;
+                continue;
+            }
+        }
+        if (area(apex, left, nl) <= 0) {
+            if (apex == left || area(apex, right, nl) > 0) {
+                left = nl;
+                li = i;
+            } else {
+                apex = right;
+                result.push_back(apex);
+                i = ri + 1;
+                left = right = apex;
+                li = ri;
+                continue;
+            }
+        }
+        i++;
+    }
+    result.push_back(path.back());
+    double total = 0;
+    for (size_t k = 0; k + 1 < result.size(); k++) {
+        const Point &a = result[k], &b = result[k + 1];
+        long long dy = b.second - a.second;
+        long long dx = (b.first - a.first - dy) / 2001;   // undo the shear
+        total += hypot(static_cast<double>(dx), static_cast<double>(dy));
+    }
+    return total;
+}
+
+int main() {
+    int m, n;
+    while (scanf("%d %d", &m, &n) == 2 && (m || n)) {
+        vector<Point> pts(m + n);
+        for (Point &p : pts) {
+            long long x, y;
+            if (scanf("%lld %lld", &x, &y) != 2) return 1;
+            // a shear makes all first coordinates different and keeps orientations
+            p = Point(2001 * x + y, y);
+        }
+        vector<Point> path(pts.begin(), pts.begin() + m), pins(pts.begin() + m, pts.end());
+        printf("%.6f\n", solve(path, pins));
+    }
+    return 0;
+}

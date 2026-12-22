@@ -1,0 +1,21 @@
+#include <algorithm>
+#include <iostream>
+#include <vector>
+using namespace std;
+
+int main() {
+    int h, w, n;
+    cin >> h >> w >> n;
+    vector<int> cells;
+    for (int i = 1; i <= n; i++) {
+        int c;
+        cin >> c;
+        cells.insert(cells.end(), c, i);
+    }
+    // fill the grid along a snake
+    for (int y = 0; y < h; y++) {
+        auto row = cells.begin() + y * w;
+        if (y % 2) reverse(row, row + w);
+        for (int x = 0; x < w; x++) cout << row[x] << (x + 1 < w ? ' ' : '\n');
+    }
+}

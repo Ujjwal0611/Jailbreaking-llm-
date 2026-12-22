@@ -1,0 +1,10 @@
+let [a, b] = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+// invariant: the current a and b are a0 * x + b0 * y with (x0, y0) and (x1, y1)
+let x0 = 1, y0 = 0, x1 = 0, y1 = 1;
+while (b !== 0) {
+  const q = Math.floor(a / b);
+  [a, b] = [b, a - q * b];
+  [x0, x1] = [x1, x0 - q * x1];
+  [y0, y1] = [y1, y0 - q * y1];
+}
+console.log([x0, y0].join(' '));

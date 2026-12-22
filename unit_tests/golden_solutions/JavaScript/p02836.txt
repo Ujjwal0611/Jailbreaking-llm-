@@ -1,0 +1,7 @@
+const s = require('fs').readFileSync(0, 'utf8').trim();
+const n = s.length;
+let changes = 0;
+for (let i = 0; i < Math.floor(n / 2); i++) {
+  if (s[i] !== s[n - 1 - i]) changes++;
+}
+console.log(changes);

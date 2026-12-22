@@ -1,0 +1,104 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    /** A word, or a list given by its last element and the elements before it. */
+    static class Tree {
+        String word;
+        Tree before;
+        Tree last;
+    }
+
+    /** All readings that end at one position: their number (capped at 2) and one of them. */
+    static class Parse {
+        final int count;
+        final Tree tree;
+
+        Parse(int count, Tree tree) {
+            this.count = count;
+            this.tree = tree;
+        }
+    }
+
+    static Tree list(Tree before, Tree last) {
+        Tree t = new Tree();
+        t.before = before;
+        t.last = last;
+        return t;
+    }
+
+    static void add(Map<Integer, Parse> table, int end, int count, Tree tree) {
+        table.put(end, new Parse(table.containsKey(end) ? 2 : Math.min(2, count), tree));
+    }
+
+    static void show(Tree t, StringBuilder sb) {
+        if (t.word != null) {
+            sb.append(t.word);
+            return;
+        }
+        Deque<Tree> items = new ArrayDeque<>();
+        for (Tree x = t; x != null; x = x.before) {
+            items.push(x.last);
+        }
+        char separator = '(';
+        for (Tree x : items) {
+            sb.append(separator);
+            show(x, sb);
+            separator = ' ';
+        }
+        sb.append(')');
+    }
+
+    static String solve(String line) {
+        String[] words = line.replace(",", " , ").replace("a list of", "(").trim().split("\\s+");
+        int n = words.length;
+        // parses.get(i): end -> readings of an element that starts at i
+        List<Map<Integer, Parse>> parses = new ArrayList<>(Collections.nCopies(n + 1, new HashMap<>()));
+        for (int i = n - 1; i >= 0; i--) {
+            String w = words[i];
+            Map<Integer, Parse> result = new HashMap<>();
+            parses.set(i, result);
+            if (w.equals(",") || w.equals("and")) {
+                continue;
+            }
+            if (!w.equals("(")) {
+                Tree t = new Tree();
+                t.word = w;
+                result.put(i + 1, new Parse(1, t));
+                continue;
+            }
+            Map<Integer, Parse> partial = new HashMap<>();   // end -> readings of the elements so far
+            for (Map.Entry<Integer, Parse> e : parses.get(i + 1).entrySet()) {
+                Parse p = e.getValue();
+                add(partial, e.getKey(), p.count, list(null, p.tree));
+                add(result, e.getKey(), p.count, list(null, p.tree));
+            }
+            for (int e = i + 2; e + 1 < n; e++) {
+                Parse first = partial.get(e);
+                if (first == null || !words[e].equals(",") && !words[e].equals("and")) {
+                    continue;
+                }
+                Map<Integer, Parse> target = words[e].equals(",") ? partial : result;
+                for (Map.Entry<Integer, Parse> f : parses.get(e + 1).entrySet()) {
+                    Parse p = f.getValue();
+                    add(target, f.getKey(), first.count * p.count, list(first.tree, p.tree));
+                }
+            }
+        }
+        Parse whole = parses.get(0).get(n);
+        if (whole.count > 1) {
+            return "AMBIGUOUS";
+        }
+        StringBuilder sb = new StringBuilder();
+        show(whole.tree, sb);
+        return sb.toString();
+    }
+
+    public static void main(String[] args) throws IOException {
+        BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+        int t = Integer.parseInt(in.readLine().trim());
+        while (t-- > 0) {
+            System.out.println(solve(in.readLine()));
+        }
+    }
+}

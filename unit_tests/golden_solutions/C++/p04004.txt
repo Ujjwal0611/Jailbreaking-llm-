@@ -1,0 +1,36 @@
+#include <iostream>
+#include <vector>
+using namespace std;
+
+const long long MOD = 1000000007;
+
+long long power(long long b, long long e) {
+    long long r = 1;
+    for (; e > 0; e >>= 1) {
+        if (e & 1) r = r * b % MOD;
+        b = b * b % MOD;
+    }
+    return r;
+}
+
+int main() {
+    int n, m, k;
+    cin >> n >> m >> k;
+    int N = n + m + k + 1;
+    vector<long long> fact(N + 1, 1), inv(N + 1, 1);
+    for (int i = 1; i <= N; i++) fact[i] = fact[i - 1] * i % MOD;
+    inv[N] = power(fact[N], MOD - 2);
+    for (int i = N; i > 0; i--) inv[i - 1] = inv[i] * i % MOD;
+    auto comb = [&](int a, int b) -> long long {
+        if (b > a) return 0;
+        return fact[a] * inv[b] % MOD * inv[a - b] % MOD;
+    };
+    // r: cards Alice's victory consumes from Bob and Charlie;
+    // split: sum of C(r, b) with b <= m and r - b <= k
+    long long ans = 0, split = 1;
+    for (int r = 0; r <= m + k; r++) {
+        ans = (ans * 3 + comb(n - 1 + r, r) * split) % MOD;
+        split = (2 * split - comb(r, m) - comb(r, k) + 2 * MOD) % MOD;
+    }
+    cout << ans << '\n';
+}

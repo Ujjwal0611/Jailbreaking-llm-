@@ -1,0 +1,56 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    static final BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+    static StringTokenizer tokens = new StringTokenizer("");
+
+    static String next() throws IOException {
+        while (!tokens.hasMoreTokens()) {
+            tokens = new StringTokenizer(in.readLine());
+        }
+        return tokens.nextToken();
+    }
+
+    static int nextInt() throws IOException {
+        return Integer.parseInt(next());
+    }
+
+    public static void main(String[] args) throws IOException {
+        int n = nextInt();
+        if (n == 2) {
+            System.out.println(-1);
+            return;
+        }
+        int[][] rows = new int[n][n - 1];
+        if (n % 2 == 1) {
+            for (int i = 0; i < n; i++) {
+                for (int j = 1; j < n; j++) {
+                    rows[i][j - 1] = (i + j) % n + 1;
+                }
+            }
+        } else {
+            int m = n - 1;
+            // persons 1..m use rotations, person n is looked at in the first second
+            for (int i = 0; i < m; i++) {
+                rows[i][0] = n;
+                for (int j = 1; j < m; j++) {
+                    rows[i][j] = (i + j) % m + 1;
+                }
+            }
+            rows[0][0] = rows[0][1];
+            rows[0][1] = n;
+            for (int j = 0; j < m; j++) {
+                rows[m][j] = j + 1;
+            }
+        }
+        StringBuilder out = new StringBuilder();
+        for (int[] row : rows) {
+            for (int j = 0; j < row.length; j++) {
+                out.append(j > 0 ? " " : "").append(row[j]);
+            }
+            out.append('\n');
+        }
+        System.out.print(out);
+    }
+}

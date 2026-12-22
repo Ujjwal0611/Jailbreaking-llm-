@@ -1,0 +1,5 @@
+const s = require('fs').readFileSync(0, 'utf8').trim();
+const isPalindrome = (t) => t === [...t].reverse().join('');
+const h = Math.floor(s.length / 2);
+const strong = isPalindrome(s) && isPalindrome(s.slice(0, h)) && isPalindrome(s.slice(h + 1));
+console.log(strong ? 'Yes' : 'No');

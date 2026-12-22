@@ -1,0 +1,20 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const n = data[0], x = data[1];
+const pre = new Float64Array(n + 1);
+for (let i = 0; i < n; i++) pre[i + 1] = pre[i] + data[2 + i];
+// The optimum is at most the cost for n trips (about 1.4e15), so it is exact in a double;
+// costs that exceed 2^53 may be rounded but can never become the minimum.
+let best = Infinity;
+for (let k = 1; k <= n; k++) { // number of trips
+  let cost = (n + k) * x;
+  let coef = 5;
+  let first = true;
+  for (let r = n; r > 0; r -= k) {
+    const l = Math.max(0, r - k);
+    cost += (pre[r] - pre[l]) * coef;
+    if (first) first = false; // the two farthest pieces of a trip both cost 5
+    else coef += 2;
+  }
+  if (cost < best) best = cost;
+}
+console.log(best);

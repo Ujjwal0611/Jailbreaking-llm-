@@ -1,0 +1,65 @@
+#include <algorithm>
+#include <iostream>
+#include <utility>
+#include <vector>
+using namespace std;
+
+const int NEG = -1000000000;
+
+// dp[i][j]: best score (minus bonus) while holding the two cards i and j
+vector<vector<int>> dp;
+vector<int> rowMax;
+
+void update(int i, int j, int v) {
+    if (v <= dp[i][j]) return;
+    dp[i][j] = dp[j][i] = v;
+    rowMax[i] = max(rowMax[i], v);
+    rowMax[j] = max(rowMax[j], v);
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n;
+    cin >> n;
+    vector<int> a(3 * n);
+    for (int &x : a) {
+        cin >> x;
+        x--;
+    }
+    dp.assign(n, vector<int>(n, NEG));
+    rowMax.assign(n, NEG);
+    update(a[0], a[1], 0);
+    int bonus = 0;
+    for (int t = 2; t + 2 < 3 * n; t += 3) {
+        int c[3] = {a[t], a[t + 1], a[t + 2]};
+        if (c[0] == c[1] && c[1] == c[2]) {
+            bonus++;
+            continue;
+        }
+        // everything is computed from the old table, so copies are taken first
+        vector<int> oldMax = rowMax;
+        int best = *max_element(oldMax.begin(), oldMax.end());
+        int same[3];
+        for (int k = 0; k < 3; k++) same[k] = dp[c[k]][c[k]];
+        vector<pair<int, vector<int>>> pairs;
+        for (int k = 0; k < 3; k++)
+            if (c[k] == c[(k + 1) % 3]) pairs.push_back({c[(k + 2) % 3], dp[c[k]]});
+        // keep one of the new cards
+        for (int k = 0; k < 3; k++)
+            for (int i = 0; i < n; i++) update(i, c[k], oldMax[i]);
+        // two equal new cards are completed by a card in the hand
+        for (auto &p : pairs)
+            for (int i = 0; i < n; i++)
+                if (p.second[i] >= 0) update(i, p.first, p.second[i] + 1);
+        // keep two of the new cards
+        for (int k = 0; k < 3; k++) {
+            int p = c[(k + 1) % 3], q = c[(k + 2) % 3];
+            update(p, q, best);
+            if (same[k] >= 0) update(p, q, same[k] + 1);
+        }
+    }
+    int last = a.back();
+    cout << bonus + max(*max_element(rowMax.begin(), rowMax.end()), dp[last][last] + 1) << '\n';
+    return 0;
+}

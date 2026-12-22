@@ -1,0 +1,13 @@
+def days_before(y, m, d):
+    """Days from 1/1/1 up to the given date."""
+    total = 0
+    for year in range(1, y):
+        total += 200 if year % 3 == 0 else 195
+    for month in range(1, m):
+        total += 20 if y % 3 == 0 or month % 2 == 1 else 19
+    return total + d - 1
+
+
+for _ in range(int(input())):
+    y, m, d = map(int, input().split())
+    print(days_before(1000, 1, 1) - days_before(y, m, d))

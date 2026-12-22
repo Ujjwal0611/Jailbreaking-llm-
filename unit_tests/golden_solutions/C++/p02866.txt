@@ -1,0 +1,31 @@
+#include <algorithm>
+#include <iostream>
+#include <vector>
+using namespace std;
+
+const long long MOD = 998244353;
+
+long long power(long long b, int e) {
+    long long r = 1;
+    for (; e; e >>= 1, b = b * b % MOD)
+        if (e & 1) r = r * b % MOD;
+    return r;
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n;
+    cin >> n;
+    vector<int> d(n), count(n, 0);
+    for (int &x : d) {
+        cin >> x;
+        count[x]++;
+    }
+    long long ans = d[0] == 0 && count[0] == 1 ? 1 : 0;
+    int deepest = *max_element(d.begin(), d.end());
+    // every vertex chooses its parent in the previous level
+    for (int i = 1; i <= deepest; i++) ans = ans * power(count[i - 1], count[i]) % MOD;
+    cout << ans << '\n';
+    return 0;
+}

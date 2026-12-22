@@ -1,0 +1,65 @@
+import java.util.*;
+
+public class Main {
+    /** All useful (weight, value) pairs of the items from..to-1, increasing in both coordinates. */
+    static long[][] pareto(long[][] items, int from, int to, long cap) {
+        long[] ws = {0};
+        long[] vs = {0};
+        for (int k = from; k < to; k++) {
+            long v = items[k][0];
+            long w = items[k][1];
+            int n = ws.length;
+            long[] nw = new long[2 * n];
+            long[] nv = new long[2 * n];
+            int size = 0;
+            int i = 0;
+            int j = 0;
+            while (i < n || j < n) {
+                long cw;
+                long cv;
+                if (j == n || i < n && ws[i] <= ws[j] + w) {
+                    cw = ws[i];
+                    cv = vs[i++];
+                } else {
+                    cw = ws[j] + w;
+                    cv = vs[j++] + v;
+                }
+                if (cw > cap) {
+                    break;
+                }
+                if (size == 0 || cv > nv[size - 1]) {
+                    if (size > 0 && nw[size - 1] == cw) {
+                        size--;
+                    }
+                    nw[size] = cw;
+                    nv[size++] = cv;
+                }
+            }
+            ws = Arrays.copyOf(nw, size);
+            vs = Arrays.copyOf(nv, size);
+        }
+        return new long[][]{ws, vs};
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt();
+        long capacity = in.nextLong();
+        long[][] items = new long[n][2];
+        for (long[] item : items) {
+            item[0] = in.nextLong();
+            item[1] = in.nextLong();
+        }
+        long[][] left = pareto(items, 0, n / 2, capacity);
+        long[][] right = pareto(items, n / 2, n, capacity);
+        long best = 0;
+        int j = right[0].length - 1;
+        for (int i = 0; i < left[0].length; i++) {
+            while (right[0][j] + left[0][i] > capacity) {
+                j--;
+            }
+            best = Math.max(best, left[1][i] + right[1][j]);
+        }
+        System.out.println(best);
+    }
+}

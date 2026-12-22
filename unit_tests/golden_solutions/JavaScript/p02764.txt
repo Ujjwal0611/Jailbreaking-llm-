@@ -1,0 +1,53 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const [n, k] = data;
+const pts = [];
+for (let i = 0; i < n; i++) pts.push(data.slice(2 + 3 * i, 5 + 3 * i));
+
+// Is some point within distance t/c of at least k pieces?
+function feasible(t) {
+  for (let i = 0; i < n; i++) {
+    const [xi, yi, ci] = pts[i];
+    const r = t / ci;
+    let base = 1;
+    // arcs of circle i covered by the other discs: [angle, 0 = start / 1 = end]
+    const events = [];
+    for (let j = 0; j < n; j++) {
+      if (j === i) continue;
+      const [xj, yj, cj] = pts[j];
+      const s = t / cj;
+      const d = Math.hypot(xj - xi, yj - yi);
+      if (d + r <= s) {
+        base++;
+      } else if (d <= r + s && d + s >= r) {
+        const mid = Math.atan2(yj - yi, xj - xi);
+        const cosine = (r * r + d * d - s * s) / (2 * r * d);
+        const half = Math.acos(Math.max(-1, Math.min(1, cosine)));
+        let lo = mid - half, hi = mid + half;
+        if (lo < -Math.PI) lo += 2 * Math.PI;
+        if (hi > Math.PI) hi -= 2 * Math.PI;
+        events.push([lo, 0], [hi, 1]);
+        if (lo > hi) base++;
+      }
+    }
+    events.sort((e, f) => e[0] - f[0] || e[1] - f[1]);
+    let cur = base, best = base;
+    for (const [, kind] of events) {
+      cur += kind === 0 ? 1 : -1;
+      if (cur > best) best = cur;
+    }
+    if (best >= k) return true;
+  }
+  return false;
+}
+
+if (k === 1) {
+  console.log('0.000000');
+} else {
+  let lo = 0, hi = 300000;
+  for (let i = 0; i < 70; i++) {
+    const mid = (lo + hi) / 2;
+    if (feasible(mid)) hi = mid;
+    else lo = mid;
+  }
+  console.log(hi.toFixed(6));
+}

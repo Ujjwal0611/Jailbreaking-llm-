@@ -1,0 +1,52 @@
+import sys
+import heapq
+
+
+def solve(h, w, prog, grid):
+    n = len(prog)
+    INF = n + 1
+    # wait[d][t]: first moment >= t at which the robot faces d
+    facing = [0] * (n + 1)
+    for i, c in enumerate(prog):
+        facing[i + 1] = (facing[i] + (1 if c == 'R' else 3)) % 4
+    wait = []
+    for d in range(4):
+        row = [INF] * (n + 2)
+        for t in range(n, -1, -1):
+            row[t] = t if facing[t] == d else row[t + 1]
+        wait.append(row)
+    W = w + 2
+    dist = [-1] * (W * (h + 2))   # -1 marks walls
+    start = goal = 0
+    for i, line in enumerate(grid):
+        for j, c in enumerate(line):
+            if c != '#':
+                p = (i + 1) * W + j + 1
+                dist[p] = INF
+                if c == 'S':
+                    start = p
+                elif c == 'G':
+                    goal = p
+    dist[start] = 0
+    heap = [(0, start)]
+    moves = list(zip((-W, 1, W, -1), wait))
+    while heap:
+        t, p = heapq.heappop(heap)
+        if p == goal:
+            return True
+        if t > dist[p]:
+            continue
+        for step, row in moves:
+            u = row[t]
+            if u < dist[p + step]:
+                dist[p + step] = u
+                heapq.heappush(heap, (u, p + step))
+    return False
+
+
+data = sys.stdin.read().split()
+pos = 0
+while data[pos] != '0':
+    h, w = int(data[pos]), int(data[pos + 1])
+    print('Yes' if solve(h, w, data[pos + 3], data[pos + 4:pos + 4 + h]) else 'No')
+    pos += 4 + h

@@ -1,0 +1,17 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/);
+const n = Number(data[0]), s = data[1];
+const MOD = 1000000007;
+// all factors are at most 2 * 10^5, so the products stay below 2^53
+let ans = 1;
+let opened = 0;
+for (const c of s) {
+  if ((c === 'B') === (opened % 2 === 0)) {
+    opened++;
+  } else {
+    ans = ans * opened % MOD;
+    opened--;
+  }
+}
+if (opened > 0) ans = 0;
+for (let i = 1; i <= n; i++) ans = ans * i % MOD;
+console.log(ans);

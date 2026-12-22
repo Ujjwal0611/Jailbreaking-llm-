@@ -1,0 +1,130 @@
+import java.util.*;
+
+public class Main {
+    static int k;
+    static int[] a;                              // remaining occurrences of every number
+    static List<Integer> p = new ArrayList<>();  // the sequence built so far
+
+    /** Smallest valid extension by `size` terms, or null. */
+    static List<Integer> extend(int size) {
+        List<Integer> block = new ArrayList<>();
+        List<Integer> kept = new ArrayList<>();
+        if (p.isEmpty()) {
+            for (int x = 1; x <= k; x++) {
+                block.add(x);
+            }
+        } else {
+            List<Integer> window = p.subList(p.size() - k, p.size());
+            block.addAll(window.subList(0, size));
+            kept.addAll(window.subList(size, k));
+        }
+        for (int x : block) {
+            a[x]--;
+        }
+        List<Integer> res = arrange(block, kept);
+        for (int x : block) {
+            a[x]++;
+        }
+        return res;
+    }
+
+    static List<Integer> arrange(List<Integer> block, List<Integer> kept) {
+        int lo = Integer.MAX_VALUE;
+        int hi = Integer.MIN_VALUE;
+        for (int x = 1; x <= k; x++) {
+            lo = Math.min(lo, a[x]);
+            hi = Math.max(hi, a[x]);
+        }
+        if (lo < 0 || hi > 2 * lo + 1) {
+            return null;
+        }
+        Collections.sort(block);
+        if (hi <= 2 * lo) {
+            return block;
+        }
+        // every maximum must come before every minimum in the window
+        List<Integer> mins = new ArrayList<>();
+        List<Integer> rest = new ArrayList<>();
+        int highs = 0;
+        for (int x : block) {
+            if (a[x] == lo) {
+                mins.add(x);
+            } else {
+                rest.add(x);
+                if (a[x] == hi) {
+                    highs++;
+                }
+            }
+        }
+        boolean seenMin = false;
+        for (int x : kept) {
+            if (a[x] == lo) {
+                seenMin = true;
+            } else if (a[x] == hi && seenMin) {
+                return null;
+            }
+        }
+        if (highs > 0 && seenMin) {
+            return null;
+        }
+        List<Integer> res = new ArrayList<>();
+        int i = 0;
+        int j = 0;
+        while (i < rest.size() || j < mins.size()) {
+            if (i == rest.size() || highs == 0 && j < mins.size() && mins.get(j) < rest.get(i)) {
+                res.add(mins.get(j++));
+            } else {
+                int x = rest.get(i++);
+                if (a[x] == hi) {
+                    highs--;
+                }
+                res.add(x);
+            }
+        }
+        return res;
+    }
+
+    /** Lexicographic order, a proper prefix comes first. */
+    static boolean less(List<Integer> s, List<Integer> t) {
+        for (int i = 0; i < s.size() && i < t.size(); i++) {
+            int c = Integer.compare(s.get(i), t.get(i));
+            if (c != 0) {
+                return c < 0;
+            }
+        }
+        return s.size() < t.size();
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        k = in.nextInt();
+        a = new int[k + 1];
+        int total = 0;
+        for (int i = 1; i <= k; i++) {
+            a[i] = in.nextInt();
+            total += a[i];
+        }
+        while (p.size() < total) {
+            List<Integer> best = null;
+            for (int size = p.isEmpty() ? k : 1; size <= k; size++) {
+                List<Integer> option = extend(size);
+                if (option != null && (best == null || less(option, best))) {
+                    best = option;
+                }
+            }
+            if (best == null) {
+                System.out.println(-1);
+                return;
+            }
+            for (int x : best) {
+                a[x]--;
+            }
+            p.addAll(best);
+        }
+        StringBuilder out = new StringBuilder();
+        for (int x : p) {
+            out.append(out.length() > 0 ? " " : "").append(x);
+        }
+        System.out.println(out);
+    }
+}

@@ -1,0 +1,36 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    static final BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+    static StringTokenizer tokens = new StringTokenizer("");
+
+    static String next() throws IOException {
+        while (!tokens.hasMoreTokens()) {
+            tokens = new StringTokenizer(in.readLine());
+        }
+        return tokens.nextToken();
+    }
+
+    static int nextInt() throws IOException {
+        return Integer.parseInt(next());
+    }
+
+    public static void main(String[] args) throws IOException {
+        int n = nextInt();
+        Long[] s = new Long[n];
+        long ans = 0;
+        for (int i = 0; i < n; i++) {
+            long a = nextInt();
+            long b = nextInt();
+            s[i] = a + b;
+            ans -= b;
+        }
+        // taking dish i is worth a + b relative to the opponent taking it
+        Arrays.sort(s, Collections.reverseOrder());
+        for (int i = 0; i < n; i += 2) {
+            ans += s[i];
+        }
+        System.out.println(ans);
+    }
+}

@@ -1,0 +1,100 @@
+#include <algorithm>
+#include <cctype>
+#include <functional>
+#include <iostream>
+#include <map>
+#include <string>
+#include <utility>
+#include <vector>
+using namespace std;
+
+int charClass(char c) {
+    unsigned char u = c;
+    if (islower(u)) return 1;
+    if (isupper(u)) return 2;
+    if (isdigit(u)) return 3;
+    return 0;
+}
+
+long long solve(const string &text) {
+    long long length = 0;
+    vector<long long> uses;               // occurrences of every variable
+    vector<int> parent;                   // innermost variable that is valid at the declaration
+    vector<vector<string>> scopes(1);     // variables declared in the open scopes
+    vector<int> valid;
+    map<string, int> names;
+    bool declare = false;
+    for (size_t i = 0; i < text.size();) {
+        if (isspace(static_cast<unsigned char>(text[i]))) {
+            i++;
+            continue;
+        }
+        size_t j = i + 1;
+        int cls = charClass(text[i]);
+        if (cls != 0)
+            while (j < text.size() && charClass(text[j]) == cls) j++;
+        string tok = text.substr(i, j - i);
+        i = j;
+        if (cls == 1) {
+            if (declare) {
+                int id = uses.size();
+                names[tok] = id;
+                parent.push_back(valid.empty() ? -1 : valid.back());
+                valid.push_back(id);
+                scopes.back().push_back(tok);
+                uses.push_back(0);
+            }
+            uses[names[tok]]++;
+        } else {
+            length += tok.size();
+            if (tok == "{") {
+                scopes.emplace_back();
+            } else if (tok == "}") {
+                for (const string &name : scopes.back()) {
+                    names.erase(name);
+                    valid.pop_back();
+                }
+                scopes.pop_back();
+            }
+        }
+        declare = tok == "VAR";
+    }
+
+    // gains[v][k]: what the k-th best name is worth below variable v; index n is the virtual root.
+    // All these lists are kept in descending order.
+    int n = uses.size();
+    vector<vector<long long>> gains(n + 1);
+    for (int v = n - 1; v >= 0; v--) {
+        vector<long long> g;
+        g.swap(gains[v]);
+        g.insert(upper_bound(g.begin(), g.end(), uses[v], greater<long long>()), uses[v]);
+        vector<long long> &h = gains[parent[v] == -1 ? n : parent[v]];
+        if (h.size() < g.size()) h.swap(g);
+        for (size_t k = 0; k < g.size(); k++) h[k] += g[k];
+    }
+    long long size = 1, left = 2;
+    for (long long g : gains[n]) {
+        if (left == 0) {
+            size++;
+            left = 1LL << size;
+        }
+        length += g * size;
+        left--;
+    }
+    return length;
+}
+
+int main() {
+    string line;
+    while (getline(cin, line)) {
+        int n = stoi(line);
+        if (n == 0) break;
+        string text;
+        while (n--) {
+            getline(cin, line);
+            text += line + '\n';
+        }
+        cout << solve(text) << '\n';
+    }
+    return 0;
+}

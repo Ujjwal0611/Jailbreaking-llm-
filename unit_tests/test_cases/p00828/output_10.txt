@@ -1,0 +1,3 @@
+White 6
+White 12
+Black 15

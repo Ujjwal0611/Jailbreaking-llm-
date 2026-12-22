@@ -1,0 +1,7 @@
+input()
+count = [0] * 100003
+for x in map(int, input().split()):
+    count[x] += 1
+    count[x + 1] += 1
+    count[x + 2] += 1
+print(max(count))

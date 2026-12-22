@@ -1,0 +1,74 @@
+#include <algorithm>
+#include <iostream>
+#include <string>
+#include <utility>
+#include <vector>
+using namespace std;
+
+const long long MOD = 1000000007;
+
+long long power(long long b, long long e) {
+    long long r = 1;
+    for (; e; e >>= 1, b = b * b % MOD)
+        if (e & 1) r = r * b % MOD;
+    return r;
+}
+
+// Number of spanning trees: determinant of the reduced Laplacian by elimination inside the band.
+// While column k is eliminated, all rows in use only have entries in the columns k .. k + 2w,
+// so a row is stored cyclically in 2w + 1 places.
+long long spanningTrees(int h, int w, const vector<string> &grid) {
+    vector<vector<int>> index(h, vector<int>(w, -1));
+    int cells = 0;
+    for (int i = 0; i < h; i++)
+        for (int j = 0; j < w; j++)
+            if (grid[i][j] == '.') index[i][j] = cells++;
+    const int n = max(0, cells - 1);   // the last cell is left out
+    const int M = 2 * w + 1;
+    vector<vector<long long>> rows(n, vector<long long>(M, 0));
+    const int di[4] = {-1, 1, 0, 0}, dj[4] = {0, 0, -1, 1};
+    for (int i = 0; i < h; i++) {
+        for (int j = 0; j < w; j++) {
+            int r = index[i][j];
+            if (r < 0 || r >= n) continue;
+            int deg = 0;
+            for (int d = 0; d < 4; d++) {
+                int a = i + di[d], b = j + dj[d];
+                if (a < 0 || a >= h || b < 0 || b >= w || index[a][b] < 0) continue;
+                deg++;
+                if (index[a][b] < n) rows[r][index[a][b] % M] = MOD - 1;
+            }
+            rows[r][r % M] = deg;
+        }
+    }
+    long long det = 1;
+    for (int k = 0; k < n; k++) {
+        const int last = min(n, k + w + 1), col = k % M;
+        int pivot = k;
+        while (pivot < last && rows[pivot][col] == 0) pivot++;
+        if (pivot == last) return 0;
+        if (pivot != k) {
+            swap(rows[pivot], rows[k]);
+            det = MOD - det;
+        }
+        const vector<long long> &row = rows[k];
+        det = det * row[col] % MOD;
+        long long inv = power(row[col], MOD - 2);
+        for (int r = k + 1; r < last; r++) {
+            if (rows[r][col] == 0) continue;
+            long long f = MOD - rows[r][col] * inv % MOD;
+            for (int c = 0; c < M; c++) rows[r][c] = (rows[r][c] + row[c] * f) % MOD;
+        }
+    }
+    return det % MOD;
+}
+
+int main() {
+    int h, w;
+    for (int id = 1; cin >> h >> w && h != 0; id++) {
+        vector<string> grid(h);
+        for (string &row : grid) cin >> row;
+        cout << "Case " << id << ": " << spanningTrees(h, w, grid) << '\n';
+    }
+    return 0;
+}

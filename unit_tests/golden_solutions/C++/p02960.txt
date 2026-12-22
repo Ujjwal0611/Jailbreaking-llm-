@@ -1,0 +1,23 @@
+#include <iostream>
+#include <string>
+#include <vector>
+using namespace std;
+
+int main() {
+    const long long MOD = 1000000007;
+    string s;
+    cin >> s;
+    vector<long long> dp(13, 0);   // dp[r]: prefixes with remainder r
+    dp[0] = 1;
+    for (char c : s) {
+        vector<long long> next(13, 0);
+        for (int d = 0; d < 10; d++) {
+            if (c != '?' && c - '0' != d) continue;
+            for (int r = 0; r < 13; r++) next[(r * 10 + d) % 13] += dp[r];
+        }
+        for (long long &x : next) x %= MOD;
+        dp = next;
+    }
+    cout << dp[5] << '\n';
+    return 0;
+}

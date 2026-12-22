@@ -1,0 +1,22 @@
+#include <algorithm>
+#include <iostream>
+#include <vector>
+using namespace std;
+
+vector<int> read_sorted() {
+    int n;
+    cin >> n;
+    vector<int> a(n);
+    for (auto &x : a) cin >> x;
+    sort(a.begin(), a.end());
+    return a;
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    vector<int> have = read_sorted();
+    vector<int> need = read_sorted();
+    // multiset inclusion
+    cout << (includes(have.begin(), have.end(), need.begin(), need.end()) ? "YES" : "NO") << '\n';
+}

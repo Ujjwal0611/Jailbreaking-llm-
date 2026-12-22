@@ -1,0 +1,145 @@
+import java.util.*;
+
+public class Main {
+    static final int LIMIT = 20;
+    static final int[] DX = {1, -1, 0, 0, 1, -1};
+    static final int[] DY = {0, 0, 1, -1, -1, 1};
+    static final long B = 1 << 22;
+
+    static int n;
+    static Set<Long> rocks;
+    static int startX, startY, goalX, goalY;
+    static int[] sx, sy;      // current body
+    static int[] tx, ty;      // next body under construction
+    static int step;
+    static boolean reached;
+    static Set<Long> seen;
+    static List<int[][]> next;
+
+    /** Direction index from one dimple to another, or -1 if they are not adjacent. */
+    static int direction(int dx, int dy) {
+        for (int d = 0; d < 6; d++) {
+            if (DX[d] == dx && DY[d] == dy) {
+                return d;
+            }
+        }
+        return -1;
+    }
+
+    static boolean adjacent(int ax, int ay, int bx, int by) {
+        return direction(ax - bx, ay - by) >= 0;
+    }
+
+    /** The head is at most 20 steps from its start; every other section is given by a direction. */
+    static long encode(int[] x, int[] y) {
+        long key = (x[0] - startX + 32) * 64L + (y[0] - startY + 32);
+        for (int i = 1; i < n; i++) {
+            key = key * 8 + direction(x[i] - x[i - 1], y[i] - y[i - 1]);
+        }
+        return key;
+    }
+
+    /** Can section i move to (x, y) while all other sections stay? */
+    static boolean canMove(int i, int x, int y) {
+        if (rocks.contains(x * B + y)
+                || i > 0 && !adjacent(x, y, sx[i - 1], sy[i - 1])
+                || i < n - 1 && !adjacent(x, y, sx[i + 1], sy[i + 1])) {
+            return false;
+        }
+        for (int k = 0; k < n; k++) {
+            if (sx[k] == x && sy[k] == y) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** Puts section i on (x, y) unless it touches an earlier section that is not its neighbour in the body. */
+    static void put(int i, int x, int y, boolean moved) {
+        for (int k = 0; k < i - 1; k++) {
+            if (tx[k] == x && ty[k] == y || adjacent(x, y, tx[k], ty[k])) {
+                return;
+            }
+        }
+        tx[i] = x;
+        ty[i] = y;
+        extend(i + 1, moved);
+    }
+
+    static void extend(int i, boolean moved) {
+        if (i == n) {
+            finish();
+            return;
+        }
+        put(i, sx[i], sy[i], false);
+        if (!moved) {
+            for (int d = 0; d < 6; d++) {
+                int x = sx[i] + DX[d];
+                int y = sy[i] + DY[d];
+                if (canMove(i, x, y)) {
+                    put(i, x, y, true);
+                }
+            }
+        }
+    }
+
+    static void finish() {
+        if (tx[0] == goalX && ty[0] == goalY) {
+            reached = true;
+            return;
+        }
+        int dx = tx[0] - goalX;
+        int dy = ty[0] - goalY;
+        int distance = Math.max(Math.max(Math.abs(dx), Math.abs(dy)), Math.abs(dx + dy));
+        if (distance <= LIMIT - step && seen.add(encode(tx, ty))) {
+            next.add(new int[][]{tx.clone(), ty.clone()});
+        }
+    }
+
+    static int solve(int[] bodyX, int[] bodyY) {
+        startX = bodyX[0];
+        startY = bodyY[0];
+        tx = new int[n];
+        ty = new int[n];
+        seen = new HashSet<>();
+        seen.add(encode(bodyX, bodyY));
+        reached = false;
+        List<int[][]> layer = new ArrayList<>();
+        layer.add(new int[][]{bodyX, bodyY});
+        for (step = 1; step <= LIMIT; step++) {
+            next = new ArrayList<>();
+            for (int[][] body : layer) {
+                sx = body[0];
+                sy = body[1];
+                extend(0, false);
+                if (reached) {
+                    return step;
+                }
+            }
+            layer = next;
+        }
+        return -1;
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        while ((n = in.nextInt()) != 0) {
+            int[] x = new int[n];
+            int[] y = new int[n];
+            for (int i = 0; i < n; i++) {
+                x[i] = in.nextInt();
+                y[i] = in.nextInt();
+            }
+            int k = in.nextInt();
+            rocks = new HashSet<>();
+            for (int i = 0; i < k; i++) {
+                long u = in.nextInt();
+                long v = in.nextInt();
+                rocks.add(u * B + v);
+            }
+            goalX = in.nextInt();
+            goalY = in.nextInt();
+            System.out.println(solve(x, y));
+        }
+    }
+}

@@ -1,0 +1,60 @@
+def main():
+    k = int(input())
+    a = [0] + list(map(int, input().split()))
+    total = sum(a)
+    p = []
+
+    def extend(size):
+        """Smallest valid extension by `size` terms, or None."""
+        block = p[-k:][:size] if p else list(range(1, k + 1))
+        kept = p[-k:][size:] if p else []
+        for x in block:
+            a[x] -= 1
+        lo, hi = min(a[1:]), max(a[1:])
+        res = None
+        if lo >= 0:
+            if hi <= 2 * lo:
+                res = sorted(block)
+            elif hi == 2 * lo + 1:
+                # every maximum must come before every minimum in the window
+                mins = sorted(x for x in block if a[x] == lo)
+                rest = sorted(x for x in block if a[x] != lo)
+                highs = sum(1 for x in rest if a[x] == hi)
+                if not (highs and any(a[x] == lo for x in kept)):
+                    ok = True
+                    seen_min = False
+                    for x in kept:
+                        if a[x] == lo:
+                            seen_min = True
+                        elif a[x] == hi and seen_min:
+                            ok = False
+                    if ok:
+                        res = []
+                        i = j = 0
+                        while i < len(rest) or j < len(mins):
+                            if i == len(rest) or (highs == 0 and j < len(mins) and mins[j] < rest[i]):
+                                res.append(mins[j])
+                                j += 1
+                            else:
+                                if a[rest[i]] == hi:
+                                    highs -= 1
+                                res.append(rest[i])
+                                i += 1
+        for x in block:
+            a[x] += 1
+        return res
+
+    while len(p) < total:
+        options = [extend(k)] if not p else [extend(s) for s in range(1, k + 1)]
+        options = [o for o in options if o is not None]
+        if not options:
+            print(-1)
+            return
+        best = min(options)
+        for x in best:
+            a[x] -= 1
+        p.extend(best)
+    print(*p)
+
+
+main()

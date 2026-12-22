@@ -1,0 +1,52 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const MOD = 1000000007;
+const LIMIT = 2 ** 52;
+
+function mul(a, b) {
+  return (((a * (b >>> 16)) % MOD) * 65536 + a * (b & 65535)) % MOD;
+}
+
+const n = data[0], k = data[1];
+const m = 2 * n;
+const partner = new Int32Array(m).fill(-1);
+for (let i = 0; i < k; i++) {
+  const a = data[2 + 2 * i] - 1, b = data[3 + 2 * i] - 1;
+  partner[a] = b;
+  partner[b] = a;
+}
+const pairings = new Float64Array(m + 1); // perfect matchings of x free points
+pairings[0] = 1;
+for (let x = 2; x <= m; x += 2) pairings[x] = mul(pairings[x - 2], x - 1);
+const pre = new Int32Array(m + 1); // free points before each position
+for (let i = 0; i < m; i++) pre[i + 1] = pre[i] + (partner[i] === -1 ? 1 : 0);
+const free = m - 2 * k;
+
+let ans = 0;
+for (let i = 0; i < m; i++) {
+  // comp(j): matchings of [i, j] in which i and j are the ends of one component,
+  // stored as high * 2^15 + low so that sums of products stay exact
+  const high = new Float64Array(m), low = new Float64Array(m);
+  let lo = i, hi = i;
+  for (let j = i; j < m; j++) {
+    if (partner[j] !== -1) {
+      lo = Math.min(lo, partner[j]);
+      hi = Math.max(hi, partner[j]);
+    }
+    if (lo < i) break;
+    if ((j - i) % 2 === 0 || hi > j) continue;
+    let sumHigh = 0, sumLow = 0;
+    for (let x = i + 1; x < j; x += 2) {
+      const w = pairings[pre[j + 1] - pre[x + 1]];
+      sumHigh += high[x] * w;
+      sumLow += low[x] * w;
+      if (sumHigh >= LIMIT) sumHigh %= MOD;
+      if (sumLow >= LIMIT) sumLow %= MOD;
+    }
+    const sum = ((sumHigh % MOD) * 32768 + (sumLow % MOD)) % MOD;
+    const comp = (pairings[pre[j + 1] - pre[i]] - sum + MOD) % MOD;
+    high[j] = Math.floor(comp / 32768);
+    low[j] = comp % 32768;
+    ans = (ans + mul(comp, pairings[free - (pre[j + 1] - pre[i])])) % MOD;
+  }
+}
+console.log(ans);

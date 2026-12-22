@@ -1,0 +1,108 @@
+#include <algorithm>
+#include <iostream>
+#include <map>
+#include <sstream>
+#include <string>
+#include <vector>
+using namespace std;
+
+// A list is stored as a chain of nodes from its last element to its first one.
+// Trees are numbers: node indices for lists, -2 - (word index) for atoms, -1 for the end of a chain.
+struct Node {
+    int previous, element;
+};
+
+struct Reading {
+    int count;   // number of readings, capped at 2
+    int tree;    // one of them
+};
+
+typedef map<int, Reading> Table;   // end position -> reading
+
+vector<string> words;
+vector<Node> nodes;
+
+int makeNode(int previous, int element) {
+    nodes.push_back({previous, element});
+    return static_cast<int>(nodes.size()) - 1;
+}
+
+void add(Table &table, int end, int count, int tree) {
+    auto it = table.find(end);
+    if (it != table.end())
+        it->second = {2, tree};
+    else
+        table[end] = {min(2, count), tree};
+}
+
+string show(int tree) {
+    if (tree <= -2) return words[-2 - tree];
+    vector<string> items;
+    for (; tree != -1; tree = nodes[tree].previous) items.push_back(show(nodes[tree].element));
+    string res = "(";
+    for (size_t i = items.size(); i-- > 0;) {
+        res += items[i];
+        if (i > 0) res += ' ';
+    }
+    return res + ")";
+}
+
+string solve(const string &line) {
+    // "a list of" becomes "(" and commas become separate words
+    const string LIST = "a list of";
+    string text;
+    for (size_t i = 0; i < line.size();) {
+        if (line.compare(i, LIST.size(), LIST) == 0) {
+            text += '(';
+            i += LIST.size();
+        } else {
+            if (line[i] == ',')
+                text += " , ";
+            else
+                text += line[i];
+            i++;
+        }
+    }
+    words.clear();
+    nodes.clear();
+    istringstream in(text);
+    for (string w; in >> w;) words.push_back(w);
+    int n = words.size();
+    vector<Table> parses(n + 1);   // readings of one element that starts at i
+    for (int i = n - 1; i >= 0; i--) {
+        if (words[i] == "," || words[i] == "and") continue;
+        if (words[i] != "(") {
+            parses[i][i + 1] = {1, -2 - i};
+            continue;
+        }
+        Table result, partial;   // partial: the elements so far, more must follow
+        for (const auto &p : parses[i + 1]) {
+            int node = makeNode(-1, p.second.tree);
+            add(partial, p.first, p.second.count, node);
+            add(result, p.first, p.second.count, node);
+        }
+        for (int e = i + 2; e + 1 < n; e++) {
+            if (words[e] != "," && words[e] != "and") continue;
+            auto it = partial.find(e);
+            if (it == partial.end()) continue;
+            Reading before = it->second;
+            Table &target = words[e] == "," ? partial : result;
+            for (const auto &p : parses[e + 1])
+                add(target, p.first, before.count * p.second.count, makeNode(before.tree, p.second.tree));
+        }
+        parses[i] = result;
+    }
+    Reading whole = parses[0][n];
+    return whole.count > 1 ? "AMBIGUOUS" : show(whole.tree);
+}
+
+int main() {
+    string line;
+    getline(cin, line);
+    int cases = stoi(line);
+    while (cases--) {
+        getline(cin, line);
+        cout << solve(line) << '\n';
+    }
+    return 0;
+}

@@ -1,0 +1,15 @@
+n = int(input())
+if n == 2:
+    print(-1)
+elif n % 2 == 1:
+    for i in range(n):
+        print(*[(i + j) % n + 1 for j in range(1, n)])
+else:
+    m = n - 1
+    # persons 1..m use rotations, person n is looked at in the first second
+    for i in range(m):
+        row = [n] + [(i + j) % m + 1 for j in range(1, m)]
+        if i == 0:
+            row[0], row[1] = row[1], row[0]
+        print(*row)
+    print(*range(1, n))

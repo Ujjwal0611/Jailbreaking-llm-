@@ -1,0 +1,25 @@
+#include <algorithm>
+#include <iostream>
+#include <vector>
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n;
+    cin >> n;
+    vector<int> a(n);
+    for (int &x : a) cin >> x;
+    int m = *max_element(a.begin(), a.end());
+    vector<int> count(m + 1, 0);
+    for (int x : a) count[x]++;
+    vector<char> bad(m + 1, 0);   // proper multiples of an element
+    int ans = 0;
+    for (int x = 1; x <= m; x++) {
+        if (!count[x] || bad[x]) continue;
+        if (count[x] == 1) ans++;
+        for (int y = 2 * x; y <= m; y += x) bad[y] = 1;
+    }
+    cout << ans << '\n';
+    return 0;
+}

@@ -1,0 +1,6 @@
+5 2
+snake snuka
+snake snake
+abcde snuke
+abcde snuka
+snake abcde

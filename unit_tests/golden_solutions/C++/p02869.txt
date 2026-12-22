@@ -1,0 +1,25 @@
+#include <iostream>
+using namespace std;
+
+int main() {
+    long long n, k;
+    cin >> n >> k;
+    if (2 * k - 1 > n) {
+        cout << -1 << '\n';
+        return 0;
+    }
+    // a = k + i is matched with b so that the sums a + b are distinct consecutive values of c
+    long long m = n / 2;
+    for (long long i = 0; i < n; i++) {
+        long long t = i / 2, b, c;
+        if (n % 2 == 1) {
+            b = i % 2 == 0 ? m - t : 2 * m - t;
+            c = i + b - m;
+        } else {
+            b = i % 2 == 0 ? m - 1 - t : 2 * m - 1 - t;
+            c = i + b - (i % 2 == 0 ? m - 1 : m);
+        }
+        cout << k + i << ' ' << k + n + b << ' ' << k + 2 * n + c << '\n';
+    }
+    return 0;
+}

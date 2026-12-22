@@ -1,0 +1,47 @@
+#include <algorithm>
+#include <iostream>
+#include <iterator>
+#include <utility>
+#include <vector>
+using namespace std;
+
+typedef pair<long long, long long> Entry;   // (weight, value)
+
+// all useful (weight, value) pairs, increasing in both coordinates
+vector<Entry> pareto(const vector<Entry> &items, long long cap) {
+    vector<Entry> cur = {{0, 0}};
+    for (const Entry &item : items) {
+        vector<Entry> shifted, merged;
+        for (const Entry &e : cur)
+            if (e.first + item.first <= cap) shifted.push_back({e.first + item.first, e.second + item.second});
+        merged.reserve(cur.size() + shifted.size());
+        merge(cur.begin(), cur.end(), shifted.begin(), shifted.end(), back_inserter(merged));
+        cur.clear();
+        for (const Entry &e : merged) {
+            if (!cur.empty() && e.second <= cur.back().second) continue;
+            if (!cur.empty() && cur.back().first == e.first)
+                cur.back() = e;
+            else
+                cur.push_back(e);
+        }
+    }
+    return cur;
+}
+
+int main() {
+    int n;
+    long long W;
+    cin >> n >> W;
+    vector<Entry> items(n);
+    for (Entry &e : items) cin >> e.second >> e.first;
+    vector<Entry> left = pareto(vector<Entry>(items.begin(), items.begin() + n / 2), W);
+    vector<Entry> right = pareto(vector<Entry>(items.begin() + n / 2, items.end()), W);
+    long long ans = 0;
+    size_t j = right.size() - 1;
+    for (const Entry &e : left) {
+        while (right[j].first + e.first > W) j--;
+        ans = max(ans, e.second + right[j].second);
+    }
+    cout << ans << '\n';
+    return 0;
+}

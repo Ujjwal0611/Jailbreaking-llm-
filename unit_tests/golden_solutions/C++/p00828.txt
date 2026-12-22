@@ -1,0 +1,42 @@
+#include <iostream>
+using namespace std;
+
+int main() {
+    int n, m, p;
+    while (cin >> n >> m >> p && n != 0) {
+        int board[9][9][9] = {};   // 0 empty or outside, 1 black, 2 white
+        int height[9][9] = {};
+        int winner = 0, moves = 0;
+        for (int turn = 0; turn < p; turn++) {
+            int x, y;
+            cin >> x >> y;
+            if (winner) continue;
+            int z = ++height[x][y];
+            int color = turn % 2 + 1;
+            board[x][y][z] = color;
+            // a direction and its opposite are checked together
+            for (int code = 14; code < 27; code++) {
+                int dx = code / 9 - 1, dy = code / 3 % 3 - 1, dz = code % 3 - 1;
+                int length = 1;
+                for (int s = -1; s <= 1; s += 2) {
+                    int a = x + s * dx, b = y + s * dy, c = z + s * dz;
+                    while (board[a][b][c] == color) {
+                        length++;
+                        a += s * dx;
+                        b += s * dy;
+                        c += s * dz;
+                    }
+                }
+                if (length >= m) {
+                    winner = color;
+                    moves = turn + 1;
+                }
+            }
+        }
+        if (winner)
+            cout << (winner == 1 ? "Black " : "White ") << moves << '\n';
+        else
+            cout << "Draw\n";
+    }
+    return 0;
+}

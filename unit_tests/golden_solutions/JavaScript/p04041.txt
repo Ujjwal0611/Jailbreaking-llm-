@@ -1,0 +1,25 @@
+const [n, x, y, z] = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const MOD = 1000000007;
+const size = 1 << (x + y + z);
+// bit s - 1 of a state is set when some suffix sums to s
+const haiku = (1 << (x + y + z - 1)) | (1 << (y + z - 1)) | (1 << (z - 1));
+// count the sequences that never contain the pattern
+let dp = new Float64Array(size);
+dp[0] = 1;
+let all = 1;
+for (let i = 0; i < n; i++) {
+  const next = new Float64Array(size);
+  for (let state = 0; state < size; state++) {
+    const c = dp[state];
+    if (c === 0) continue;
+    for (let d = 1; d <= 10; d++) {
+      const t = ((state << d) | (1 << (d - 1))) & (size - 1);
+      if ((t & haiku) !== haiku) next[t] = (next[t] + c) % MOD;
+    }
+  }
+  dp = next;
+  all = all * 10 % MOD;
+}
+let bad = 0;
+for (const c of dp) bad = (bad + c) % MOD;
+console.log((all - bad + MOD) % MOD);

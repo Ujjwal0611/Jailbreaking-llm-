@@ -1,0 +1,20 @@
+import sys
+
+data = sys.stdin.read().split()
+n, q = int(data[0]), int(data[1])
+s = data[2]
+# golems on squares <= left fall off the left end, golems on squares >= right off the right
+left, right = -1, n
+for i in range(q - 1, -1, -1):
+    t, d = data[3 + 2 * i], data[4 + 2 * i]
+    if d == 'L':
+        if left + 1 < n and s[left + 1] == t:
+            left += 1
+        if right < n and s[right] == t:
+            right += 1
+    else:
+        if left >= 0 and s[left] == t:
+            left -= 1
+        if right >= 1 and s[right - 1] == t:
+            right -= 1
+print(max(0, right - left - 1))

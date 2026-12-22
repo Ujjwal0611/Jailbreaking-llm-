@@ -1,0 +1,30 @@
+3
+b  ,bC .ab
+7
+forward word
+insert "a"
+delete char
+insert "a"
+forward char
+delete word
+forward char
+bC.
+5
+backward char
+forward word
+backward word
+delete char
+forward char
+9, 9.
+11
+delete word
+backward char
+forward char
+delete word
+forward char
+forward word
+delete word
+backward word
+backward word
+forward word
+forward word

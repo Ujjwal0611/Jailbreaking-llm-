@@ -1,0 +1,20 @@
+while True:
+    h = int(input())
+    if h == 0:
+        break
+    rows = [list(map(int, input().split())) for _ in range(h)]
+    # columns from bottom to top
+    cols = [[rows[i][j] for i in range(h - 1, -1, -1)] for j in range(5)]
+    score = 0
+    while True:
+        gone = set()
+        for i in range(h):
+            for j in range(3):
+                if all(len(cols[j + k]) > i for k in range(3)) and \
+                        cols[j][i] == cols[j + 1][i] == cols[j + 2][i]:
+                    gone.update((i, j + k) for k in range(3))
+        if not gone:
+            break
+        score += sum(cols[j][i] for i, j in gone)
+        cols = [[v for i, v in enumerate(cols[j]) if (i, j) not in gone] for j in range(5)]
+    print(score)

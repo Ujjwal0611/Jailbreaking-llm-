@@ -1,0 +1,43 @@
+import sys
+
+
+def main():
+    data = list(map(int, sys.stdin.read().split()))
+    n, a = data[0], data[1:]
+    vals = sorted(set(a))
+    idx = {v: i for i, v in enumerate(vals)}
+    size = 1
+    while size < len(vals):
+        size *= 2
+    INF = 10 ** 18
+    # leaf c holds c + (number of earlier elements greater than c)
+    mn = [INF] * (2 * size)
+    mn[size:size + len(vals)] = vals
+    add = [0] * (2 * size)
+    for i in range(size - 1, 0, -1):
+        mn[i] = min(mn[2 * i], mn[2 * i + 1])
+    ans = 0
+    for x in a:
+        p = idx[x] + size
+        # minimum over c >= x
+        best = mn[p]
+        i = p
+        while i > 1:
+            if i & 1 == 0 and mn[i + 1] < best:
+                best = mn[i + 1]
+            i >>= 1
+            best += add[i]
+        ans += best - x
+        # every c < x gets one more greater element
+        i = p
+        while i > 1:
+            if i & 1:
+                mn[i - 1] += 1
+                add[i - 1] += 1
+            i >>= 1
+            l, r = mn[2 * i], mn[2 * i + 1]
+            mn[i] = (l if l < r else r) + add[i]
+    print(ans)
+
+
+main()

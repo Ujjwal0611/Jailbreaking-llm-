@@ -1,0 +1,26 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) throws IOException {
+        StreamTokenizer in = new StreamTokenizer(new BufferedReader(new InputStreamReader(System.in)));
+        in.nextToken();
+        int n = (int) in.nval;
+        in.nextToken();
+        int m = (int) in.nval;
+        PriorityQueue<Integer> heap = new PriorityQueue<>(Comparator.reverseOrder());
+        for (int i = 0; i < n; i++) {
+            in.nextToken();
+            heap.add((int) in.nval);
+        }
+        // every ticket halves the most expensive item
+        while (m-- > 0) {
+            heap.add(heap.poll() / 2);
+        }
+        long sum = 0;
+        for (int x : heap) {
+            sum += x;
+        }
+        System.out.println(sum);
+    }
+}

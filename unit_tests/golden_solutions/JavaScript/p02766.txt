@@ -1,0 +1,8 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+let [n, k] = data;
+let digits = 0;
+while (n > 0) {
+  n = Math.floor(n / k);
+  digits++;
+}
+console.log(digits);

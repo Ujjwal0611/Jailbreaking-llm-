@@ -1,0 +1,51 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    static final BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+    static StringTokenizer tokens = new StringTokenizer("");
+
+    static String next() throws IOException {
+        while (!tokens.hasMoreTokens()) {
+            tokens = new StringTokenizer(in.readLine());
+        }
+        return tokens.nextToken();
+    }
+
+    static int nextInt() throws IOException {
+        return Integer.parseInt(next());
+    }
+
+    public static void main(String[] args) throws IOException {
+        long h = nextInt();
+        long w = nextInt();
+        int n = nextInt();
+        // every black cell contributes the top-left corners of the 3x3 blocks containing it
+        long[] corners = new long[9 * n];
+        int size = 0;
+        for (int t = 0; t < n; t++) {
+            long a = nextInt();
+            long b = nextInt();
+            for (long i = Math.max(1, a - 2); i <= Math.min(a, h - 2); i++) {
+                for (long j = Math.max(1, b - 2); j <= Math.min(b, w - 2); j++) {
+                    corners[size++] = i * (w + 1) + j;
+                }
+            }
+        }
+        Arrays.sort(corners, 0, size);
+        long[] ans = new long[10];
+        ans[0] = (h - 2) * (w - 2);
+        for (int i = 0; i < size; ) {
+            int j = i;
+            while (j < size && corners[j] == corners[i]) {
+                j++;
+            }
+            ans[j - i]++;
+            ans[0]--;
+            i = j;
+        }
+        for (long count : ans) {
+            System.out.println(count);
+        }
+    }
+}

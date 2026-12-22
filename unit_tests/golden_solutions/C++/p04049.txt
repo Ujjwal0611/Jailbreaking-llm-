@@ -1,0 +1,41 @@
+#include <algorithm>
+#include <iostream>
+#include <utility>
+#include <vector>
+using namespace std;
+
+// Number of vertices at distance at most depth from the centre given by starts.
+int within(const vector<vector<int>> &adj, const vector<int> &starts, int depth) {
+    vector<int> dist(adj.size(), -1), order = starts;
+    for (int v : starts) dist[v] = 0;
+    for (size_t i = 0; i < order.size(); i++) {
+        int v = order[i];
+        if (dist[v] == depth) break;
+        for (int u : adj[v])
+            if (dist[u] == -1) {
+                dist[u] = dist[v] + 1;
+                order.push_back(u);
+            }
+    }
+    return order.size();
+}
+
+int main() {
+    int n, k;
+    cin >> n >> k;
+    vector<vector<int>> adj(n + 1);
+    vector<pair<int, int>> edges(n - 1);
+    for (auto &[a, b] : edges) {
+        cin >> a >> b;
+        adj[a].push_back(b);
+        adj[b].push_back(a);
+    }
+    // a tree of diameter at most k has a central vertex (k even) or a central edge (k odd)
+    int best = 0;
+    if (k % 2 == 0) {
+        for (int v = 1; v <= n; v++) best = max(best, within(adj, {v}, k / 2));
+    } else {
+        for (auto [a, b] : edges) best = max(best, within(adj, {a, b}, k / 2));
+    }
+    cout << n - best << '\n';
+}

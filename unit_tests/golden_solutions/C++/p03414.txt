@@ -1,0 +1,61 @@
+#include <algorithm>
+#include <cstdint>
+#include <iostream>
+#include <utility>
+#include <vector>
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n, m;
+    cin >> n >> m;
+    int words = (n + 63) / 64;
+    vector<pair<int, int>> edges(m);
+    vector<vector<pair<int, int>>> out(n);  // (target, edge index)
+    vector<vector<uint64_t>> bits(n, vector<uint64_t>(words, 0));
+    for (int i = 0; i < m; i++) {
+        int a, b;
+        cin >> a >> b;
+        a--;
+        b--;
+        edges[i] = {a, b};
+        out[a].push_back({b, i});
+        bits[a][b / 64] |= uint64_t(1) << (b % 64);
+    }
+    vector<char> other(m, 0);  // another path a -> b exists
+    vector<vector<char>> reach(n, vector<char>(n, 0));
+    vector<int> todo_stack;
+    for (int a = 0; a < n; a++) {
+        // b is reachable without edge a -> b iff an earlier neighbour reaches it,
+        // in the given order of the out-edges or in the reversed one
+        for (int pass = 0; pass < 2; pass++) {
+            vector<uint64_t> todo(words, ~uint64_t(0));  // unvisited vertices
+            todo[a / 64] ^= uint64_t(1) << (a % 64);
+            for (auto [b, i] : out[a]) {
+                if (!(todo[b / 64] >> (b % 64) & 1)) {
+                    other[i] = 1;
+                    continue;
+                }
+                todo[b / 64] ^= uint64_t(1) << (b % 64);
+                todo_stack.push_back(b);
+                while (!todo_stack.empty()) {
+                    int v = todo_stack.back();
+                    todo_stack.pop_back();
+                    reach[a][v] = 1;
+                    for (int w = 0; w < words; w++) {
+                        uint64_t fresh = bits[v][w] & todo[w];
+                        todo[w] ^= fresh;
+                        for (; fresh; fresh &= fresh - 1) todo_stack.push_back(w * 64 + __builtin_ctzll(fresh));
+                    }
+                }
+            }
+            reverse(out[a].begin(), out[a].end());
+        }
+    }
+    for (int i = 0; i < m; i++) {
+        auto [a, b] = edges[i];
+        // reversing a -> b changes the number of components iff exactly one of the two paths exists
+        cout << (reach[b][a] != other[i] ? "diff" : "same") << '\n';
+    }
+}

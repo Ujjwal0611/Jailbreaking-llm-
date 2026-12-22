@@ -1,0 +1,77 @@
+import sys
+
+
+def main():
+    data = list(map(int, sys.stdin.read().split()))
+    n = data[0]
+    MOD = 10 ** 9 + 7
+    N = 2 * n
+    adj = [[] for _ in range(N)]  # columns 0..n-1, rows n..2n-1
+    for i in range(N):
+        x, y = data[1 + 2 * i] - 1, data[2 + 2 * i] - 1 + n
+        adj[x].append(y)
+        adj[y].append(x)
+    inv = [0, 1]
+    for i in range(2, N + 1):
+        inv.append((MOD - MOD // i) * inv[MOD % i] % MOD)
+    ans = 1
+    for i in range(1, N + 1):
+        ans = ans * i % MOD
+    seen = [False] * N
+    deg = [len(v) for v in adj]
+    match = [-1] * N  # the other end of the ball collected by each robot
+    for s in range(N):
+        if seen[s]:
+            continue
+        seen[s] = True
+        comp = [s]
+        for v in comp:
+            for u in adj[v]:
+                if not seen[u]:
+                    seen[u] = True
+                    comp.append(u)
+        if sum(len(adj[v]) for v in comp) != 2 * len(comp):
+            print(0)
+            return
+        # peel leaves: each one must take its only remaining ball
+        leaves = [v for v in comp if deg[v] == 1]
+        gone = set()
+        for v in leaves:
+            gone.add(v)
+            for u in adj[v]:
+                if u not in gone:
+                    match[v] = u
+                    deg[u] -= 1
+                    if deg[u] == 1:
+                        leaves.append(u)
+        start = next(v for v in comp if v not in gone)
+        cycle = [start]
+        prev, cur = -1, start
+        while True:
+            nxt = next(u for u in adj[cur] if u not in gone and u != prev)
+            if nxt == start:
+                break
+            cycle.append(nxt)
+            prev, cur = cur, nxt
+        total = 0
+        for step in (1, -1):
+            L = len(cycle)
+            for i in range(L):
+                match[cycle[i]] = cycle[(i + step) % L]
+            # robot w must run before v when w collects from v's line below v's own ball
+            children = {v: [w for w in adj[v] if w < match[v]] for v in comp}
+            child = {w for c in children.values() for w in c}
+            order = [v for v in comp if v not in child]
+            for v in order:
+                order.extend(children[v])
+            size = {}
+            prod = 1
+            for v in reversed(order):
+                size[v] = 1 + sum(size[w] for w in children[v])
+                prod = prod * inv[size[v]] % MOD
+            total += prod
+        ans = ans * total % MOD
+    print(ans)
+
+
+main()

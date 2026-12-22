@@ -1,0 +1,39 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    /** The numbers must repeat as x, y, x ^ y around the circle. */
+    static boolean possible(TreeMap<Integer, Integer> count, int n) {
+        List<Integer> keys = new ArrayList<>(count.keySet());
+        if (keys.size() == 1) {
+            return keys.get(0) == 0;
+        }
+        if (n % 3 != 0) {
+            return false;
+        }
+        if (keys.size() == 2) {
+            return keys.get(0) == 0 && count.get(0) == n / 3;
+        }
+        if (keys.size() == 3) {
+            for (int c : count.values()) {
+                if (c != n / 3) {
+                    return false;
+                }
+            }
+            return (keys.get(0) ^ keys.get(1) ^ keys.get(2)) == 0;
+        }
+        return false;
+    }
+
+    public static void main(String[] args) throws IOException {
+        StreamTokenizer in = new StreamTokenizer(new BufferedReader(new InputStreamReader(System.in)));
+        in.nextToken();
+        int n = (int) in.nval;
+        TreeMap<Integer, Integer> count = new TreeMap<>();
+        for (int i = 0; i < n; i++) {
+            in.nextToken();
+            count.merge((int) in.nval, 1, Integer::sum);
+        }
+        System.out.println(possible(count, n) ? "Yes" : "No");
+    }
+}

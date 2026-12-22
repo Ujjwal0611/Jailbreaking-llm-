@@ -1,0 +1,32 @@
+3
+9, 99
+7
+forward char
+delete word
+backward char
+delete char
+backward word
+delete word
+backward word
+,. .ba  C
+10
+backward word
+delete word
+backward word
+forward word
+forward char
+delete char
+insert " x "
+forward word
+backward word
+forward char
+ba  ,b  aC.
+8
+delete char
+forward word
+backward word
+forward char
+delete char
+insert " x "
+forward char
+delete word

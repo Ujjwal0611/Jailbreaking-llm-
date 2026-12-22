@@ -1,0 +1,33 @@
+#include <iostream>
+#include <vector>
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n, q;
+    cin >> n >> q;
+    long long black = static_cast<long long>(n - 2) * (n - 2);
+    int rowEnd = n, colEnd = n;
+    vector<int> down(n + 1, n);    // first white row met going down a column
+    vector<int> right(n + 1, n);   // first white column met going right along a row
+    while (q--) {
+        int t, x;
+        cin >> t >> x;
+        if (t == 1) {
+            if (x < colEnd) {
+                for (int c = x; c < colEnd; c++) down[c] = rowEnd;
+                colEnd = x;
+            }
+            black -= down[x] - 2;
+        } else {
+            if (x < rowEnd) {
+                for (int r = x; r < rowEnd; r++) right[r] = colEnd;
+                rowEnd = x;
+            }
+            black -= right[x] - 2;
+        }
+    }
+    cout << black << '\n';
+    return 0;
+}

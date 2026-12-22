@@ -1,0 +1,27 @@
+#include <algorithm>
+#include <functional>
+#include <iostream>
+#include <numeric>
+#include <vector>
+using namespace std;
+
+vector<int> readSorted(int n) {
+    vector<int> v(n);
+    for (int &x : v) cin >> x;
+    sort(v.begin(), v.end(), greater<int>());
+    return v;
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int x, y, a, b, c;
+    cin >> x >> y >> a >> b >> c;
+    vector<int> p = readSorted(a), q = readSorted(b), r = readSorted(c);
+    // the best x red, the best y green and all colourless apples compete
+    r.insert(r.end(), p.begin(), p.begin() + x);
+    r.insert(r.end(), q.begin(), q.begin() + y);
+    sort(r.begin(), r.end(), greater<int>());
+    cout << accumulate(r.begin(), r.begin() + x + y, 0LL) << '\n';
+    return 0;
+}

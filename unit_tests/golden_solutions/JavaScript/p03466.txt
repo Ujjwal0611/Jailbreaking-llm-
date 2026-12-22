@@ -1,0 +1,22 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const out = [];
+for (let q = 0; q < data[0]; q++) {
+  const [A, B, C, D] = data.slice(1 + 4 * q, 5 + 4 * q);
+  const k = Math.floor((A + B) / (Math.min(A, B) + 1)); // longest run
+  // longest prefix of the form A^k B A^k B ... that can still be completed
+  let lo = 0, hi = A + 1;
+  while (hi - lo > 1) {
+    const na = Math.floor((lo + hi) / 2);
+    const nb = Math.floor((na - 1) / k);
+    if (B - nb <= (A - na + 1) * k) lo = na;
+    else hi = na;
+  }
+  const cut = lo + (lo > 0 ? Math.floor((lo - 1) / k) : 0);
+  let res = '';
+  for (let i = C; i <= D; i++) {
+    if (i <= cut) res += i % (k + 1) === 0 ? 'B' : 'A';
+    else res += (A + B - i) % (k + 1) === k ? 'A' : 'B';
+  }
+  out.push(res);
+}
+console.log(out.join('\n'));

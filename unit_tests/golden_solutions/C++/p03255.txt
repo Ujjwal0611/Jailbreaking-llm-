@@ -1,0 +1,33 @@
+#include <algorithm>
+#include <iostream>
+#include <vector>
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n;
+    long long x;
+    cin >> n >> x;
+    vector<long long> pre(n + 1, 0);
+    for (int i = 0; i < n; i++) {
+        long long p;
+        cin >> p;
+        pre[i + 1] = pre[i] + p;
+    }
+    // the cost with few trips can exceed 64 bits, the optimum cannot
+    __int128 best = -1;
+    for (int k = 1; k <= n; k++) {  // number of trips
+        __int128 cost = (__int128)(n + k) * x;
+        long long coef = 5;
+        bool first = true;
+        for (int r = n; r > 0; r -= k) {
+            int l = max(0, r - k);
+            cost += (__int128)(pre[r] - pre[l]) * coef;
+            if (first) first = false;  // the two farthest pieces of a trip both cost 5
+            else coef += 2;
+        }
+        if (best < 0 || cost < best) best = cost;
+    }
+    cout << (long long)best << '\n';
+}

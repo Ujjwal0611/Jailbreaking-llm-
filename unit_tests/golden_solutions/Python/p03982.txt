@@ -1,0 +1,21 @@
+import heapq
+
+n = int(input())
+a = list(map(int, input().split()))
+b = list(map(int, input().split()))
+# f(y): cheapest cost when y materials are carried on to the next point (convex in y).
+# It is stored by its breakpoints (shifted by `shift`), valid for y <= limit.
+heap = []
+shift = 0
+base = 0
+for i in range(n):
+    shift += a[i] - b[i]          # shift is also the largest y that is possible
+    if i == n - 1:
+        break
+    heapq.heappush(heap, -shift)
+    heapq.heappush(heap, -shift)
+    p = min(heap[0] + shift, shift)
+    if heap[0] + shift <= shift:
+        heapq.heappop(heap)
+    base -= p
+print(base + sum(max(0, -(q + shift)) for q in heap))

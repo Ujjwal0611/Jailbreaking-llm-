@@ -1,0 +1,75 @@
+#include <iostream>
+#include <map>
+#include <queue>
+#include <set>
+#include <string>
+#include <tuple>
+#include <vector>
+using namespace std;
+
+typedef tuple<int, int, int> Hole;   // x to the right, y up, z towards the back
+typedef set<Hole> Holes;
+
+Hole locate(int face, int a, int b) {
+    switch (face) {
+        case 0: return Hole(a, b, -2);
+        case 1: return Hole(2, b, a);
+        case 2: return Hole(-a, b, 2);
+        case 3: return Hole(-2, b, -a);
+        case 4: return Hole(a, 2, b);
+        default: return Hole(a, -2, -b);
+    }
+}
+
+Hole turn(int kind, const Hole &h) {
+    int x, y, z;
+    tie(x, y, z) = h;
+    switch (kind) {
+        case 0: return Hole(y, -x, z);
+        case 1: return Hole(-y, x, z);
+        case 2: return Hole(x, z, -y);
+        default: return Hole(x, -z, y);
+    }
+}
+
+// a hole at the bottom of the front face and one at the bottom of the back face
+bool solved(const Holes &s) {
+    bool front = false, back = false;
+    for (const Hole &h : s) {
+        if (get<1>(h) != -1) continue;
+        if (get<2>(h) == -2) front = true;
+        if (get<2>(h) == 2) back = true;
+    }
+    return front && back;
+}
+
+int main() {
+    string row;
+    while (cin >> row && row != "#") {
+        Holes start;
+        for (int i = 0; i < 18; i++) {
+            if (i > 0) cin >> row;
+            for (int c = 0; c < 3; c++)
+                if (row[c] == '*') start.insert(locate(i / 3, c - 1, 1 - i % 3));
+        }
+        map<Holes, int> dist;
+        dist[start] = 0;
+        queue<Holes> todo;
+        todo.push(start);
+        while (!todo.empty()) {
+            Holes s = todo.front();
+            todo.pop();
+            int d = dist[s];
+            if (solved(s)) {
+                cout << d << '\n';
+                break;
+            }
+            for (int kind = 0; kind < 4; kind++) {
+                Holes t;
+                for (const Hole &h : s) t.insert(turn(kind, h));
+                if (dist.emplace(t, d + 1).second) todo.push(t);
+            }
+        }
+    }
+    return 0;
+}

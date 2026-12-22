@@ -1,0 +1,29 @@
+#include <algorithm>
+#include <iostream>
+#include <utility>
+#include <vector>
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n;
+    cin >> n;
+    vector<pair<long long, long long>> arms(n);   // (right end, left end)
+    for (auto &a : arms) {
+        long long x, l;
+        cin >> x >> l;
+        a = {x + l, x - l};
+    }
+    sort(arms.begin(), arms.end());
+    long long end = -(1LL << 60);
+    int count = 0;
+    for (auto &a : arms) {
+        if (a.second >= end) {
+            count++;
+            end = a.first;
+        }
+    }
+    cout << count << '\n';
+    return 0;
+}

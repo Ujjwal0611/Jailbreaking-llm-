@@ -1,0 +1,8 @@
+import heapq
+
+n, m = map(int, input().split())
+heap = [-int(x) for x in input().split()]
+heapq.heapify(heap)
+for _ in range(m):
+    heapq.heapreplace(heap, -(-heap[0] // 2))
+print(-sum(heap))

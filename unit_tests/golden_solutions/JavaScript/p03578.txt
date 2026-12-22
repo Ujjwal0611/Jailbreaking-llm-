@@ -1,0 +1,14 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/);
+const n = Number(data[0]), m = Number(data[n + 1]);
+const have = new Map();
+for (let i = 1; i <= n; i++) have.set(data[i], (have.get(data[i]) || 0) + 1);
+let ok = true;
+for (let i = n + 2; i < n + 2 + m; i++) {
+  const c = have.get(data[i]) || 0;
+  if (c === 0) {
+    ok = false;
+    break;
+  }
+  have.set(data[i], c - 1);
+}
+console.log(ok ? 'YES' : 'NO');

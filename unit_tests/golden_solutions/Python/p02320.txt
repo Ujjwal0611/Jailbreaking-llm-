@@ -1,0 +1,16 @@
+n, W = map(int, input().split())
+dp = [0] * (W + 1)
+for _ in range(n):
+    v, w, m = map(int, input().split())
+    m = min(m, W // w)
+    k = 1
+    while m > 0:
+        t = min(k, m)
+        m -= t
+        k *= 2
+        wt, vt = w * t, v * t
+        for j in range(W, wt - 1, -1):
+            c = dp[j - wt] + vt
+            if c > dp[j]:
+                dp[j] = c
+print(dp[W])

@@ -1,0 +1,20 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const v = [];
+for (let i = 0; i < data[0]; i++) {
+  const x = data[1 + 2 * i], y = data[2 + 2 * i];
+  if (x !== 0 || y !== 0) v.push([x, y]);
+}
+// the best choice is a contiguous range of the vectors sorted by angle
+v.sort((p, q) => Math.atan2(p[1], p[0]) - Math.atan2(q[1], q[0]));
+let best = 0n; // squared length, which may exceed 2^53
+for (let i = 0; i < v.length; i++) {
+  let sx = 0, sy = 0;
+  for (let j = 0; j < v.length; j++) {
+    const [x, y] = v[(i + j) % v.length];
+    sx += x;
+    sy += y;
+    const square = BigInt(sx) * BigInt(sx) + BigInt(sy) * BigInt(sy);
+    if (square > best) best = square;
+  }
+}
+console.log(Math.sqrt(Number(best)).toFixed(12));

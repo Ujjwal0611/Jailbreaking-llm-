@@ -1,0 +1,34 @@
+const input = require('fs').readFileSync(0);
+let pos = 0;
+function nextInt() {
+  while (input[pos] < 48) pos++;
+  let x = 0;
+  while (input[pos] >= 48) x = x * 10 + input[pos++] - 48;
+  return x;
+}
+
+// Fenwick tree; all sums stay below 2^53
+const n = nextInt(), q = nextInt();
+const tree = new Float64Array(n + 1);
+for (let i = 1; i <= n; i++) tree[i] = nextInt();
+for (let i = 1; i <= n; i++) {
+  const j = i + (i & -i);
+  if (j <= n) tree[j] += tree[i];
+}
+
+function prefix(i) {
+  let s = 0;
+  for (; i > 0; i &= i - 1) s += tree[i];
+  return s;
+}
+
+const out = [];
+for (let i = 0; i < q; i++) {
+  const type = nextInt(), a = nextInt(), b = nextInt();
+  if (type === 0) {
+    for (let p = a + 1; p <= n; p += p & -p) tree[p] += b;
+  } else {
+    out.push(prefix(b) - prefix(a));
+  }
+}
+console.log(out.join('\n'));

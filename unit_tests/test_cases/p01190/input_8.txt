@@ -1,0 +1,7 @@
+6
+a list of a list of a list of E, C and CD
+a list of a list of a list of CE and AE
+a list of A
+a list of D and a list of a list of B, DE and C
+a list of DA
+a list of a list of AD and a list of EC, D and D

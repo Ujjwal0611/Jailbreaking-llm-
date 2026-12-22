@@ -1,0 +1,10 @@
+from math import sqrt
+
+while True:
+    n = int(input())
+    if n == 0:
+        break
+    s = list(map(int, input().split()))
+    total = sum(s)
+    # n^2 * variance is an integer, so only the last steps are floating point
+    print('%.8f' % (sqrt(n * sum(x * x for x in s) - total * total) / n))

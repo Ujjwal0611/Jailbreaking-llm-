@@ -1,0 +1,89 @@
+import java.io.*;
+import java.util.Arrays;
+
+public class Main {
+    static final int NEG = -1_000_000_000;
+    static int[][] dp;      // best score (minus bonus) while holding the two cards i and j
+    static int[] rowMax;
+
+    static void update(int i, int j, int v) {
+        if (v > dp[i][j]) {
+            dp[i][j] = v;
+            dp[j][i] = v;
+            rowMax[i] = Math.max(rowMax[i], v);
+            rowMax[j] = Math.max(rowMax[j], v);
+        }
+    }
+
+    static int max(int[] a) {
+        int best = NEG;
+        for (int x : a) {
+            best = Math.max(best, x);
+        }
+        return best;
+    }
+
+    public static void main(String[] args) throws IOException {
+        StreamTokenizer in = new StreamTokenizer(new BufferedReader(new InputStreamReader(System.in)));
+        in.nextToken();
+        int n = (int) in.nval;
+        int[] a = new int[3 * n];
+        for (int i = 0; i < 3 * n; i++) {
+            in.nextToken();
+            a[i] = (int) in.nval - 1;
+        }
+        dp = new int[n][n];
+        for (int[] row : dp) {
+            Arrays.fill(row, NEG);
+        }
+        rowMax = new int[n];
+        Arrays.fill(rowMax, NEG);
+        update(a[0], a[1], 0);
+        int bonus = 0;
+        for (int t = 2; t < 3 * n - 1; t += 3) {
+            int[] c = {a[t], a[t + 1], a[t + 2]};
+            if (c[0] == c[1] && c[1] == c[2]) {
+                bonus++;
+                continue;
+            }
+            // everything the transitions need from the old state
+            int[] oldMax = rowMax.clone();
+            int best = max(oldMax);
+            int[] same = new int[3];
+            int[] pairRow = null;   // row of a value that occurs twice among the new cards
+            int single = -1;        // the remaining new card in that case
+            for (int k = 0; k < 3; k++) {
+                same[k] = dp[c[k]][c[k]];
+                if (c[k] == c[(k + 1) % 3]) {
+                    pairRow = dp[c[k]].clone();
+                    single = c[(k + 2) % 3];
+                }
+            }
+            // keep one old card and one new card
+            for (int x : c) {
+                for (int i = 0; i < n; i++) {
+                    update(i, x, oldMax[i]);
+                }
+            }
+            // an old card completes the pair among the new ones
+            if (pairRow != null) {
+                for (int i = 0; i < n; i++) {
+                    if (pairRow[i] >= 0) {
+                        update(i, single, pairRow[i] + 1);
+                    }
+                }
+            }
+            for (int k = 0; k < 3; k++) {
+                int p = c[(k + 1) % 3];
+                int q = c[(k + 2) % 3];
+                // keep two new cards; possibly the third one completes an old pair
+                update(p, q, best);
+                if (same[k] >= 0) {
+                    update(p, q, same[k] + 1);
+                }
+            }
+        }
+        int last = a[3 * n - 1];
+        System.out.println(bonus + Math.max(max(rowMax), dp[last][last] + 1));
+    }
+}

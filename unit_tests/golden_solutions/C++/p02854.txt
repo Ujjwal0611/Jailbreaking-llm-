@@ -1,0 +1,22 @@
+#include <algorithm>
+#include <cstdlib>
+#include <iostream>
+#include <numeric>
+#include <vector>
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n;
+    cin >> n;
+    vector<long long> a(n);
+    for (auto &x : a) cin >> x;
+    long long total = accumulate(a.begin(), a.end(), 0LL), left = 0, best = total;
+    for (long long x : a) {
+        left += x;
+        best = min(best, llabs(total - 2 * left));
+    }
+    cout << best << '\n';
+    return 0;
+}

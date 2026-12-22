@@ -1,0 +1,11 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+// the Manhattan distance is the larger difference of x + y or x - y
+let maxS = -Infinity, minS = Infinity, maxD = -Infinity, minD = Infinity;
+for (let i = 0; i < data[0]; i++) {
+  const x = data[1 + 2 * i], y = data[2 + 2 * i];
+  maxS = Math.max(maxS, x + y);
+  minS = Math.min(minS, x + y);
+  maxD = Math.max(maxD, x - y);
+  minD = Math.min(minD, x - y);
+}
+console.log(Math.max(maxS - minS, maxD - minD));

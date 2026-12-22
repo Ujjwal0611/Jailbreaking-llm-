@@ -1,0 +1,19 @@
+const L = Number(require('fs').readFileSync(0, 'utf8'));
+const r = 31 - Math.clz32(L);
+const n = r + 1;
+// the binary chain gives paths of lengths 0 .. 2^r - 1; shortcuts to n cover the rest
+const edges = [];
+for (let i = 0; i < r; i++) {
+  edges.push([i + 1, i + 2, 0]);
+  edges.push([i + 1, i + 2, 1 << i]);
+}
+let rest = L;
+for (let t = r - 1; t >= 0; t--) {
+  if (rest - (1 << t) >= 1 << r) {
+    rest -= 1 << t;
+    edges.push([t + 1, n, rest]);
+  }
+}
+const out = [n + ' ' + edges.length];
+for (const e of edges) out.push(e.join(' '));
+console.log(out.join('\n'));

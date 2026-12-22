@@ -1,0 +1,33 @@
+const [n, m, k] = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const MOD = 1000000007;
+
+function mul(a, b) {
+  return (((a * (b >>> 16)) % MOD) * 65536 + a * (b & 65535)) % MOD;
+}
+
+const N = n + m + k + 1;
+const fact = new Int32Array(N + 1);
+fact[0] = 1;
+for (let i = 1; i <= N; i++) fact[i] = mul(fact[i - 1], i);
+const inv = new Int32Array(N + 1);
+let power = 1;
+for (let e = MOD - 2, b = fact[N]; e > 0; e >>= 1) {
+  if (e & 1) power = mul(power, b);
+  b = mul(b, b);
+}
+inv[N] = power;
+for (let i = N; i > 0; i--) inv[i - 1] = mul(inv[i], i);
+
+function comb(a, b) {
+  return b > a ? 0 : mul(mul(fact[a], inv[b]), inv[a - b]);
+}
+
+// r: cards Alice's victory consumes from Bob and Charlie;
+// split: sum of C(r, b) with b <= m and r - b <= k
+let ans = 0;
+let split = 1;
+for (let r = 0; r <= m + k; r++) {
+  ans = (ans * 3 + mul(comb(n - 1 + r, r), split)) % MOD;
+  split = (2 * split - comb(r, m) - comb(r, k) + 2 * MOD) % MOD;
+}
+console.log(ans);

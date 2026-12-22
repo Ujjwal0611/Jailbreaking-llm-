@@ -1,0 +1,94 @@
+#include <algorithm>
+#include <iostream>
+#include <vector>
+using namespace std;
+
+// The sequence is extended block by block. A block is a permutation of the first terms of the
+// window made of the last K terms. An extension is possible as long as the remaining counts
+// satisfy max <= 2 * min, or max == 2 * min + 1 when in the window all values with the maximum
+// count come before all values with the minimum count. The smallest extension is taken each time.
+int k;
+vector<int> a;   // remaining counts
+
+// Orders the block (sorted, counts already reduced); kept are the window terms before it.
+// Returns false if no order is valid.
+bool arrange(const vector<int> &block, const int *keptBegin, const int *keptEnd, int lo, int hi,
+             vector<int> &res) {
+    if (lo < 0 || hi > 2 * lo + 1) return false;
+    if (hi <= 2 * lo) {
+        res = block;
+        return true;
+    }
+    vector<int> mins, rest;
+    int highs = 0;
+    for (int x : block) {
+        if (a[x] == lo) {
+            mins.push_back(x);
+        } else {
+            rest.push_back(x);
+            highs += a[x] == hi;
+        }
+    }
+    bool seenMin = false;
+    for (const int *p = keptBegin; p != keptEnd; p++) {
+        if (a[*p] == lo)
+            seenMin = true;
+        else if (a[*p] == hi && seenMin)
+            return false;
+    }
+    if (highs > 0 && seenMin) return false;
+    res.clear();
+    size_t i = 0, j = 0;
+    while (i < rest.size() || j < mins.size()) {
+        if (i == rest.size() || (highs == 0 && j < mins.size() && mins[j] < rest[i])) {
+            res.push_back(mins[j++]);
+        } else {
+            highs -= a[rest[i]] == hi;
+            res.push_back(rest[i++]);
+        }
+    }
+    return true;
+}
+
+int main() {
+    cin >> k;
+    a.assign(k + 1, 0);
+    size_t total = 0;
+    for (int i = 1; i <= k; i++) {
+        cin >> a[i];
+        total += a[i];
+    }
+    vector<int> p;
+    while (p.size() < total) {
+        vector<int> window(k);
+        for (int i = 0; i < k; i++) window[i] = p.empty() ? i + 1 : p[p.size() - k + i];
+        int lo = *min_element(a.begin() + 1, a.end());
+        const int top = *max_element(a.begin() + 1, a.end());
+        int tops = count(a.begin() + 1, a.end(), top);   // values that still have the old maximum
+        vector<int> block, best, res;
+        for (int size = 1; size <= k; size++) {
+            int x = window[size - 1];
+            block.insert(lower_bound(block.begin(), block.end(), x), x);
+            if (a[x] == top) tops--;
+            a[x]--;
+            lo = min(lo, a[x]);
+            if (p.empty() && size < k) continue;   // the first block is a whole permutation
+            int hi = tops > 0 ? top : top - 1;
+            if (arrange(block, window.data() + size, window.data() + k, lo, hi, res) &&
+                (best.empty() || res < best))
+                best = res;
+        }
+        for (int x : window) a[x]++;
+        if (best.empty()) {
+            cout << -1 << '\n';
+            return 0;
+        }
+        for (int x : best) {
+            a[x]--;
+            p.push_back(x);
+        }
+    }
+    for (size_t i = 0; i < p.size(); i++) cout << (i ? " " : "") << p[i];
+    cout << '\n';
+    return 0;
+}

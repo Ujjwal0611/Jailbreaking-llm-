@@ -1,0 +1,105 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const MOD = 1000000007;
+const n = data[0], m = data[1], s = data[2], t = data[3];
+
+function mul(a, b) {
+  return (((a * (b >>> 16)) % MOD) * 65536 + a * (b & 65535)) % MOD;
+}
+
+const adj = Array.from({ length: n + 1 }, () => []);
+for (let i = 0; i < m; i++) {
+  const u = data[4 + 3 * i], v = data[5 + 3 * i], d = data[6 + 3 * i];
+  adj[u].push([v, d]);
+  adj[v].push([u, d]);
+}
+
+// binary min-heap of (key, node) pairs
+class Heap {
+  constructor() {
+    this.keys = [];
+    this.nodes = [];
+  }
+  get size() {
+    return this.keys.length;
+  }
+  push(key, node) {
+    const { keys, nodes } = this;
+    let i = keys.length;
+    keys.push(key);
+    nodes.push(node);
+    while (i > 0) {
+      const p = (i - 1) >> 1;
+      if (keys[p] <= key) break;
+      keys[i] = keys[p];
+      nodes[i] = nodes[p];
+      i = p;
+    }
+    keys[i] = key;
+    nodes[i] = node;
+  }
+  pop() {
+    const { keys, nodes } = this;
+    const result = [keys[0], nodes[0]];
+    const key = keys.pop(), node = nodes.pop();
+    const len = keys.length;
+    if (len > 0) {
+      let i = 0;
+      while (true) {
+        let c = 2 * i + 1;
+        if (c >= len) break;
+        if (c + 1 < len && keys[c + 1] < keys[c]) c++;
+        if (keys[c] >= key) break;
+        keys[i] = keys[c];
+        nodes[i] = nodes[c];
+        i = c;
+      }
+      keys[i] = key;
+      nodes[i] = node;
+    }
+    return result;
+  }
+}
+
+// distances and numbers of shortest paths from src
+function dijkstra(src) {
+  const dist = new Array(n + 1).fill(Infinity);
+  const ways = new Array(n + 1).fill(0);
+  dist[src] = 0;
+  ways[src] = 1;
+  const heap = new Heap();
+  heap.push(0, src);
+  while (heap.size > 0) {
+    const [d, u] = heap.pop();
+    if (d > dist[u]) continue;
+    for (const [v, c] of adj[u]) {
+      if (d + c < dist[v]) {
+        dist[v] = d + c;
+        ways[v] = ways[u];
+        heap.push(d + c, v);
+      } else if (d + c === dist[v]) {
+        ways[v] = (ways[v] + ways[u]) % MOD;
+      }
+    }
+  }
+  return [dist, ways];
+}
+
+const [ds, ws] = dijkstra(s);
+const [dt, wt] = dijkstra(t);
+const D = ds[t];
+let ans = mul(ws[t], ws[t]);
+
+// both travellers use the same meeting place, reached by a * b paths each
+function exclude(a, b) {
+  const paths = mul(a, b);
+  ans = (ans - mul(paths, paths) + MOD) % MOD;
+}
+
+for (let u = 1; u <= n; u++) {
+  if (2 * ds[u] === D && 2 * dt[u] === D) exclude(ws[u], wt[u]);
+  for (const [v, c] of adj[u]) {
+    // the midpoint of a shortest path lies strictly inside edge u -> v
+    if (ds[u] + c + dt[v] === D && 2 * ds[u] < D && 2 * dt[v] < D) exclude(ws[u], wt[v]);
+  }
+}
+console.log(ans);

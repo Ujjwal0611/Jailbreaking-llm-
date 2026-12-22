@@ -1,0 +1,25 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const n = data[0], q = data[1];
+const parent = new Int32Array(n).map((_, i) => i);
+const size = new Int32Array(n).fill(1);
+
+function find(x) {
+  while (parent[x] !== x) {
+    parent[x] = parent[parent[x]];
+    x = parent[x];
+  }
+  return x;
+}
+
+const out = [];
+for (let i = 0; i < q; i++) {
+  let a = find(data[3 + 3 * i]), b = find(data[4 + 3 * i]);
+  if (data[2 + 3 * i] === 1) {
+    out.push(a === b ? 1 : 0);
+  } else if (a !== b) {
+    if (size[a] < size[b]) [a, b] = [b, a];
+    parent[b] = a;
+    size[a] += size[b];
+  }
+}
+console.log(out.join('\n'));

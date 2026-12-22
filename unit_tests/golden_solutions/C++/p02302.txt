@@ -1,0 +1,47 @@
+#include <cmath>
+#include <cstdio>
+#include <vector>
+using namespace std;
+
+struct Point {
+    double x, y;
+};
+
+double cross(const Point &p, const Point &q) {
+    double a = p.x * q.y;
+    double b = p.y * q.x;
+    return a - b;
+}
+
+int main() {
+    int n, q;
+    if (scanf("%d", &n) != 1) return 1;
+    vector<Point> g(n);
+    for (Point &p : g)
+        if (scanf("%lf %lf", &p.x, &p.y) != 2) return 1;
+    if (scanf("%d", &q) != 1) return 1;
+    while (q--) {
+        Point a, b;
+        if (scanf("%lf %lf %lf %lf", &a.x, &a.y, &b.x, &b.y) != 4) return 1;
+        // positive on the left of the line; exact because the coordinates are integers
+        auto side = [&](const Point &p) {
+            return cross({b.x - a.x, b.y - a.y}, {p.x - a.x, p.y - a.y});
+        };
+        vector<Point> poly;
+        for (int i = 0; i < n; i++) {
+            const Point &p = g[i], &r = g[(i + 1) % n];
+            double sp = side(p), sr = side(r);
+            if (sp >= 0) poly.push_back(p);
+            if ((sp > 0 && sr < 0) || (sp < 0 && sr > 0)) {
+                double t = sp / (sp - sr);
+                double mx = (r.x - p.x) * t;
+                double my = (r.y - p.y) * t;
+                poly.push_back({p.x + mx, p.y + my});
+            }
+        }
+        double area = 0;
+        for (size_t i = 0; i < poly.size(); i++) area += cross(poly[i], poly[(i + 1) % poly.size()]);
+        printf("%.8f\n", fabs(area) / 2);
+    }
+    return 0;
+}

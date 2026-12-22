@@ -1,0 +1,3 @@
+const s = require('fs').readFileSync(0, 'utf8').trim();
+const same = s[0] === s[s.length - 1] ? 1 : 0;
+console.log((s.length - same) % 2 === 1 ? 'First' : 'Second');

@@ -1,0 +1,86 @@
+import sys
+
+
+def main():
+    data = sys.stdin.buffer.read().split()
+    n = int(data[0])
+    sign = [1 if c == 40 else -1 for c in data[1]]
+    adj = [[] for _ in range(n)]
+    for i in range(2, 2 * n, 2):
+        a, b = int(data[i]) - 1, int(data[i + 1]) - 1
+        adj[a].append(b)
+        adj[b].append(a)
+    removed = [False] * n
+    parent = [-1] * n
+    size = [0] * n
+    total = [0] * n
+    up_min = [0] * n      # minimum prefix of the string vertex -> centroid
+    down_min = [0] * n    # minimum prefix of the string child -> vertex
+    ans = 0
+    stack = [0]
+    while stack:
+        root = stack.pop()
+        parent[root] = -1
+        order = [root]
+        for v in order:
+            for u in adj[v]:
+                if u != parent[v] and not removed[u]:
+                    parent[u] = v
+                    order.append(u)
+        half = len(order) // 2
+        for v in order:
+            size[v] = 1
+        c = root
+        for v in reversed(order):
+            if size[v] > half:
+                c = v
+                break
+            size[parent[v]] += size[v]
+        removed[c] = True
+        sc = sign[c]
+        ups = {}
+        downs = {0: 1}
+        if sc == 1:
+            ups[1] = 1
+        for r in adj[c]:
+            if removed[r]:
+                continue
+            stack.append(r)
+            parent[r] = c
+            s = sign[r]
+            total[r] = s
+            m = sc if sc < 0 else 0
+            up_min[r] = min(0, s + m)
+            down_min[r] = min(0, s)
+            order = [r]
+            my_up = {}
+            my_down = {}
+            for v in order:
+                t = total[v]
+                um, dm = up_min[v], down_min[v]
+                if um == 0:
+                    my_up[t + sc] = my_up.get(t + sc, 0) + 1
+                if dm == t:
+                    my_down[-t] = my_down.get(-t, 0) + 1
+                p = parent[v]
+                for u in adj[v]:
+                    if u != p and not removed[u]:
+                        parent[u] = v
+                        s = sign[u]
+                        total[u] = t + s
+                        x = s + um
+                        up_min[u] = x if x < 0 else 0
+                        down_min[u] = dm if dm < t + s else t + s
+                        order.append(u)
+            for h, x in my_up.items():
+                ans += x * downs.get(h, 0)
+            for h, x in my_down.items():
+                ans += x * ups.get(h, 0)
+            for h, x in my_up.items():
+                ups[h] = ups.get(h, 0) + x
+            for h, x in my_down.items():
+                downs[h] = downs.get(h, 0) + x
+    print(ans)
+
+
+main()

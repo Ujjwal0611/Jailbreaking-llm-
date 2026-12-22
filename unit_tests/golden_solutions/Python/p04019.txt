@@ -1,0 +1,2 @@
+s = set(input())
+print('Yes' if ('N' in s) == ('S' in s) and ('E' in s) == ('W' in s) else 'No')

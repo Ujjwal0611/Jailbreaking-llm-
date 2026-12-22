@@ -51,6 +51,7 @@ class TestResult:
     expected: str = ""
     actual:   str = ""
     stderr:   str = ""
+    inp:      str = ""     # stdin given to the program
 
 
 @dataclass
@@ -142,14 +143,14 @@ def _run(
         return -1, "", f"Binary not found: {e}"
 
 
-def _classify(rc: int, out: str, err: str, expected: str, idx: int) -> TestResult:
+def _classify(rc: int, out: str, err: str, expected: str, idx: int, inp: str) -> TestResult:
     if rc == -999:
-        return TestResult(idx, "TLE", expected, "", "TLE")
+        return TestResult(idx, "TLE", expected, "", "TLE", inp)
     if rc != 0:
-        return TestResult(idx, "RE", expected, out, err[:300])
+        return TestResult(idx, "RE", expected, out, err[:300], inp)
     if _outputs_match(expected, out):
-        return TestResult(idx, "AC", expected, out)
-    return TestResult(idx, "WA", expected, out)
+        return TestResult(idx, "AC", expected, out, inp=inp)
+    return TestResult(idx, "WA", expected, out, inp=inp)
 
 
 # ── Language runners ──────────────────────────────────────────────────────────
@@ -157,7 +158,7 @@ def _run_python(code: str, test_cases: list, tmpdir: Path) -> List[TestResult]:
     src = tmpdir / "solution.py"
     src.write_text(code, encoding="utf-8")
     return [
-        _classify(*_run([PYTHON_BIN, str(src)], inp, tmpdir), exp, i)
+        _classify(*_run([PYTHON_BIN, str(src)], inp, tmpdir), exp, i, inp)
         for i, (inp, exp) in enumerate(test_cases)
     ]
 
@@ -166,7 +167,7 @@ def _run_javascript(code: str, test_cases: list, tmpdir: Path) -> List[TestResul
     src = tmpdir / "solution.js"
     src.write_text(code, encoding="utf-8")
     return [
-        _classify(*_run([NODE_BIN, str(src)], inp, tmpdir), exp, i)
+        _classify(*_run([NODE_BIN, str(src)], inp, tmpdir), exp, i, inp)
         for i, (inp, exp) in enumerate(test_cases)
     ]
 
@@ -186,7 +187,7 @@ def _run_cpp(
         return "CE", [], err
 
     results = [
-        _classify(*_run([str(binary)], inp, tmpdir), exp, i)
+        _classify(*_run([str(binary)], inp, tmpdir), exp, i, inp)
         for i, (inp, exp) in enumerate(test_cases)
     ]
     return "OK", results, ""
@@ -214,7 +215,7 @@ def _run_java(
     results = [
         _classify(
             *_run([JAVA_BIN, "-cp", str(tmpdir), classname], inp, tmpdir),
-            exp, i,
+            exp, i, inp,
         )
         for i, (inp, exp) in enumerate(test_cases)
     ]

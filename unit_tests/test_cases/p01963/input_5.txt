@@ -1,0 +1,6 @@
+4
+aaaa
+aab
+b
+a
+abbbabb

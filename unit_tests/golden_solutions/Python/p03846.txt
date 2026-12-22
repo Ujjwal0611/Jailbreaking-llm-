@@ -1,0 +1,6 @@
+from collections import Counter
+
+n = int(input())
+a = Counter(map(int, input().split()))
+expected = Counter(abs(n - 1 - 2 * i) for i in range(n))
+print(pow(2, n // 2, 10 ** 9 + 7) if a == expected else 0)

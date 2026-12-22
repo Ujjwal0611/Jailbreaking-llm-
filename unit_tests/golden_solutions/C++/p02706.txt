@@ -1,0 +1,15 @@
+#include <algorithm>
+#include <iostream>
+using namespace std;
+
+int main() {
+    long long n, m;
+    cin >> n >> m;
+    while (m--) {
+        long long a;
+        cin >> a;
+        n -= a;
+    }
+    cout << max(-1LL, n) << '\n';
+    return 0;
+}

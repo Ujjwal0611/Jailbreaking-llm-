@@ -1,0 +1,38 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+
+function proper(g) {
+  const cells = [];
+  for (let i = 0; i < 25; i++) if (g[i]) cells.push(i);
+  if (cells.length !== 6) return false;
+  // roll a cube over the net; faces are 0/1 top/bottom, 2/3 north/south, 4/5 west/east
+  const number = new Array(6).fill(0);
+  const seen = new Set([cells[0]]);
+  const stack = [[cells[0], [0, 1, 2, 3, 4, 5]]];
+  while (stack.length > 0) {
+    const [cell, [t, b, n, s, w, e]] = stack.pop();
+    const i = Math.floor(cell / 5), j = cell % 5;
+    number[b] = g[cell];
+    const next = [
+      [i - 1, j, [s, n, t, b, w, e]],
+      [i + 1, j, [n, s, b, t, w, e]],
+      [i, j - 1, [e, w, n, s, t, b]],
+      [i, j + 1, [w, e, n, s, b, t]],
+    ];
+    for (const [ni, nj, cube] of next) {
+      if (ni < 0 || ni >= 5 || nj < 0 || nj >= 5) continue;
+      const c = 5 * ni + nj;
+      if (g[c] && !seen.has(c)) {
+        seen.add(c);
+        stack.push([c, cube]);
+      }
+    }
+  }
+  for (let v = 1; v <= 6; v++) if (!number.includes(v)) return false;
+  return [0, 2, 4].every((f) => number[f] + number[f + 1] === 7);
+}
+
+const out = [];
+for (let k = 0; k < data[0]; k++) {
+  out.push(proper(data.slice(1 + 25 * k, 26 + 25 * k)) ? 'true' : 'false');
+}
+console.log(out.join('\n'));

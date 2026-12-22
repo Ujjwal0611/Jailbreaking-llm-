@@ -1,0 +1,68 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/);
+
+function main() {
+  const n = Number(data[0]), m = Number(data[1]), a = Number(data[2]);
+  const W = m + 2;
+  const size = W * (n + 2);
+  const kind = new Array(size).fill('#');
+  let start = 0, goal = 0;
+  for (let i = 0; i < n; i++) {
+    for (let j = 0; j < m; j++) {
+      const p = (i + 1) * W + j + 1;
+      kind[p] = data[3 + i][j];
+      if (kind[p] === 'S') start = p;
+      else if (kind[p] === 'G') goal = p;
+    }
+  }
+  const step = [-W, 1, W, -1]; // north, east, south, west
+  const turnP = [1, 0, 3, 2]; // a '/' mirror
+  const turnQ = [3, 2, 1, 0]; // a '\' mirror
+  const INF = a + 1;
+  // dist[4 * cell + d]: fewest type Q mirrors when leaving cell in direction d with p type P mirrors
+  let seeds = [[0, 4 * start + 2]];
+  let best = -1;
+  for (let p = 0; p <= a; p++) {
+    const dist = new Int32Array(4 * size).fill(INF);
+    const layers = Array.from({ length: a + 1 }, () => []);
+    for (const [q, s] of seeds) {
+      if (q < dist[s]) {
+        dist[s] = q;
+        layers[q].push(s);
+      }
+    }
+    for (let q = 0; q <= a; q++) {
+      const stack = layers[q];
+      while (stack.length > 0) {
+        const s = stack.pop();
+        if (dist[s] !== q) continue;
+        const d = s & 3;
+        const c = (s >> 2) + step[d];
+        if (kind[c] === '#') continue;
+        const straight = 4 * c + d;
+        if (q < dist[straight]) {
+          dist[straight] = q;
+          stack.push(straight);
+        }
+        if (kind[c] === '.' && q < a) {
+          const turned = 4 * c + turnQ[d];
+          if (q + 1 < dist[turned]) {
+            dist[turned] = q + 1;
+            layers[q + 1].push(turned);
+          }
+        }
+      }
+    }
+    const q = Math.min(...dist.subarray(4 * goal, 4 * goal + 4));
+    if (q < INF && (best === -1 || p + q < best)) best = p + q;
+    seeds = [];
+    for (let s = 0; s < 4 * size; s++) {
+      if (dist[s] < INF) {
+        const c = (s >> 2) + step[s & 3];
+        if (kind[c] === '.') seeds.push([dist[s], 4 * c + turnP[s & 3]]);
+      }
+    }
+  }
+  return best;
+}
+
+console.log(main());

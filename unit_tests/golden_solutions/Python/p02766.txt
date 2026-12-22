@@ -1,0 +1,6 @@
+n, k = map(int, input().split())
+digits = 0
+while n:
+    n //= k
+    digits += 1
+print(digits)

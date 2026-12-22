@@ -1,0 +1,16 @@
+#include <algorithm>
+#include <iostream>
+using namespace std;
+
+int main() {
+    int n, a, b;
+    cin >> n >> a >> b;
+    int low = 0, high = 0;
+    for (int i = 0; i < n; i++) {
+        int x;
+        cin >> x;
+        low += x <= a;
+        high += x > b;
+    }
+    cout << min({low, high, n - low - high}) << '\n';
+}

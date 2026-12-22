@@ -1,0 +1,56 @@
+import sys
+
+# packet sizes in bytes
+SYNC = 7           # problem-start and problem-end together
+ANSWER = 5     # plus the length of the answer
+A_HEAD, A_ITEM = 4, 1
+B_HEAD, B_ITEM = 4, 2     # every item plus the length of the answer
+
+
+def main():
+    data = sys.stdin.read().split()
+    pos = 0
+    blocks = []
+    while data[pos] != '0':
+        m, n = int(data[pos]), int(data[pos + 1])
+        pos += 2
+        delay = list(map(int, data[pos:pos + m]))
+        pos += m
+        sent = [0] * m
+        received = [0] * m
+        for _ in range(n):
+            count = int(data[pos])
+            pos += 1
+            rounds = {}
+            for _ in range(count):
+                p, t, a = int(data[pos]), int(data[pos + 1]), data[pos + 2]
+                pos += 3
+                sent[p] += ANSWER + len(a)
+                # noticed at the first poll strictly after the arrival
+                poll = (t + 2 * delay[p]) // 1000 + 1
+                rounds.setdefault(poll, []).append((p, len(a)))
+            for p in range(m):
+                received[p] += SYNC
+            known = {}
+            for poll in sorted(rounds):
+                new = dict(rounds[poll])
+                known_before = set(known)
+                known.update(new)
+                for p in range(m):
+                    if p in new:
+                        items = [x for q, x in known.items() if q != p]
+                    else:
+                        items = list(new.values())
+                    if not items:
+                        continue
+                    if p in new or p in known_before:
+                        received[p] += B_HEAD + B_ITEM * len(items) + sum(items)
+                    else:
+                        received[p] += A_HEAD + A_ITEM * len(items)
+        lines = ['%d %d' % (sum(received), sum(sent))]
+        lines += ['%d %d' % (s, r) for s, r in zip(sent, received)]
+        blocks.append('\n'.join(lines))
+    print('\n\n'.join(blocks))
+
+
+main()

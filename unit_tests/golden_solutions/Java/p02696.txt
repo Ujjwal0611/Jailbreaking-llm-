@@ -1,0 +1,12 @@
+import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        long a = in.nextLong();
+        long b = in.nextLong();
+        long n = in.nextLong();
+        long x = Math.min(b - 1, n);
+        System.out.println(a * x / b);
+    }
+}

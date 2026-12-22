@@ -1,0 +1,13 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/);
+const n = Number(data[0]);
+let total = 0; // in units of 0.0001 yen, so the arithmetic is exact
+for (let i = 0; i < n; i++) {
+  const x = data[1 + 2 * i], u = data[2 + 2 * i];
+  if (u === 'JPY') {
+    total += Number(x) * 10000;
+  } else {
+    total += Number(x.replace('.', '')) * 38;
+  }
+}
+const frac = String(total % 10000).padStart(4, '0').replace(/0+$/, '') || '0';
+console.log(Math.floor(total / 10000) + '.' + frac);

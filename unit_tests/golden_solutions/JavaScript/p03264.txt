@@ -1,0 +1,2 @@
+const k = Number(require('fs').readFileSync(0, 'utf8'));
+console.log(Math.floor(k / 2) * Math.floor((k + 1) / 2));

@@ -1,0 +1,19 @@
+4
+VAR va;
+VAR vb;
+VAR vc;
+VAR vd;
+5
+IF(1) {
+VAR va;
+VAR vb;
+}
+12 + 12 + 12 + 12;
+6
+{
+VAR va;
+}
+VAR vb;
+VAR vc;
+vc + vc + vc + vc;
+0

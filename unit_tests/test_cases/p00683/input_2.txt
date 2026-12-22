@@ -1,0 +1,28 @@
+3
+9 CC  ab
+10
+forward word
+delete word
+forward char
+backward char
+delete word
+backward word
+backward word
+backward char
+forward word
+delete char
+.a  a.C
+6
+forward char
+delete word
+delete word
+forward word
+delete char
+forward word
+,  a
+5
+forward char
+insert "  "
+insert " "
+forward char
+forward word

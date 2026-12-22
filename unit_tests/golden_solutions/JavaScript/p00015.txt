@@ -1,0 +1,9 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/);
+const LIMIT = 10n ** 80n;
+const n = Number(data[0]);
+const out = [];
+for (let i = 0; i < n; i++) {
+  const total = BigInt(data[1 + 2 * i]) + BigInt(data[2 + 2 * i]);
+  out.push(total < LIMIT ? total.toString() : 'overflow');
+}
+console.log(out.join('\n'));

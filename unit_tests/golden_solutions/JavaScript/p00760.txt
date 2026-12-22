@@ -1,0 +1,18 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+
+// Days from 1/1/1 up to the given date.
+function daysBefore(y, m, d) {
+  let total = 0;
+  for (let year = 1; year < y; year++) total += year % 3 === 0 ? 200 : 195;
+  for (let month = 1; month < m; month++) {
+    total += y % 3 === 0 || month % 2 === 1 ? 20 : 19;
+  }
+  return total + d - 1;
+}
+
+const out = [];
+for (let i = 0; i < data[0]; i++) {
+  const [y, m, d] = data.slice(1 + 3 * i, 4 + 3 * i);
+  out.push(daysBefore(1000, 1, 1) - daysBefore(y, m, d));
+}
+console.log(out.join('\n'));

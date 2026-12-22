@@ -1,0 +1,18 @@
+#include <cstdio>
+
+int main() {
+    long long x1, y1, x2, y2;
+    int q;
+    if (scanf("%lld %lld %lld %lld %d", &x1, &y1, &x2, &y2, &q) != 5) return 1;
+    long long dx = x2 - x1, dy = y2 - y1, norm = dx * dx + dy * dy;
+    while (q--) {
+        long long x, y;
+        if (scanf("%lld %lld", &x, &y) != 2) return 1;
+        long long dot = dx * (x - x1) + dy * (y - y1);
+        // exact numerators over the common denominator norm
+        long long rx = 2 * (x1 * norm + dx * dot) - x * norm;
+        long long ry = 2 * (y1 * norm + dy * dot) - y * norm;
+        printf("%.10f %.10f\n", static_cast<double>(rx) / norm, static_cast<double>(ry) / norm);
+    }
+    return 0;
+}

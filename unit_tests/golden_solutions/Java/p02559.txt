@@ -1,0 +1,49 @@
+import java.io.*;
+
+public class Main {
+    static long[] tree;
+
+    /** Sum of the first i elements. */
+    static long prefix(int i) {
+        long s = 0;
+        for (; i > 0; i &= i - 1) {
+            s += tree[i];
+        }
+        return s;
+    }
+
+    static StreamTokenizer in;
+
+    static int nextInt() throws IOException {
+        in.nextToken();
+        return (int) in.nval;
+    }
+
+    public static void main(String[] args) throws IOException {
+        in = new StreamTokenizer(new BufferedReader(new InputStreamReader(System.in)));
+        int n = nextInt();
+        int q = nextInt();
+        tree = new long[n + 1];
+        for (int i = 1; i <= n; i++) {
+            tree[i] += nextInt();
+            int j = i + (i & -i);
+            if (j <= n) {
+                tree[j] += tree[i];
+            }
+        }
+        StringBuilder out = new StringBuilder();
+        while (q-- > 0) {
+            int type = nextInt();
+            int a = nextInt();
+            int b = nextInt();
+            if (type == 0) {
+                for (int i = a + 1; i <= n; i += i & -i) {
+                    tree[i] += b;
+                }
+            } else {
+                out.append(prefix(b) - prefix(a)).append('\n');
+            }
+        }
+        System.out.print(out);
+    }
+}

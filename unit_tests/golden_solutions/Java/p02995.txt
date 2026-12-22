@@ -1,0 +1,21 @@
+import java.util.Scanner;
+
+public class Main {
+    static long gcd(long a, long b) {
+        return b == 0 ? a : gcd(b, a % b);
+    }
+
+    /** Numbers in 1..x that are divisible by neither c nor d. */
+    static long count(long x, long c, long d) {
+        return x - x / c - x / d + x / (c / gcd(c, d) * d);
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        long a = in.nextLong();
+        long b = in.nextLong();
+        long c = in.nextLong();
+        long d = in.nextLong();
+        System.out.println(count(b, c, d) - count(a - 1, c, d));
+    }
+}

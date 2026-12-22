@@ -1,0 +1,53 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/);
+const n = Number(data[0]);
+const s = data[1];
+const adj = Array.from({ length: n }, () => []);
+for (let i = 0; i < n - 1; i++) {
+  const a = Number(data[2 + 2 * i]) - 1, b = Number(data[3 + 2 * i]) - 1;
+  adj[a].push(b);
+  adj[b].push(a);
+}
+let best = Infinity;
+for (let root = 0; root < n; root++) {
+  const parent = new Int32Array(n).fill(-1);
+  const order = [root];
+  for (let i = 0; i < order.length; i++) {
+    const v = order[i];
+    for (const u of adj[v]) {
+      if (u !== parent[v]) {
+        parent[u] = v;
+        order.push(u);
+      }
+    }
+  }
+  const cnt = new Int32Array(n);
+  for (let i = 0; i < n; i++) cnt[i] = s[i] === '1' ? 1 : 0;
+  const total = new Int32Array(n);   // sum of distances of pieces in the subtree
+  const biggest = new Int32Array(n); // largest child total
+  const slack = new Int32Array(n);   // unavoidable remainder inside that child
+  for (let i = n - 1; i >= 0; i--) {
+    const v = order[i];
+    const t = total[v];
+    // rem: smallest total that cannot be cancelled inside v's subtree
+    let rem;
+    if (biggest[v] * 2 <= t) {
+      rem = t & 1;
+    } else {
+      const diff = slack[v] - (t - biggest[v]);
+      rem = diff > 0 ? diff : diff & 1;
+    }
+    const p = parent[v];
+    if (p === -1) {
+      if (rem === 0) best = Math.min(best, t / 2);
+      break;
+    }
+    const up = t + cnt[v];
+    cnt[p] += cnt[v];
+    total[p] += up;
+    if (up > biggest[p]) {
+      biggest[p] = up;
+      slack[p] = rem + cnt[v];
+    }
+  }
+}
+console.log(best === Infinity ? -1 : best);

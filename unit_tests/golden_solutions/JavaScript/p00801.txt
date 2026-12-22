@@ -1,0 +1,85 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const MOD = 12345678;
+
+function newCell(value, parent) {
+  return { value, parent, children: [], candidate: false };
+}
+
+function cells(root) {
+  const res = [root];
+  for (let i = 0; i < res.length; i++) {
+    for (const c of res[i].children) res.push(c);
+  }
+  return res;
+}
+
+function simulate(seed) {
+  let root = newCell(seed, null);
+  let clock = 0;
+  let largest = 1;
+  while (true) {
+    clock++;
+    for (const c of cells(root)) {
+      let n = 3 * c.value + 1;
+      while (n % 2 === 0) n /= 2;
+      if (n > MOD) n -= MOD;
+      c.candidate = c.children.length === 0 && n > c.value;
+      c.value = n;
+    }
+    if (root.value === 1) return [clock, largest];
+    // deaths are examined from the root downwards
+    const stack = [root];
+    while (stack.length > 0) {
+      const c = stack.pop();
+      const alive = [];
+      for (let d of c.children) {
+        while (d !== null && d.value === 1) {
+          d = d.children.length === 1 ? d.children[0] : null;
+        }
+        if (d !== null) {
+          d.parent = c;
+          alive.push(d);
+        }
+      }
+      c.children = alive;
+      for (const d of alive) stack.push(d);
+    }
+    for (const c of cells(root)) {
+      if (c.candidate) {
+        const v = Math.floor((c.value + 1) / 2);
+        c.children.push(newCell(v % 2 ? v : v + 1, c));
+      }
+    }
+    const everyone = cells(root);
+    let top = 0;
+    for (const c of everyone) top = Math.max(top, c.value);
+    const leaders = everyone.filter((c) => c.value === top);
+    let count = everyone.length;
+    if (leaders.length === 1) {
+      root = leaders[0];
+      // reverse the parent links on the way to the old leader
+      let prev = null, c = root;
+      while (c !== null) {
+        const up = c.parent;
+        if (up !== null) {
+          up.children.splice(up.children.indexOf(c), 1);
+          c.children.push(up);
+        }
+        c.parent = prev;
+        prev = c;
+        c = up;
+      }
+      const v = Math.floor((top + 1) / 2);
+      root.children.push(newCell(v % 2 ? v : v - 1, root));
+      count++;
+    }
+    largest = Math.max(largest, count);
+  }
+}
+
+const out = [];
+for (const k of data) {
+  if (k === 0) break;
+  out.push(simulate(k).join(' '));
+}
+console.log(out.join('\n'));

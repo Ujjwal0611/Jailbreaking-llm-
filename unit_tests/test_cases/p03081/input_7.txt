@@ -1,0 +1,11 @@
+7 9
+BABBBBB
+B R
+A L
+B R
+B R
+C L
+C R
+B R
+A L
+A R

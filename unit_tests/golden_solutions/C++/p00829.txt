@@ -1,0 +1,23 @@
+#include <cstdint>
+#include <iostream>
+using namespace std;
+
+int main() {
+    int cases;
+    cin >> cases;
+    cout << hex;
+    while (cases--) {
+        uint32_t a[9];
+        for (uint32_t &x : a) cin >> hex >> x;
+        uint32_t key = 0;
+        for (int b = 0; b < 32; b++) {
+            // the checksum fixes the key bits from the lowest upwards
+            uint32_t diff = 0;
+            for (int i = 0; i < 8; i++) diff += a[i] ^ key;
+            diff -= a[8] ^ key;
+            if (diff >> b & 1) key |= uint32_t(1) << b;
+        }
+        cout << key << '\n';
+    }
+    return 0;
+}

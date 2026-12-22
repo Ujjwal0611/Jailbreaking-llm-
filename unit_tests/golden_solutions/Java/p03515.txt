@@ -1,0 +1,63 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    static final BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+    static StringTokenizer tokens = new StringTokenizer("");
+
+    static String next() throws IOException {
+        while (!tokens.hasMoreTokens()) {
+            tokens = new StringTokenizer(in.readLine());
+        }
+        return tokens.nextToken();
+    }
+
+    static int nextInt() throws IOException {
+        return Integer.parseInt(next());
+    }
+
+    public static void main(String[] args) throws IOException {
+        int n = nextInt();
+        int[][] edges = new int[n - 1][];
+        for (int i = 0; i < n - 1; i++) {
+            edges[i] = new int[]{nextInt(), nextInt(), nextInt()};
+        }
+        Arrays.sort(edges, (p, q) -> Integer.compare(q[2], p[2]));
+        // components with their members in linked lists, merged small to large
+        int[] comp = new int[n + 1];
+        int[] size = new int[n + 1];
+        int[] nextMember = new int[n + 1];
+        int[] last = new int[n + 1];
+        long[] offset = new long[n + 1]; // added to every vertex of the component
+        long[] value = new long[n + 1];
+        for (int v = 1; v <= n; v++) {
+            comp[v] = v;
+            last[v] = v;
+            size[v] = 1;
+        }
+        for (int[] edge : edges) {
+            int a = comp[edge[0]];
+            int b = comp[edge[1]];
+            if (size[a] < size[b]) {
+                int t = a;
+                a = b;
+                b = t;
+            }
+            long offsetA = offset[a] + (long) edge[2] * size[b];
+            long offsetB = offset[b] + (long) edge[2] * size[a];
+            for (int v = b; v != 0; v = nextMember[v]) { // the list of component b starts at b
+                value[v] += offsetB - offsetA;
+                comp[v] = a;
+            }
+            nextMember[last[a]] = b;
+            last[a] = last[b];
+            size[a] += size[b];
+            offset[a] = offsetA;
+        }
+        StringBuilder out = new StringBuilder();
+        for (int v = 1; v <= n; v++) {
+            out.append(value[v] + offset[comp[v]]).append('\n');
+        }
+        System.out.print(out);
+    }
+}

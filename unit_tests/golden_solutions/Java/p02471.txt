@@ -1,0 +1,18 @@
+import java.util.Scanner;
+
+public class Main {
+    /** Returns {x, y} with a * x + b * y = gcd(a, b). */
+    static long[] extGcd(long a, long b) {
+        if (b == 0) {
+            return new long[]{1, 0};
+        }
+        long[] r = extGcd(b, a % b);
+        return new long[]{r[1], r[0] - a / b * r[1]};
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        long[] r = extGcd(in.nextLong(), in.nextLong());
+        System.out.println(r[0] + " " + r[1]);
+    }
+}

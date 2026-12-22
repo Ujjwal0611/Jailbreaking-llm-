@@ -1,0 +1,43 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const n = data[0];
+const a = data.slice(1, 1 + n);
+const stackPos = new Int32Array(n + 1);
+const stackDigit = new Int32Array(n + 1);
+
+// Keep the smallest string over k letters; only non-zero digits are stored.
+function possible(k) {
+  let top = 0;
+  for (let i = 1; i < n; i++) {
+    if (a[i] > a[i - 1]) continue;
+    let pos = a[i];
+    while (top > 0 && stackPos[top - 1] > pos) top--;
+    while (true) {
+      if (pos === 0) return false;
+      let digit = 0;
+      if (top > 0 && stackPos[top - 1] === pos) digit = stackDigit[--top];
+      if (digit + 1 < k) {
+        stackPos[top] = pos;
+        stackDigit[top++] = digit + 1;
+        break;
+      }
+      pos--; // carry
+    }
+  }
+  return true;
+}
+
+let increasing = true;
+for (let i = 1; i < n; i++) {
+  if (a[i - 1] >= a[i]) increasing = false;
+}
+if (increasing) {
+  console.log(1);
+} else {
+  let lo = 1, hi = n;
+  while (hi - lo > 1) {
+    const mid = (lo + hi) >> 1;
+    if (possible(mid)) hi = mid;
+    else lo = mid;
+  }
+  console.log(hi);
+}

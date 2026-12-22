@@ -1,0 +1,84 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    static final BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+    static StringTokenizer tokens = new StringTokenizer("");
+
+    static String next() throws IOException {
+        while (!tokens.hasMoreTokens()) {
+            tokens = new StringTokenizer(in.readLine());
+        }
+        return tokens.nextToken();
+    }
+
+    static int nextInt() throws IOException {
+        return Integer.parseInt(next());
+    }
+
+    public static void main(String[] args) throws IOException {
+        int n = nextInt();
+        String s = next();
+        List<List<Integer>> adj = new ArrayList<>();
+        for (int i = 0; i < n; i++) {
+            adj.add(new ArrayList<>());
+        }
+        for (int i = 0; i < n - 1; i++) {
+            int a = nextInt() - 1;
+            int b = nextInt() - 1;
+            adj.get(a).add(b);
+            adj.get(b).add(a);
+        }
+        int best = Integer.MAX_VALUE;
+        int[] parent = new int[n];
+        int[] order = new int[n];
+        for (int root = 0; root < n; root++) {
+            parent[root] = -1;
+            order[0] = root;
+            int size = 1;
+            for (int i = 0; i < size; i++) {
+                int v = order[i];
+                for (int u : adj.get(v)) {
+                    if (u != parent[v]) {
+                        parent[u] = v;
+                        order[size++] = u;
+                    }
+                }
+            }
+            int[] cnt = new int[n];
+            for (int i = 0; i < n; i++) {
+                cnt[i] = s.charAt(i) - '0';
+            }
+            int[] total = new int[n];   // sum of distances of pieces in the subtree
+            int[] biggest = new int[n]; // largest child total
+            int[] slack = new int[n];   // unavoidable remainder inside that child
+            for (int i = n - 1; i >= 0; i--) {
+                int v = order[i];
+                int t = total[v];
+                // rem: smallest total that cannot be cancelled inside the subtree of v
+                int rem;
+                if (biggest[v] * 2 <= t) {
+                    rem = t % 2;
+                } else {
+                    int diff = slack[v] - (t - biggest[v]);
+                    rem = diff > 0 ? diff : -diff % 2;
+                }
+                int p = parent[v];
+                if (p == -1) {
+                    if (rem == 0) {
+                        best = Math.min(best, t / 2);
+                    }
+                    break;
+                }
+                int up = t + cnt[v];
+                cnt[p] += cnt[v];
+                total[p] += up;
+                if (up > biggest[p]) {
+                    biggest[p] = up;
+                    slack[p] = rem + cnt[v];
+                }
+            }
+        }
+        System.out.println(best < Integer.MAX_VALUE ? best : -1);
+    }
+}

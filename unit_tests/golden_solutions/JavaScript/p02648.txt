@@ -1,0 +1,72 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const n = data[0];
+const MAX_WEIGHT = 100000;
+// The fronts of the vertices below LIMIT are stored; the at most 9 ancestors from LIMIT on are
+// combined again for every query, and both fronts are joined with two pointers.
+const LIMIT = 512;
+
+// A Pareto front: w and v are increasing, only the first `size` entries count.
+function newFront(capacity) {
+  return { w: new Int32Array(capacity), v: new Int32Array(capacity), size: 0 };
+}
+
+// Merges item x (vertex number) into the front `from` and stores the result in `to`.
+function addItem(from, x, to) {
+  const value = data[2 * x - 1], weight = data[2 * x];
+  const { w: fw, v: fv, size } = from;
+  const { w: tw, v: tv } = to;
+  let count = 0, best = -1;
+  let i = 0, j = 0;
+  while (i < size || j < size) {
+    let cw, cv;
+    if (j === size || (i < size && fw[i] <= fw[j] + weight)) {
+      cw = fw[i];
+      cv = fv[i++];
+    } else {
+      cw = fw[j] + weight;
+      cv = fv[j++] + value;
+      if (cw > MAX_WEIGHT) {
+        j = size;
+        continue;
+      }
+    }
+    if (cv > best) {
+      if (count > 0 && tw[count - 1] === cw) count--;
+      tw[count] = cw;
+      tv[count++] = cv;
+      best = cv;
+    }
+  }
+  to.size = count;
+}
+
+const upper = [newFront(1)];
+upper[0].size = 1; // the empty choice
+for (let x = 1; x < Math.min(n + 1, LIMIT); x++) {
+  const above = upper[x >> 1];
+  upper.push(newFront(2 * above.size));
+  addItem(above, x, upper[x]);
+}
+
+let front = newFront(1024), spare = newFront(1024);
+const out = [];
+const q = data[2 * n + 1];
+for (let i = 0; i < q; i++) {
+  let x = data[2 * n + 2 + 2 * i];
+  const L = data[2 * n + 3 + 2 * i];
+  front.size = 1;
+  front.w[0] = front.v[0] = 0;
+  for (; x >= LIMIT; x >>= 1) {
+    addItem(front, x, spare);
+    [front, spare] = [spare, front];
+  }
+  const { w: uw, v: uv, size } = upper[x];
+  let best = 0;
+  let j = size - 1;
+  for (let k = 0; k < front.size && front.w[k] <= L; k++) {
+    while (uw[j] > L - front.w[k]) j--;
+    best = Math.max(best, front.v[k] + uv[j]);
+  }
+  out.push(best);
+}
+console.log(out.join('\n'));

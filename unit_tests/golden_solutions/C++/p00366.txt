@@ -1,0 +1,25 @@
+#include <algorithm>
+#include <iostream>
+#include <vector>
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n;
+    cin >> n;
+    vector<int> t(n);
+    for (int &x : t) cin >> x;
+    int m = *max_element(t.begin(), t.end());
+    // the shortest common interval is max(t); every interval becomes a divisor of it
+    vector<int> up(m + 1);
+    int d = m;
+    for (int x = m; x > 0; x--) {
+        if (m % x == 0) d = x;
+        up[x] = d;
+    }
+    long long sum = 0;
+    for (int x : t) sum += up[x] - x;
+    cout << sum << '\n';
+    return 0;
+}

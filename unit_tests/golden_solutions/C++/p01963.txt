@@ -1,0 +1,64 @@
+#include <array>
+#include <iostream>
+#include <string>
+#include <vector>
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    const long long MOD = 1000000007;
+    int n;
+    cin >> n;
+    // Aho-Corasick automaton; exits[v] links to the next shorter word ending at v
+    vector<array<int, 26>> child(1);
+    child[0].fill(0);
+    vector<int> length(1, 0);
+    for (int i = 0; i < n; i++) {
+        string w;
+        cin >> w;
+        int v = 0;
+        for (char ch : w) {
+            int c = ch - 'a';
+            if (!child[v][c]) {
+                int id = child.size();
+                child[v][c] = id;
+                child.emplace_back();
+                child.back().fill(0);
+                length.push_back(0);
+            }
+            v = child[v][c];
+        }
+        length[v] = w.size();
+    }
+    vector<int> fail(child.size(), 0), exits(child.size(), 0), order;
+    for (int c = 0; c < 26; c++)
+        if (child[0][c]) order.push_back(child[0][c]);
+    for (size_t i = 0; i < order.size(); i++) {
+        int v = order[i], f = fail[v];
+        exits[v] = length[f] ? f : exits[f];
+        for (int c = 0; c < 26; c++) {
+            int u = child[v][c];
+            if (u) {
+                fail[u] = child[f][c];
+                order.push_back(u);
+            } else {
+                child[v][c] = child[f][c];
+            }
+        }
+    }
+    string t;
+    cin >> t;
+    // dp[i]: ways to build the first i characters
+    vector<long long> dp(t.size() + 1, 0);
+    dp[0] = 1;
+    int v = 0;
+    for (size_t i = 1; i <= t.size(); i++) {
+        v = child[v][t[i - 1] - 'a'];
+        long long s = 0;
+        for (int u = length[v] ? v : exits[v]; u; u = exits[u]) s += dp[i - length[u]];
+        dp[i] = s % MOD;
+    }
+    cout << dp[t.size()] << '\n';
+    return 0;
+}

@@ -1,0 +1,76 @@
+import java.util.*;
+
+public class Main {
+    static final long CAP = 1_000_000_000_000_000_001L;
+
+    static long add(long a, long b) {
+        return Math.min(CAP, a + b);
+    }
+
+    static long multiply(long a, long b) {
+        return a != 0 && b > CAP / a ? CAP : Math.min(CAP, a * b);
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt();
+        int m = in.nextInt();
+        long k = in.nextLong();
+        String[] words = new String[n];
+        for (int i = 0; i < n; i++) {
+            words[i] = in.next();
+        }
+        long[] count = new long[m + 1];   // sentences of every length (capped)
+        count[0] = 1;
+        for (int i = 1; i <= m; i++) {
+            for (String w : words) {
+                if (w.length() <= i) {
+                    count[i] = add(count[i], count[i - w.length()]);
+                }
+            }
+        }
+        if (count[m] < k) {
+            System.out.println("-");
+            return;
+        }
+        StringBuilder res = new StringBuilder();
+        long[] begin = new long[m + 1];   // ways to split the chosen prefix so that a word starts here
+        begin[0] = 1;
+        List<int[]> active = new ArrayList<>();   // {start, word} pairs that match the chosen prefix
+        for (int p = 0; p < m; p++) {
+            if (begin[p] > 0) {
+                for (int i = 0; i < n; i++) {
+                    int end = p + words[i].length();
+                    if (end <= m && count[m - end] > 0) {
+                        active.add(new int[]{p, i});
+                    }
+                }
+            }
+            long[] total = new long[26];
+            for (int[] a : active) {
+                String w = words[a[1]];
+                int c = w.charAt(p - a[0]) - 'a';
+                total[c] = add(total[c], multiply(begin[a[0]], count[m - a[0] - w.length()]));
+            }
+            int choice = 0;
+            while (total[choice] < k) {
+                k -= total[choice];
+                choice++;
+            }
+            res.append((char) ('a' + choice));
+            List<int[]> next = new ArrayList<>();
+            for (int[] a : active) {
+                String w = words[a[1]];
+                if (w.charAt(p - a[0]) - 'a' == choice) {
+                    if (a[0] + w.length() == p + 1) {
+                        begin[p + 1] = add(begin[p + 1], begin[a[0]]);
+                    } else {
+                        next.add(a);
+                    }
+                }
+            }
+            active = next;
+        }
+        System.out.println(res);
+    }
+}

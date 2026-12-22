@@ -1,0 +1,7 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const a = data.slice(1, 1 + data[0]);
+let best = Infinity;
+for (let y = -100; y <= 100; y++) {
+  best = Math.min(best, a.reduce((sum, x) => sum + (x - y) ** 2, 0));
+}
+console.log(best);

@@ -1,0 +1,46 @@
+#include <algorithm>
+#include <iostream>
+#include <string>
+#include <vector>
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n;
+    long long L;
+    cin >> n >> L;
+    vector<long long> x(n), t(n);
+    for (auto &v : x) cin >> v;
+    for (auto &v : t) cin >> v;
+    long long laps = n + 1;
+    string shops;
+    for (int i = 0; i < n; i++) {
+        laps += (t[i] - 1) / (2 * L);
+        long long r = (t[i] - 1) % (2 * L) + 1;
+        // can finish before the train returns from the far end / from home
+        bool far = r <= 2 * (L - x[i]), home = r <= 2 * x[i];
+        if (i == n - 1) {
+            if (far) laps--;
+        } else if (far && home) {
+            shops += 'B';
+        } else if (far) {
+            shops += 'F';
+        } else if (home) {
+            shops += 'H';
+        }
+    }
+    // 'F' shops pair with a flexible shop to their left, 'H' shops with one to their right
+    long long left = 0, used_left = 0;
+    for (char c : shops) {
+        if (c == 'B') left++;
+        else if (c == 'F' && used_left < left) used_left++;
+    }
+    long long total = left, right = 0, used_right = 0;
+    for (int i = (int)shops.size() - 1; i >= 0; i--) {
+        if (shops[i] == 'B') right++;
+        else if (shops[i] == 'H' && used_right < min(right, total - used_left)) used_right++;
+    }
+    long long matches = used_left + used_right + (total - used_left - used_right) / 2;
+    cout << (laps - matches) * 2 * L << '\n';
+}

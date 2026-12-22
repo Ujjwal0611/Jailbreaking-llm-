@@ -1,0 +1,9 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const count = new Array(100003).fill(0);
+for (let i = 1; i <= data[0]; i++) {
+  const x = data[i];
+  count[x]++;
+  count[x + 1]++;
+  count[x + 2]++;
+}
+console.log(count.reduce((x, y) => Math.max(x, y), 0));

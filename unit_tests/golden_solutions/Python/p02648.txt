@@ -1,0 +1,77 @@
+import sys
+
+
+def add_item(front, v, w):
+    """Merge one item into a Pareto front given as (weights, values)."""
+    ws, vs = front
+    nw, nv = [], []
+    i = j = 0
+    n = len(ws)
+    best = -1
+    while j < n:
+        if i < n and ws[i] <= ws[j] + w:
+            cw, cv = ws[i], vs[i]
+            i += 1
+        else:
+            cw, cv = ws[j] + w, vs[j] + v
+            j += 1
+            if cw > 100000:
+                break
+        if cv > best:
+            if nw and nw[-1] == cw:
+                nv[-1] = cv
+            else:
+                nw.append(cw)
+                nv.append(cv)
+            best = cv
+    while i < n:
+        if vs[i] > best:
+            nw.append(ws[i])
+            nv.append(vs[i])
+            best = vs[i]
+        i += 1
+    return nw, nv
+
+
+def main():
+    data = list(map(int, sys.stdin.buffer.read().split()))
+    n = data[0]
+    V = [0] + data[1:2 * n + 1:2]
+    W = [0] + data[2:2 * n + 1:2]
+    q = data[2 * n + 1]
+    qs = data[2 * n + 2:]
+    LIMIT = 512
+    upper = {0: ([0], [0])}
+    for v in range(1, min(n + 1, LIMIT)):
+        upper[v] = add_item(upper[v // 2], V[v], W[v])
+    lower = {}
+
+    def get_lower(v):
+        if v < LIMIT:
+            return [0], [0]
+        if v not in lower:
+            lower[v] = add_item(get_lower(v // 2), V[v], W[v])
+        return lower[v]
+
+    out = []
+    for i in range(q):
+        v, L = qs[2 * i], qs[2 * i + 1]
+        lw, lv = get_lower(v)
+        u = v
+        while u >= LIMIT:
+            u //= 2
+        uw, uv = upper[u]
+        best = 0
+        j = len(uw) - 1
+        for w, val in zip(lw, lv):
+            if w > L:
+                break
+            while uw[j] > L - w:
+                j -= 1
+            if val + uv[j] > best:
+                best = val + uv[j]
+        out.append(best)
+    print('\n'.join(map(str, out)))
+
+
+main()

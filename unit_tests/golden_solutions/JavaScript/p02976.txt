@@ -1,0 +1,46 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+function main() {
+  const n = data[0], m = data[1];
+  if (m % 2 === 1) return '-1';
+  const adj = Array.from({ length: n + 1 }, () => []);
+  for (let i = 0; i < m; i++) {
+    const a = data[2 + 2 * i], b = data[3 + 2 * i];
+    adj[a].push(b);
+    adj[b].push(a);
+  }
+  // spanning tree by breadth-first search
+  const parent = new Int32Array(n + 1);
+  parent[1] = -1;
+  const order = [1];
+  for (let i = 0; i < order.length; i++) {
+    const v = order[i];
+    for (const u of adj[v]) {
+      if (parent[u] === 0) {
+        parent[u] = v;
+        order.push(u);
+      }
+    }
+  }
+  // the other edges are directed freely, the tree edges repair the parities bottom-up
+  const odd = new Uint8Array(n + 1);
+  const out = [];
+  for (let i = 0; i < m; i++) {
+    const a = data[2 + 2 * i], b = data[3 + 2 * i];
+    if (parent[a] !== b && parent[b] !== a) {
+      out.push(`${a} ${b}`);
+      odd[a] ^= 1;
+    }
+  }
+  for (let i = order.length - 1; i > 0; i--) {
+    const v = order[i], p = parent[v];
+    if (odd[v]) {
+      out.push(`${v} ${p}`);
+    } else {
+      out.push(`${p} ${v}`);
+      odd[p] ^= 1;
+    }
+  }
+  return out.join('\n');
+}
+
+console.log(main());

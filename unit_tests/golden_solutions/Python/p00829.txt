@@ -1,0 +1,12 @@
+import sys
+
+data = sys.stdin.read().split()
+for k in range(int(data[0])):
+    a = [int(s, 16) for s in data[1 + 9 * k:10 + 9 * k]]
+    key = 0
+    for b in range(32):
+        # the checksum fixes the key bits from the lowest upwards
+        mask = (2 << b) - 1
+        if (sum(x ^ key for x in a[:8]) - (a[8] ^ key)) & mask:
+            key |= 1 << b
+    print('%x' % key)

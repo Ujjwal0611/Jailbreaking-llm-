@@ -1,0 +1,64 @@
+from collections import deque
+
+
+def main():
+    n, m, a = map(int, input().split())
+    grid = [input() for _ in range(n)]
+    W = m + 2
+    size = W * (n + 2)
+    kind = ['#'] * size
+    start = goal = 0
+    for i in range(n):
+        for j in range(m):
+            p = (i + 1) * W + j + 1
+            kind[p] = grid[i][j]
+            if grid[i][j] == 'S':
+                start = p
+            elif grid[i][j] == 'G':
+                goal = p
+    step = (-W, 1, W, -1)        # north, east, south, west
+    turn_p = (1, 0, 3, 2)        # a '/' mirror
+    turn_q = (3, 2, 1, 0)        # a '\' mirror
+    INF = a + 1
+    # dist[4 * cell + d]: fewest type Q mirrors when leaving cell in direction d with p type P mirrors
+    seeds = [(0, 4 * start + 2)]
+    best = -1
+    for p in range(a + 1):
+        dist = [INF] * (4 * size)
+        layers = [[] for _ in range(a + 1)]
+        for q, s in seeds:
+            if q < dist[s]:
+                dist[s] = q
+                layers[q].append(s)
+        for q in range(a + 1):
+            stack = layers[q]
+            while stack:
+                s = stack.pop()
+                if dist[s] != q:
+                    continue
+                cell, d = s >> 2, s & 3
+                c = cell + step[d]
+                if kind[c] == '#':
+                    continue
+                t = 4 * c + d
+                if q < dist[t]:
+                    dist[t] = q
+                    stack.append(t)
+                if kind[c] == '.' and q < a:
+                    t = 4 * c + turn_q[d]
+                    if q + 1 < dist[t]:
+                        dist[t] = q + 1
+                        layers[q + 1].append(t)
+        q = min(dist[4 * goal + d] for d in range(4))
+        if q < INF and (best == -1 or p + q < best):
+            best = p + q
+        seeds = []
+        for s in range(4 * size):
+            if dist[s] < INF:
+                c = (s >> 2) + step[s & 3]
+                if kind[c] == '.':
+                    seeds.append((dist[s], 4 * c + turn_p[s & 3]))
+    print(best)
+
+
+main()

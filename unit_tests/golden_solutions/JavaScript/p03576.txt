@@ -1,0 +1,16 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const n = data[0], k = data[1];
+const p = [];
+for (let i = 0; i < n; i++) p.push([data[2 + 2 * i], data[3 + 2 * i]]);
+p.sort((u, v) => u[0] - v[0]);
+let best = null; // areas reach 4 * 10^18, so they are BigInt
+for (let i = 0; i < n; i++) {
+  for (let j = i + k - 1; j < n; j++) {
+    const ys = p.slice(i, j + 1).map(q => q[1]).sort((u, v) => u - v);
+    let height = Infinity;
+    for (let t = 0; t + k <= ys.length; t++) height = Math.min(height, ys[t + k - 1] - ys[t]);
+    const area = BigInt(p[j][0] - p[i][0]) * BigInt(height);
+    if (best === null || area < best) best = area;
+  }
+}
+console.log(String(best));

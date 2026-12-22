@@ -1,0 +1,30 @@
+import java.io.*;
+
+public class Main {
+    public static void main(String[] args) throws IOException {
+        StreamTokenizer in = new StreamTokenizer(new BufferedReader(new InputStreamReader(System.in)));
+        in.nextToken();
+        int n = (int) in.nval;
+        int[] t = new int[n];
+        int m = 0;
+        for (int i = 0; i < n; i++) {
+            in.nextToken();
+            t[i] = (int) in.nval;
+            m = Math.max(m, t[i]);
+        }
+        // the shortest common interval is max(t); every interval becomes a divisor of it
+        int[] up = new int[m + 1];
+        int d = m;
+        for (int x = m; x > 0; x--) {
+            if (m % x == 0) {
+                d = x;
+            }
+            up[x] = d;
+        }
+        long total = 0;
+        for (int x : t) {
+            total += up[x] - x;
+        }
+        System.out.println(total);
+    }
+}

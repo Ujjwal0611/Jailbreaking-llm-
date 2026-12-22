@@ -1,0 +1,123 @@
+import sys
+from math import gcd
+
+
+def main():
+    data = list(map(int, sys.stdin.read().split()))
+    n, k = data[0], data[1]
+    MOD = 10 ** 9 + 7
+    adj = [[] for _ in range(n)]
+    for i in range(n):
+        a = data[2 + i] - 1
+        adj[i].append(a)
+        adj[a].append(i)
+    inv = [0, 1]
+    for i in range(2, n + 2):
+        inv.append((MOD - MOD // i) * inv[MOD % i] % MOD)
+    deg = [len(v) for v in adj]
+    order = [v for v in range(n) if deg[v] == 1]
+    parent = [-1] * n
+    removed = [False] * n
+    for v in order:
+        removed[v] = True
+        for u in adj[v]:
+            if not removed[u]:
+                parent[v] = u
+                deg[u] -= 1
+                if deg[u] == 1:
+                    order.append(u)
+    cycle_nodes = [v for v in range(n) if not removed[v]]
+    children = [[] for _ in range(n)]
+    shape = [0] * n          # isomorphism class of the hanging subtree
+    ways = [0] * n           # colourings of that subtree up to isomorphism
+    ids = {}
+
+    def finish(v):
+        kids = sorted((shape[c], ways[c]) for c in children[v])
+        key = tuple(s for s, _ in kids)
+        shape[v] = ids.setdefault(key, len(ids))
+        w = k
+        i = 0
+        while i < len(kids):
+            s, x = kids[i]
+            j = 0
+            while i < len(kids) and kids[i][0] == s:
+                w = w * ((x + j) % MOD) % MOD * inv[j + 1] % MOD
+                j += 1
+                i += 1
+        ways[v] = w
+
+    for v in order:
+        finish(v)
+        children[parent[v]].append(v)
+    for v in cycle_nodes:
+        finish(v)
+    cycle = [cycle_nodes[0]]
+    prev = -1
+    while True:
+        v = cycle[-1]
+        nxt = [u for u in adj[v] if not removed[u] and u != prev]
+        if nxt[0] == cycle[0] and len(cycle) > 1:
+            break
+        prev = v
+        cycle.append(nxt[0])
+    L = len(cycle)
+    s = [shape[v] for v in cycle]
+    w = [ways[v] for v in cycle]
+
+    def matches(pattern, text):
+        """Start positions (below L) at which pattern occurs in text."""
+        fail = [0] * L
+        j = 0
+        for i in range(1, L):
+            while j and pattern[i] != pattern[j]:
+                j = fail[j - 1]
+            if pattern[i] == pattern[j]:
+                j += 1
+            fail[i] = j
+        res = []
+        j = 0
+        for i, c in enumerate(text):
+            while j and (j == L or c != pattern[j]):
+                j = fail[j - 1]
+            if c == pattern[j]:
+                j += 1
+            if j == L and i - L + 1 < L:
+                res.append(i - L + 1)
+        return res
+
+    # prefix products with the zero factors counted separately
+    prod = [1]
+    zeros = [0]
+    for x in w + w:
+        prod.append(prod[-1] * (x or 1) % MOD)
+        zeros.append(zeros[-1] + (x == 0))
+
+    def span(l, r):
+        if zeros[r] != zeros[l]:
+            return 0
+        return prod[r] * pow(prod[l], MOD - 2, MOD) % MOD
+
+    total = count = 0
+    for r in matches(s, s + s):          # rotations by r
+        count += 1
+        total += span(0, gcd(r, L))
+    rev = s[::-1]
+    for r in matches(rev, s + s):        # reflections i -> c - i
+        c = (r + L - 1) % L
+        count += 1
+        # the orbits are represented by an arc starting at an axis point
+        if c % 2 == 0:
+            start = c // 2
+            size = L // 2 + 1
+        elif L % 2 == 0:
+            start = (c + 1) // 2
+            size = L // 2
+        else:
+            start = (c + L) // 2 % L
+            size = L // 2 + 1
+        total += span(start, start + size)
+    print(total * pow(count, MOD - 2, MOD) % MOD)
+
+
+main()

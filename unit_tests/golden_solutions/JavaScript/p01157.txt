@@ -1,0 +1,58 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/);
+
+// packet sizes in bytes
+const SYNC = 7; // problem-start and problem-end together
+const ANSWER = 5; // plus the length of the answer
+const A_HEAD = 4, A_ITEM = 1;
+const B_HEAD = 4, B_ITEM = 2; // every item plus the length of the answer
+
+const sum = (list) => list.reduce((s, x) => s + x, 0);
+
+let pos = 0;
+const blocks = [];
+while (data[pos] !== '0') {
+  const m = Number(data[pos]), n = Number(data[pos + 1]);
+  pos += 2;
+  const delay = data.slice(pos, pos + m).map(Number);
+  pos += m;
+  const sent = new Array(m).fill(0);
+  const received = new Array(m).fill(0);
+  for (let problem = 0; problem < n; problem++) {
+    const count = Number(data[pos++]);
+    const rounds = new Map(); // poll -> (team -> length of its answer)
+    for (let i = 0; i < count; i++) {
+      const p = Number(data[pos]), t = Number(data[pos + 1]), length = data[pos + 2].length;
+      pos += 3;
+      sent[p] += ANSWER + length;
+      // noticed at the first poll strictly after the arrival
+      const poll = Math.floor((t + 2 * delay[p]) / 1000) + 1;
+      if (!rounds.has(poll)) rounds.set(poll, new Map());
+      rounds.get(poll).set(p, length);
+    }
+    for (let p = 0; p < m; p++) received[p] += SYNC;
+    const known = new Map();
+    for (const poll of [...rounds.keys()].sort((a, b) => a - b)) {
+      const fresh = rounds.get(poll);
+      const knownBefore = new Set(known.keys());
+      for (const [p, length] of fresh) known.set(p, length);
+      for (let p = 0; p < m; p++) {
+        const items = [];
+        if (fresh.has(p)) {
+          for (const [q, length] of known) if (q !== p) items.push(length);
+        } else {
+          items.push(...fresh.values());
+        }
+        if (items.length === 0) continue;
+        if (fresh.has(p) || knownBefore.has(p)) {
+          received[p] += B_HEAD + B_ITEM * items.length + sum(items);
+        } else {
+          received[p] += A_HEAD + A_ITEM * items.length;
+        }
+      }
+    }
+  }
+  const lines = [`${sum(received)} ${sum(sent)}`];
+  for (let p = 0; p < m; p++) lines.push(`${sent[p]} ${received[p]}`);
+  blocks.push(lines.join('\n'));
+}
+console.log(blocks.join('\n\n'));

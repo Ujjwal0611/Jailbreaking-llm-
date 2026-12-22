@@ -1,0 +1,47 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    static final BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+    static StringTokenizer tokens = new StringTokenizer("");
+
+    static String next() throws IOException {
+        while (!tokens.hasMoreTokens()) {
+            tokens = new StringTokenizer(in.readLine());
+        }
+        return tokens.nextToken();
+    }
+
+    static int nextInt() throws IOException {
+        return Integer.parseInt(next());
+    }
+
+    static int[] readInts(int n) throws IOException {
+        int[] a = new int[n];
+        for (int i = 0; i < n; i++) {
+            a[i] = nextInt();
+        }
+        return a;
+    }
+
+    // Cheapest cost when the first prefix sum has the given sign.
+    static long cost(int[] a, int sign) {
+        long total = 0;
+        long ops = 0;
+        for (int x : a) {
+            total += x;
+            if (total * sign <= 0) {
+                ops += Math.abs(sign - total);
+                total = sign;
+            }
+            sign = -sign;
+        }
+        return ops;
+    }
+
+    public static void main(String[] args) throws IOException {
+        int n = nextInt();
+        int[] a = readInts(n);
+        System.out.println(Math.min(cost(a, 1), cost(a, -1)));
+    }
+}

@@ -1,0 +1,23 @@
+import java.io.*;
+
+public class Main {
+    public static void main(String[] args) throws IOException {
+        StreamTokenizer in = new StreamTokenizer(new BufferedReader(new InputStreamReader(System.in)));
+        in.nextToken();
+        int n = (int) in.nval;
+        long[] a = new long[n];
+        long total = 0;
+        for (int i = 0; i < n; i++) {
+            in.nextToken();
+            a[i] = (long) in.nval;
+            total += a[i];
+        }
+        long best = total;
+        long left = 0;
+        for (long x : a) {
+            left += x;
+            best = Math.min(best, Math.abs(total - 2 * left));
+        }
+        System.out.println(best);
+    }
+}

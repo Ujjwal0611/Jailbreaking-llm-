@@ -1,0 +1,28 @@
+import sys
+
+data = list(map(int, sys.stdin.read().split()))
+n = data[0]
+xs, ys = data[1::2], data[2::2]
+edges = []
+for c in (xs, ys):
+    order = sorted(range(n), key=c.__getitem__)
+    for u, v in zip(order, order[1:]):
+        edges.append((c[v] - c[u], u, v))
+edges.sort()
+parent = list(range(n))
+
+
+def find(x):
+    while parent[x] != x:
+        parent[x] = parent[parent[x]]
+        x = parent[x]
+    return x
+
+
+ans = 0
+for w, u, v in edges:
+    u, v = find(u), find(v)
+    if u != v:
+        parent[u] = v
+        ans += w
+print(ans)

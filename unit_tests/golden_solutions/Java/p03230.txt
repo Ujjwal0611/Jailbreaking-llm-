@@ -1,0 +1,50 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    static final BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+    static StringTokenizer tokens = new StringTokenizer("");
+
+    static String next() throws IOException {
+        while (!tokens.hasMoreTokens()) {
+            tokens = new StringTokenizer(in.readLine());
+        }
+        return tokens.nextToken();
+    }
+
+    static int nextInt() throws IOException {
+        return Integer.parseInt(next());
+    }
+
+    public static void main(String[] args) throws IOException {
+        int n = nextInt();
+        int k = 1;
+        while (k * (k - 1) / 2 < n) {
+            k++;
+        }
+        if (k * (k - 1) / 2 != n) {
+            System.out.println("No");
+            return;
+        }
+        // every pair of sets shares exactly one element
+        int[][] sets = new int[k][k - 1];
+        int x = 1;
+        for (int i = 0; i < k; i++) {
+            for (int j = i + 1; j < k; j++) {
+                sets[i][j - 1] = x;
+                sets[j][i] = x;
+                x++;
+            }
+        }
+        StringBuilder out = new StringBuilder("Yes\n");
+        out.append(k).append('\n');
+        for (int[] set : sets) {
+            out.append(k - 1);
+            for (int v : set) {
+                out.append(' ').append(v);
+            }
+            out.append('\n');
+        }
+        System.out.print(out);
+    }
+}

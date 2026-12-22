@@ -1,0 +1,16 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const n = data[0], k = data[1];
+const masks = [k];
+for (let b = 0; b < 30; b++) {
+  // drop bit b, lower bits become free
+  if ((k >> b) & 1) masks.push((((k >> b) ^ 1) << b) | ((1 << b) - 1));
+}
+let best = 0;
+for (const m of masks) {
+  let sum = 0;
+  for (let i = 0; i < n; i++) {
+    if ((data[2 + 2 * i] | m) === m) sum += data[3 + 2 * i];
+  }
+  best = Math.max(best, sum);
+}
+console.log(best);

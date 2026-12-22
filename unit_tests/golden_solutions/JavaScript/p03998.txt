@@ -1,0 +1,7 @@
+const decks = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/);
+const used = [0, 0, 0];
+let turn = 0;
+while (used[turn] < decks[turn].length) {
+  turn = 'abc'.indexOf(decks[turn][used[turn]++]);
+}
+console.log('ABC'[turn]);

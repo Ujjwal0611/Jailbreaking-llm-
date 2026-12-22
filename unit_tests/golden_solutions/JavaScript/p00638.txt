@@ -1,0 +1,20 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const out = [];
+let pos = 0;
+while (data[pos]) {
+  const n = data[pos++];
+  const islands = [];
+  for (let i = 0; i < n; i++) {
+    islands.push([data[pos], data[pos + 1]]);
+    pos += 2;
+  }
+  islands.sort((p, q) => p[1] - q[1]);
+  let total = 0;
+  let ok = true;
+  for (const [treasure, limit] of islands) {
+    total += treasure;
+    if (total > limit) ok = false;
+  }
+  out.push(ok ? 'Yes' : 'No');
+}
+console.log(out.join('\n'));

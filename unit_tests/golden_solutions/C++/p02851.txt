@@ -1,0 +1,27 @@
+#include <iostream>
+#include <map>
+#include <vector>
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n;
+    long long k;
+    cin >> n >> k;
+    // sum - length is divisible by k: equal prefix keys at a distance below k
+    vector<long long> keys(n + 1, 0);
+    for (int i = 1; i <= n; i++) {
+        long long a;
+        cin >> a;
+        keys[i] = (keys[i - 1] + a - 1) % k;
+    }
+    map<long long, int> count;
+    long long ans = 0;
+    for (int i = 0; i <= n; i++) {
+        if (i >= k) count[keys[i - k]]--;
+        ans += count[keys[i]]++;
+    }
+    cout << ans << '\n';
+    return 0;
+}

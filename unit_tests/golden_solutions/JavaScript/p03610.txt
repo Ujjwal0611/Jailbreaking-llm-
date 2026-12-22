@@ -1,0 +1,4 @@
+const s = require('fs').readFileSync(0, 'utf8').trim();
+const out = [];
+for (let i = 0; i < s.length; i += 2) out.push(s[i]);
+console.log(out.join(''));

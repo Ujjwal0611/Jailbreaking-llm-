@@ -1,0 +1,15 @@
+from collections import defaultdict
+
+n, k = map(int, input().split())
+a = list(map(int, input().split()))
+keys = [0]
+for i, x in enumerate(a):
+    keys.append((keys[-1] + x - 1) % k)
+count = defaultdict(int)
+ans = 0
+for i, key in enumerate(keys):
+    if i >= k:
+        count[keys[i - k]] -= 1  # the length must stay below k
+    ans += count[key]
+    count[key] += 1
+print(ans)

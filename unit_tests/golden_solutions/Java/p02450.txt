@@ -1,0 +1,30 @@
+import java.util.Scanner;
+
+public class Main {
+    static int n;
+    static int[] p;
+    static StringBuilder out = new StringBuilder();
+
+    /** Fills the positions from i on with the unused numbers in increasing order. */
+    static void extend(int i, int used) {
+        if (i == n) {
+            for (int k = 0; k < n; k++) {
+                out.append(p[k]).append(k + 1 < n ? ' ' : '\n');
+            }
+            return;
+        }
+        for (int x = 1; x <= n; x++) {
+            if ((used >> x & 1) == 0) {
+                p[i] = x;
+                extend(i + 1, used | 1 << x);
+            }
+        }
+    }
+
+    public static void main(String[] args) {
+        n = new Scanner(System.in).nextInt();
+        p = new int[n];
+        extend(0, 0);
+        System.out.print(out);
+    }
+}

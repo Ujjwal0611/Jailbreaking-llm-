@@ -1,0 +1,16 @@
+n = int(input())
+s = input()
+MOD = 10 ** 9 + 7
+ans = 1
+opened = 0
+for i, c in enumerate(s):
+    if (c == 'B') == (opened % 2 == 0):
+        opened += 1
+    else:
+        ans = ans * opened % MOD
+        opened -= 1
+if opened:
+    ans = 0
+for i in range(1, n + 1):
+    ans = ans * i % MOD
+print(ans)

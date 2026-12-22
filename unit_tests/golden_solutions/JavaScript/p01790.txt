@@ -1,0 +1,104 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/);
+
+// Centroid decomposition: every balanced path is split at the centroid c into an upper part
+// (vertex -> c, never negative) and a lower part (below c, returning to height 0).
+function main() {
+  const n = Number(data[0]);
+  const sign = Array.from(data[1], (c) => (c === '(' ? 1 : -1));
+  const adj = Array.from({ length: n }, () => []);
+  for (let i = 2; i < 2 * n; i += 2) {
+    const a = Number(data[i]) - 1, b = Number(data[i + 1]) - 1;
+    adj[a].push(b);
+    adj[b].push(a);
+  }
+  const removed = new Uint8Array(n);
+  const parent = new Int32Array(n);
+  const size = new Int32Array(n);
+  const total = new Int32Array(n);
+  const upMin = new Int32Array(n); // minimum prefix of the string vertex -> centroid
+  const downMin = new Int32Array(n); // minimum prefix of the string child -> vertex
+  const order = new Int32Array(n);
+  // numbers of parts by height: for the finished branches and for the current one
+  const ups = new Int32Array(n + 2), downs = new Int32Array(n + 2);
+  const myUps = new Int32Array(n + 2), myDowns = new Int32Array(n + 2);
+
+  let ans = 0;
+  const stack = [0];
+  while (stack.length > 0) {
+    const root = stack.pop();
+    parent[root] = -1;
+    order[0] = root;
+    let len = 1;
+    for (let i = 0; i < len; i++) {
+      const v = order[i];
+      size[v] = 1;
+      for (const u of adj[v]) {
+        if (u !== parent[v] && !removed[u]) {
+          parent[u] = v;
+          order[len++] = u;
+        }
+      }
+    }
+    const half = len >> 1;
+    let c = root;
+    for (let i = len - 1; i >= 0; i--) {
+      const v = order[i];
+      if (size[v] > half) {
+        c = v;
+        break;
+      }
+      size[parent[v]] += size[v];
+    }
+    removed[c] = 1;
+    const sc = sign[c];
+    let top = 1; // largest height used so far
+    downs[0] = 1;
+    if (sc === 1) ups[1] = 1;
+    for (const r of adj[c]) {
+      if (removed[r]) continue;
+      stack.push(r);
+      parent[r] = c;
+      total[r] = sign[r];
+      upMin[r] = Math.min(0, sign[r] + Math.min(0, sc));
+      downMin[r] = Math.min(0, sign[r]);
+      order[0] = r;
+      len = 1;
+      let myTop = 0;
+      for (let i = 0; i < len; i++) {
+        const v = order[i];
+        const t = total[v], um = upMin[v], dm = downMin[v];
+        if (um === 0) {
+          myUps[t + sc]++;
+          if (t + sc > myTop) myTop = t + sc;
+        }
+        if (dm === t) {
+          myDowns[-t]++;
+          if (-t > myTop) myTop = -t;
+        }
+        for (const u of adj[v]) {
+          if (u !== parent[v] && !removed[u]) {
+            parent[u] = v;
+            total[u] = t + sign[u];
+            upMin[u] = Math.min(0, sign[u] + um);
+            downMin[u] = Math.min(dm, total[u]);
+            order[len++] = u;
+          }
+        }
+      }
+      for (let h = 0; h <= myTop; h++) {
+        ans += myUps[h] * downs[h] + myDowns[h] * ups[h];
+      }
+      for (let h = 0; h <= myTop; h++) {
+        ups[h] += myUps[h];
+        downs[h] += myDowns[h];
+        myUps[h] = myDowns[h] = 0;
+      }
+      if (myTop > top) top = myTop;
+    }
+    ups.fill(0, 0, top + 1);
+    downs.fill(0, 0, top + 1);
+  }
+  return ans;
+}
+
+console.log(main());

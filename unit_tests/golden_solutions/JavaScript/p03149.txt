@@ -1,0 +1,2 @@
+const d = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/);
+console.log(d.sort().join('') === '1479' ? 'YES' : 'NO');

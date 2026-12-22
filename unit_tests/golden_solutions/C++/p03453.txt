@@ -1,0 +1,70 @@
+#include <functional>
+#include <iostream>
+#include <limits>
+#include <queue>
+#include <utility>
+#include <vector>
+using namespace std;
+
+const long long MOD = 1000000007;
+const long long INF = numeric_limits<long long>::max() / 4;
+
+using Graph = vector<vector<pair<int, long long>>>;
+
+// Shortest distances from src and the numbers of shortest paths.
+void dijkstra(const Graph &adj, int src, vector<long long> &dist, vector<long long> &ways) {
+    dist.assign(adj.size(), INF);
+    ways.assign(adj.size(), 0);
+    dist[src] = 0;
+    ways[src] = 1;
+    priority_queue<pair<long long, int>, vector<pair<long long, int>>, greater<>> heap;
+    heap.push({0, src});
+    while (!heap.empty()) {
+        auto [d, u] = heap.top();
+        heap.pop();
+        if (d > dist[u]) continue;
+        for (auto [v, c] : adj[u]) {
+            if (d + c < dist[v]) {
+                dist[v] = d + c;
+                ways[v] = ways[u];
+                heap.push({d + c, v});
+            } else if (d + c == dist[v]) {
+                ways[v] = (ways[v] + ways[u]) % MOD;
+            }
+        }
+    }
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n, m, s, t;
+    cin >> n >> m >> s >> t;
+    Graph adj(n + 1);
+    for (int i = 0; i < m; i++) {
+        int u, v;
+        long long d;
+        cin >> u >> v >> d;
+        adj[u].push_back({v, d});
+        adj[v].push_back({u, d});
+    }
+    vector<long long> ds, ws, dt, wt;
+    dijkstra(adj, s, ds, ws);
+    dijkstra(adj, t, dt, wt);
+    long long D = ds[t];
+    auto squared = [](long long a, long long b) {
+        long long p = a * b % MOD;
+        return p * p % MOD;
+    };
+    // all pairs of shortest paths minus the pairs that meet at the midpoint
+    long long ans = squared(ws[t], 1);
+    for (int u = 1; u <= n; u++) {
+        if (2 * ds[u] == D && 2 * dt[u] == D) ans += MOD - squared(ws[u], wt[u]);
+        for (auto [v, c] : adj[u]) {
+            // the midpoint of a shortest path lies strictly inside edge u -> v
+            if (ds[u] + c + dt[v] == D && 2 * ds[u] < D && 2 * dt[v] < D) ans += MOD - squared(ws[u], wt[v]);
+        }
+        ans %= MOD;
+    }
+    cout << ans % MOD << '\n';
+}

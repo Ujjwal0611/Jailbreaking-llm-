@@ -1,0 +1,11 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const [A, B, M] = data;
+const a = data.slice(3, 3 + A);
+const b = data.slice(3 + A, 3 + A + B);
+const minimum = (list) => list.reduce((m, x) => Math.min(m, x), Infinity);
+let ans = minimum(a) + minimum(b);
+for (let i = 0; i < M; i++) {
+  const pos = 3 + A + B + 3 * i;
+  ans = Math.min(ans, a[data[pos] - 1] + b[data[pos + 1] - 1] - data[pos + 2]);
+}
+console.log(ans);

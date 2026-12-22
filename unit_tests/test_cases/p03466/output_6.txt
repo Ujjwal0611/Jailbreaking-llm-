@@ -1,0 +1,5 @@
+ABA
+BA
+A
+ABB
+BABBABB

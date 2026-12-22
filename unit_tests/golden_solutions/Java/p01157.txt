@@ -1,0 +1,101 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    // packet sizes in bytes
+    static final int SYNC = 7;       // problem-start and problem-end together
+    static final int ANSWER = 5;     // plus the length of the answer
+    static final int A_HEAD = 4;
+    static final int A_ITEM = 1;
+    static final int B_HEAD = 4;
+    static final int B_ITEM = 2;     // every item plus the length of the answer
+
+    static BufferedReader in;
+    static StringTokenizer st = new StringTokenizer("");
+
+    static String next() throws IOException {
+        while (!st.hasMoreTokens()) {
+            st = new StringTokenizer(in.readLine());
+        }
+        return st.nextToken();
+    }
+
+    static int nextInt() throws IOException {
+        return Integer.parseInt(next());
+    }
+
+    public static void main(String[] args) throws IOException {
+        in = new BufferedReader(new InputStreamReader(System.in));
+        StringBuilder out = new StringBuilder();
+        while (true) {
+            int m = nextInt();
+            if (m == 0) {
+                break;
+            }
+            int n = nextInt();
+            long[] delay = new long[m];
+            for (int i = 0; i < m; i++) {
+                delay[i] = nextInt();
+            }
+            long[] sent = new long[m];
+            long[] received = new long[m];
+            for (int problem = 0; problem < n; problem++) {
+                int count = nextInt();
+                // poll number -> player -> length of the answer
+                TreeMap<Long, Map<Integer, Integer>> rounds = new TreeMap<>();
+                for (int i = 0; i < count; i++) {
+                    int p = nextInt();
+                    long t = nextInt();
+                    int length = next().length();
+                    sent[p] += ANSWER + length;
+                    // noticed at the first poll strictly after the arrival
+                    long poll = (t + 2 * delay[p]) / 1000 + 1;
+                    rounds.computeIfAbsent(poll, key -> new HashMap<>()).put(p, length);
+                }
+                for (int p = 0; p < m; p++) {
+                    received[p] += SYNC;
+                }
+                int[] known = new int[m];   // length of the answer, 0 if not known yet
+                for (Map<Integer, Integer> fresh : rounds.values()) {
+                    int newSum = 0;
+                    for (int x : fresh.values()) {
+                        newSum += x;
+                    }
+                    boolean[] before = new boolean[m];
+                    for (int p = 0; p < m; p++) {
+                        before[p] = known[p] > 0;
+                    }
+                    for (Map.Entry<Integer, Integer> e : fresh.entrySet()) {
+                        known[e.getKey()] = e.getValue();
+                    }
+                    int allSum = 0;
+                    int allCount = 0;
+                    for (int x : known) {
+                        allSum += x;
+                        allCount += x > 0 ? 1 : 0;
+                    }
+                    for (int p = 0; p < m; p++) {
+                        if (fresh.containsKey(p)) {
+                            // everything that is known except the own answer
+                            if (allCount > 1) {
+                                received[p] += B_HEAD + B_ITEM * (allCount - 1) + allSum - known[p];
+                            }
+                        } else if (before[p]) {
+                            received[p] += B_HEAD + B_ITEM * fresh.size() + newSum;
+                        } else {
+                            received[p] += A_HEAD + A_ITEM * fresh.size();
+                        }
+                    }
+                }
+            }
+            if (out.length() > 0) {
+                out.append('\n');
+            }
+            out.append(Arrays.stream(received).sum()).append(' ').append(Arrays.stream(sent).sum()).append('\n');
+            for (int p = 0; p < m; p++) {
+                out.append(sent[p]).append(' ').append(received[p]).append('\n');
+            }
+        }
+        System.out.print(out);
+    }
+}

@@ -1,0 +1,19 @@
+import java.io.*;
+
+public class Main {
+    public static void main(String[] args) throws IOException {
+        StreamTokenizer in = new StreamTokenizer(new BufferedReader(new InputStreamReader(System.in)));
+        in.nextToken();
+        int n = (int) in.nval;
+        in.nextToken();
+        int k = (int) in.nval;
+        int count = 0;
+        for (int i = 0; i < n; i++) {
+            in.nextToken();
+            if (in.nval >= k) {
+                count++;
+            }
+        }
+        System.out.println(count);
+    }
+}

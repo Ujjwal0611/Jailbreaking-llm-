@@ -1,0 +1,29 @@
+import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        long n = in.nextLong();
+        long k = in.nextLong();
+        if (2 * k - 1 > n) {
+            System.out.println(-1);
+            return;
+        }
+        long m = n / 2;
+        StringBuilder out = new StringBuilder();
+        for (long i = 0; i < n; i++) {
+            long t = i / 2;
+            long b;
+            long c;
+            if (n % 2 == 1) {
+                b = i % 2 == 0 ? m - t : 2 * m - t;
+                c = i + b - m;
+            } else {
+                b = i % 2 == 0 ? m - 1 - t : 2 * m - 1 - t;
+                c = i + b - (i % 2 == 0 ? m - 1 : m);
+            }
+            out.append(k + i).append(' ').append(k + n + b).append(' ').append(k + 2 * n + c).append('\n');
+        }
+        System.out.print(out);
+    }
+}

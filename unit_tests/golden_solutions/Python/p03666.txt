@@ -1,0 +1,8 @@
+n, a, b, c, d = map(int, input().split())
+ok = False
+for up in range(n):
+    down = n - 1 - up
+    if up * c - down * d <= b - a <= up * d - down * c:
+        ok = True
+        break
+print('YES' if ok else 'NO')

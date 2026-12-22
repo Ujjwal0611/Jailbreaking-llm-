@@ -1,0 +1,13 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const MOD = 1000000007;
+const n = data[0];
+// balance[d]: expected minus reported number of people with difference d
+const balance = new Map();
+const change = (d, x) => balance.set(d, (balance.get(d) || 0) + x);
+for (let i = 0; i < n; i++) {
+  change(Math.abs(n - 1 - 2 * i), 1);
+  change(data[1 + i], -1);
+}
+let ans = [...balance.values()].every(x => x === 0) ? 1 : 0;
+for (let i = 0; i < Math.floor(n / 2); i++) ans = ans * 2 % MOD;
+console.log(ans);

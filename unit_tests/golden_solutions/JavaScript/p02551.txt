@@ -1,0 +1,23 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const n = data[0], q = data[1];
+let black = (n - 2) ** 2;
+let rowEnd = n, colEnd = n;
+const down = new Int32Array(n + 1).fill(n); // first white row met going down a column
+const right = new Int32Array(n + 1).fill(n); // first white column met going right along a row
+for (let i = 0; i < q; i++) {
+  const t = data[2 + 2 * i], x = data[3 + 2 * i];
+  if (t === 1) {
+    if (x < colEnd) {
+      down.fill(rowEnd, x, colEnd);
+      colEnd = x;
+    }
+    black -= down[x] - 2;
+  } else {
+    if (x < rowEnd) {
+      right.fill(colEnd, x, rowEnd);
+      rowEnd = x;
+    }
+    black -= right[x] - 2;
+  }
+}
+console.log(black);

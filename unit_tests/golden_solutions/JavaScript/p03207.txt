@@ -1,0 +1,4 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const p = data.slice(1, 1 + data[0]);
+const sum = p.reduce((x, y) => x + y, 0);
+console.log(sum - Math.floor(Math.max(...p) / 2));

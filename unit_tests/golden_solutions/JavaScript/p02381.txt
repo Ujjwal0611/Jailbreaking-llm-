@@ -1,0 +1,24 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+
+// toFixed, but an exact tie is rounded to the even digit
+function format(x, digits) {
+  const long = x.toFixed(digits + 40);
+  const kept = long.slice(0, -40);
+  const isTie = /^50*$/.test(long.slice(-40));
+  return isTie && Number(kept[kept.length - 1]) % 2 === 0 ? kept : x.toFixed(digits);
+}
+
+const out = [];
+let pos = 0;
+while (data[pos]) {
+  const n = data[pos++];
+  let total = 0, squares = 0;
+  for (let i = 0; i < n; i++) {
+    const x = data[pos++];
+    total += x;
+    squares += x * x;
+  }
+  // n^2 * variance is an integer, so only the last steps are floating point
+  out.push(format(Math.sqrt(n * squares - total * total) / n, 8));
+}
+console.log(out.join('\n'));

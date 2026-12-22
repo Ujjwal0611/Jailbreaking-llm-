@@ -1,0 +1,125 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) throws IOException {
+        BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+        int n = Integer.parseInt(in.readLine().trim());
+        String label = in.readLine().trim();
+        int[] sign = new int[n];
+        for (int i = 0; i < n; i++) {
+            sign[i] = label.charAt(i) == '(' ? 1 : -1;
+        }
+        int[] head = new int[n];
+        Arrays.fill(head, -1);
+        int[] next = new int[2 * n];
+        int[] to = new int[2 * n];
+        for (int i = 0; i < n - 1; i++) {
+            StringTokenizer st = new StringTokenizer(in.readLine());
+            int a = Integer.parseInt(st.nextToken()) - 1;
+            int b = Integer.parseInt(st.nextToken()) - 1;
+            to[2 * i] = b;
+            next[2 * i] = head[a];
+            head[a] = 2 * i;
+            to[2 * i + 1] = a;
+            next[2 * i + 1] = head[b];
+            head[b] = 2 * i + 1;
+        }
+        boolean[] removed = new boolean[n];
+        int[] parent = new int[n];
+        int[] size = new int[n];
+        int[] total = new int[n];
+        int[] upMin = new int[n];     // minimum prefix of the string vertex -> centroid
+        int[] downMin = new int[n];   // minimum prefix of the string child -> vertex
+        int[] order = new int[n];
+        // number of paths by height, for all finished branches and for the current branch
+        long[] ups = new long[n + 2];
+        long[] downs = new long[n + 2];
+        long[] myUp = new long[n + 2];
+        long[] myDown = new long[n + 2];
+        long ans = 0;
+        // centroid decomposition
+        int[] stack = new int[n];
+        int top = 0;
+        stack[top++] = 0;
+        while (top > 0) {
+            int root = stack[--top];
+            parent[root] = -1;
+            int len = 0;
+            order[len++] = root;
+            for (int i = 0; i < len; i++) {
+                int v = order[i];
+                size[v] = 1;
+                for (int e = head[v]; e >= 0; e = next[e]) {
+                    int u = to[e];
+                    if (u != parent[v] && !removed[u]) {
+                        parent[u] = v;
+                        order[len++] = u;
+                    }
+                }
+            }
+            int c = root;
+            for (int i = len - 1; i > 0; i--) {
+                int v = order[i];
+                if (size[v] > len / 2) {
+                    c = v;
+                    break;
+                }
+                size[parent[v]] += size[v];
+            }
+            removed[c] = true;
+            int component = len;
+            int sc = sign[c];
+            downs[0] = 1;
+            if (sc == 1) {
+                ups[1] = 1;
+            }
+            for (int edge = head[c]; edge >= 0; edge = next[edge]) {
+                int r = to[edge];
+                if (removed[r]) {
+                    continue;
+                }
+                stack[top++] = r;
+                parent[r] = c;
+                total[r] = sign[r];
+                upMin[r] = Math.min(0, sign[r] + Math.min(0, sc));
+                downMin[r] = Math.min(0, sign[r]);
+                len = 0;
+                order[len++] = r;
+                for (int i = 0; i < len; i++) {
+                    int v = order[i];
+                    int t = total[v];
+                    if (upMin[v] == 0) {
+                        myUp[t + sc]++;
+                    }
+                    if (downMin[v] == t) {
+                        myDown[-t]++;
+                    }
+                    for (int e = head[v]; e >= 0; e = next[e]) {
+                        int u = to[e];
+                        if (u != parent[v] && !removed[u]) {
+                            parent[u] = v;
+                            total[u] = t + sign[u];
+                            upMin[u] = Math.min(0, sign[u] + upMin[v]);
+                            downMin[u] = Math.min(downMin[v], total[u]);
+                            order[len++] = u;
+                        }
+                    }
+                }
+                // heights in this branch are at most len + 1
+                for (int h = 0; h <= len + 1; h++) {
+                    ans += myUp[h] * downs[h] + myDown[h] * ups[h];
+                }
+                for (int h = 0; h <= len + 1; h++) {
+                    ups[h] += myUp[h];
+                    downs[h] += myDown[h];
+                    myUp[h] = 0;
+                    myDown[h] = 0;
+                }
+            }
+            Arrays.fill(ups, 0, component + 1, 0);
+            Arrays.fill(downs, 0, component + 1, 0);
+        }
+        System.out.println(ans);
+    }
+}

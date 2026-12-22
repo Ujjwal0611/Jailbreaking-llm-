@@ -1,0 +1,53 @@
+#include <iostream>
+using namespace std;
+
+int g[5][5];
+bool seen[5][5];
+int number[6];   // number printed on each face of the cube, 0 if the face was not covered
+
+// roll a cube over the net; t/b top and bottom, n/s north and south, w/e west and east
+void roll(int i, int j, int t, int b, int n, int s, int w, int e) {
+    if (i < 0 || i >= 5 || j < 0 || j >= 5 || !g[i][j] || seen[i][j]) return;
+    seen[i][j] = true;
+    number[b] = g[i][j];
+    roll(i - 1, j, s, n, t, b, w, e);
+    roll(i + 1, j, n, s, b, t, w, e);
+    roll(i, j - 1, e, w, n, s, t, b);
+    roll(i, j + 1, w, e, n, s, b, t);
+}
+
+bool proper() {
+    int cells = 0, si = 0, sj = 0;
+    for (int i = 0; i < 5; i++)
+        for (int j = 0; j < 5; j++) {
+            seen[i][j] = false;
+            if (g[i][j]) {
+                cells++;
+                si = i;
+                sj = j;
+            }
+        }
+    if (cells != 6) return false;
+    for (int f = 0; f < 6; f++) number[f] = 0;
+    roll(si, sj, 0, 1, 2, 3, 4, 5);
+    int mask = 0;
+    for (int f = 0; f < 6; f++) {
+        if (number[f] < 1 || number[f] > 6) return false;
+        mask |= 1 << number[f];
+    }
+    if (mask != 126) return false;
+    for (int f = 0; f < 6; f += 2)
+        if (number[f] + number[f + 1] != 7) return false;
+    return true;
+}
+
+int main() {
+    int cases;
+    cin >> cases;
+    while (cases--) {
+        for (auto &row : g)
+            for (int &x : row) cin >> x;
+        cout << (proper() ? "true" : "false") << '\n';
+    }
+    return 0;
+}

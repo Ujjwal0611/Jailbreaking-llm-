@@ -1,0 +1,35 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    static final BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+    static StringTokenizer tokens = new StringTokenizer("");
+
+    static String next() throws IOException {
+        while (!tokens.hasMoreTokens()) {
+            tokens = new StringTokenizer(in.readLine());
+        }
+        return tokens.nextToken();
+    }
+
+    static int nextInt() throws IOException {
+        return Integer.parseInt(next());
+    }
+
+    public static void main(String[] args) throws IOException {
+        long n = nextInt();
+        long a = nextInt();
+        long b = nextInt();
+        long c = nextInt();
+        long d = nextInt();
+        boolean ok = false;
+        for (long up = 0; up < n; up++) { // number of increasing steps
+            long down = n - 1 - up;
+            if (up * c - down * d <= b - a && b - a <= up * d - down * c) {
+                ok = true;
+                break;
+            }
+        }
+        System.out.println(ok ? "YES" : "NO");
+    }
+}

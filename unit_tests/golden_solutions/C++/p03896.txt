@@ -1,0 +1,36 @@
+#include <iostream>
+#include <utility>
+#include <vector>
+using namespace std;
+
+void print_row(const vector<int> &row) {
+    for (size_t i = 0; i < row.size(); i++) cout << row[i] << (i + 1 < row.size() ? ' ' : '\n');
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n;
+    cin >> n;
+    if (n == 2) {
+        cout << -1 << '\n';
+    } else if (n % 2 == 1) {
+        for (int i = 0; i < n; i++) {
+            vector<int> row;
+            for (int j = 1; j < n; j++) row.push_back((i + j) % n + 1);
+            print_row(row);
+        }
+    } else {
+        int m = n - 1;
+        // persons 1..m use rotations, person n is looked at in the first second
+        for (int i = 0; i < m; i++) {
+            vector<int> row = {n};
+            for (int j = 1; j < m; j++) row.push_back((i + j) % m + 1);
+            if (i == 0) swap(row[0], row[1]);
+            print_row(row);
+        }
+        vector<int> row;
+        for (int j = 1; j < n; j++) row.push_back(j);
+        print_row(row);
+    }
+}

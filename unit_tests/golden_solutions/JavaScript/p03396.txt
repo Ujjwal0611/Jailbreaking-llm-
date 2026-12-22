@@ -1,0 +1,32 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const n = data[0], L = data[1];
+let laps = n + 1;
+const far = [], home = [];
+for (let i = 0; i < n; i++) {
+  const p = data[2 + i], s = data[2 + n + i];
+  laps += Math.floor((s - 1) / (2 * L));
+  const r = (s - 1) % (2 * L) + 1;
+  // can finish before the train returns from the far end / from home
+  far.push(r <= 2 * (L - p));
+  home.push(r <= 2 * p);
+}
+if (far[n - 1]) laps--;
+const kinds = [];
+for (let i = 0; i < n - 1; i++) {
+  if (far[i] && home[i]) kinds.push('B');
+  else if (far[i]) kinds.push('F');
+  else if (home[i]) kinds.push('H');
+}
+// 'F' shops pair with a flexible shop to their left, 'H' shops with one to their right
+let total = 0, usedLeft = 0;
+for (const c of kinds) {
+  if (c === 'B') total++;
+  else if (c === 'F' && usedLeft < total) usedLeft++;
+}
+let right = 0, usedRight = 0;
+for (let i = kinds.length - 1; i >= 0; i--) {
+  if (kinds[i] === 'B') right++;
+  else if (kinds[i] === 'H' && usedRight < Math.min(right, total - usedLeft)) usedRight++;
+}
+const matches = usedLeft + usedRight + Math.floor((total - usedLeft - usedRight) / 2);
+console.log((laps - matches) * 2 * L);

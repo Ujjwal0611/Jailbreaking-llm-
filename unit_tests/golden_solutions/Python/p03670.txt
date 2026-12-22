@@ -1,0 +1,32 @@
+import numpy as np
+
+MOD = 10 ** 9 + 7
+n, m, k = map(int, input().split())
+force = {}
+for _ in range(k):
+    a, b, c = map(int, input().split())
+    force[(a - 1, b - 1)] = c
+size = 1 << (n - 1)
+masks = np.arange(size, dtype=np.int64)
+moves = []
+for j in range(n - 1):
+    zero = masks[masks >> j & 1 == 0]
+    above = zero >> (j + 1) << (j + 1)
+    low = above & -above
+    # going right earlier than the previous line uses up its next right move
+    moves.append((zero, zero | 1 << j, (zero ^ low) | 1 << j))
+# dp[mask]: mask holds the moves of the current line before step j, the pending bound after it
+dp = np.zeros(size, dtype=np.int64)
+dp[0] = 1
+for i in range(m):
+    for j in range(n - 1):
+        zero, one, target = moves[j]
+        c = force.get((i, j), -1)
+        new = np.zeros(size, dtype=np.int64)
+        if c != 1:
+            new[zero] = dp[zero]
+        if c != 0:
+            new[one] = dp[one]
+            new += np.bincount(target, weights=dp[zero], minlength=size).astype(np.int64)
+        dp = new % MOD
+print(int(dp.sum()) % MOD)

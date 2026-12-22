@@ -1,0 +1,23 @@
+import sys
+
+data = list(map(int, sys.stdin.read().split()))
+n, q = data[0], data[1]
+black = (n - 2) ** 2
+row_end = col_end = n
+down = [n] * (n + 1)   # first white row met going down a column
+right = [n] * (n + 1)  # first white column met going right along a row
+for i in range(q):
+    t, x = data[2 + 2 * i], data[3 + 2 * i]
+    if t == 1:
+        if x < col_end:
+            for c in range(x, col_end):
+                down[c] = row_end
+            col_end = x
+        black -= down[x] - 2
+    else:
+        if x < row_end:
+            for r in range(x, row_end):
+                right[r] = col_end
+            row_end = x
+        black -= right[x] - 2
+print(black)

@@ -1,0 +1,15 @@
+#include <iostream>
+#include <set>
+using namespace std;
+
+int main() {
+    int n;
+    cin >> n;
+    set<int> sizes;
+    while (n--) {
+        int d;
+        cin >> d;
+        sizes.insert(d);
+    }
+    cout << sizes.size() << '\n';
+}

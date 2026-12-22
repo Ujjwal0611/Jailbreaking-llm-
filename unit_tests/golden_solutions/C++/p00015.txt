@@ -1,0 +1,32 @@
+#include <algorithm>
+#include <iostream>
+#include <string>
+using namespace std;
+
+// schoolbook addition; the result has no leading zeros
+string add(const string &a, const string &b) {
+    string res;
+    int carry = 0;
+    for (size_t i = 0; i < max(a.size(), b.size()) || carry; i++) {
+        int s = carry;
+        if (i < a.size()) s += a[a.size() - 1 - i] - '0';
+        if (i < b.size()) s += b[b.size() - 1 - i] - '0';
+        res += char('0' + s % 10);
+        carry = s / 10;
+    }
+    while (res.size() > 1 && res.back() == '0') res.pop_back();
+    reverse(res.begin(), res.end());
+    return res;
+}
+
+int main() {
+    int n;
+    cin >> n;
+    while (n--) {
+        string a, b;
+        cin >> a >> b;
+        string total = add(a, b);
+        cout << (total.size() <= 80 ? total : "overflow") << '\n';
+    }
+    return 0;
+}

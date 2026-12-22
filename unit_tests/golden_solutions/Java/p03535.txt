@@ -1,0 +1,67 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    static final BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+    static StringTokenizer tokens = new StringTokenizer("");
+
+    static String next() throws IOException {
+        while (!tokens.hasMoreTokens()) {
+            tokens = new StringTokenizer(in.readLine());
+        }
+        return tokens.nextToken();
+    }
+
+    static int nextInt() throws IOException {
+        return Integer.parseInt(next());
+    }
+
+    static int[] readInts(int n) throws IOException {
+        int[] a = new int[n];
+        for (int i = 0; i < n; i++) {
+            a[i] = nextInt();
+        }
+        return a;
+    }
+
+    public static void main(String[] args) throws IOException {
+        int n = nextInt();
+        int[] count = new int[13];
+        count[0] = 1;
+        for (int x : readInts(n)) {
+            count[x]++;
+        }
+        boolean collision = count[0] > 1 || count[12] > 1;
+        List<Integer> fixed = new ArrayList<>(List.of(0));
+        List<Integer> single = new ArrayList<>();
+        for (int x = 1; x <= 12; x++) {
+            if (count[x] > 2) {
+                collision = true;
+            } else if (count[x] == 2) {
+                fixed.add(x);
+                fixed.add(24 - x);
+            } else if (count[x] == 1) {
+                single.add(x);
+            }
+        }
+        if (collision) {
+            System.out.println(0);
+            return;
+        }
+        int best = 0;
+        for (int mask = 0; mask < 1 << single.size(); mask++) {
+            List<Integer> hours = new ArrayList<>(fixed);
+            for (int i = 0; i < single.size(); i++) {
+                int x = single.get(i);
+                hours.add((mask >> i & 1) == 1 ? 24 - x : x);
+            }
+            Collections.sort(hours);
+            int gap = hours.get(0) + 24 - hours.get(hours.size() - 1);
+            for (int i = 1; i < hours.size(); i++) {
+                gap = Math.min(gap, hours.get(i) - hours.get(i - 1));
+            }
+            best = Math.max(best, gap);
+        }
+        System.out.println(best);
+    }
+}

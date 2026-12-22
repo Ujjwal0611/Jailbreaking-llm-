@@ -1,0 +1,66 @@
+#include <algorithm>
+#include <iostream>
+#include <utility>
+#include <vector>
+using namespace std;
+
+const int MAX_L = 100000;
+const int LIMIT = 512;
+
+typedef vector<pair<int, int>> Front;   // useful (weight, value) pairs, increasing in both
+
+Front addItem(const Front &f, int v, int w) {
+    Front res;
+    res.reserve(2 * f.size());
+    size_t i = 0, j = 0;
+    while (i < f.size() || j < f.size()) {
+        pair<int, int> c;
+        if (j == f.size() || (i < f.size() && f[i].first <= f[j].first + w)) {
+            c = f[i++];
+        } else {
+            c = {f[j].first + w, f[j].second + v};
+            j++;
+            if (c.first > MAX_L) {
+                j = f.size();
+                continue;
+            }
+        }
+        if (!res.empty() && c.second <= res.back().second) continue;
+        if (!res.empty() && res.back().first == c.first)
+            res.back() = c;
+        else
+            res.push_back(c);
+    }
+    return res;
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n;
+    cin >> n;
+    vector<int> V(n + 1), W(n + 1);
+    for (int i = 1; i <= n; i++) cin >> V[i] >> W[i];
+    // fronts of the top levels are stored, the at most nine lower items are added per query
+    vector<Front> upper(min(n + 1, LIMIT));
+    upper[0] = {{0, 0}};
+    for (size_t v = 1; v < upper.size(); v++) upper[v] = addItem(upper[v / 2], V[v], W[v]);
+    int q;
+    cin >> q;
+    while (q--) {
+        int v, L;
+        cin >> v >> L;
+        Front lower = {{0, 0}};
+        for (; v >= LIMIT; v /= 2) lower = addItem(lower, V[v], W[v]);
+        const Front &up = upper[v];
+        int best = 0;
+        size_t j = up.size() - 1;
+        for (const auto &e : lower) {
+            if (e.first > L) break;
+            while (up[j].first > L - e.first) j--;
+            best = max(best, e.second + up[j].second);
+        }
+        cout << best << '\n';
+    }
+    return 0;
+}

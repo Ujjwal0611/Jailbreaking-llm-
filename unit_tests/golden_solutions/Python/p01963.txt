@@ -1,0 +1,48 @@
+import sys
+
+
+def main():
+    data = sys.stdin.read().split()
+    n = int(data[0])
+    words, t = data[1:n + 1], data[n + 1]
+    MOD = 10 ** 9 + 7
+    # Aho-Corasick automaton; exits[v] links to the next shorter word ending at v
+    child = [{}]
+    length = [0]
+    for w in words:
+        v = 0
+        for c in w:
+            if c not in child[v]:
+                child[v][c] = len(child)
+                child.append({})
+                length.append(0)
+            v = child[v][c]
+        length[v] = len(w)
+    fail = [0] * len(child)
+    exits = [0] * len(child)
+    order = list(child[0].values())
+    for v in order:
+        f = fail[v]
+        exits[v] = f if length[f] else exits[f]
+        for c, u in child[v].items():
+            f = fail[v]
+            while f and c not in child[f]:
+                f = fail[f]
+            fail[u] = child[f].get(c, 0)
+            order.append(u)
+    dp = [1] + [0] * len(t)
+    v = 0
+    for i, c in enumerate(t, 1):
+        while v and c not in child[v]:
+            v = fail[v]
+        v = child[v].get(c, 0)
+        u = v if length[v] else exits[v]
+        s = 0
+        while u:
+            s += dp[i - length[u]]
+            u = exits[u]
+        dp[i] = s % MOD
+    print(dp[-1])
+
+
+main()

@@ -1,0 +1,44 @@
+import sys
+
+data = list(map(int, sys.stdin.read().split()))
+n, q = data[0], data[1]
+parent = list(range(n))
+weight = [0] * n  # value[x] - value[parent[x]]
+
+
+def find(x):
+    path = []
+    while parent[x] != x:
+        path.append(x)
+        x = parent[x]
+    total = 0
+    for v in reversed(path):
+        total += weight[v]
+        weight[v] = total
+        parent[v] = x
+    return x
+
+
+size = [1] * n
+pos = 2
+out = []
+for _ in range(q):
+    x, y = data[pos + 1], data[pos + 2]
+    rx, ry = find(x), find(y)
+    if data[pos] == 0:
+        z = data[pos + 3]
+        pos += 4
+        if rx != ry:
+            d = weight[x] + z - weight[y]  # value[ry] - value[rx]
+            if size[rx] < size[ry]:
+                parent[rx] = ry
+                weight[rx] = -d
+                size[ry] += size[rx]
+            else:
+                parent[ry] = rx
+                weight[ry] = d
+                size[rx] += size[ry]
+    else:
+        pos += 3
+        out.append(str(weight[y] - weight[x]) if rx == ry else '?')
+print('\n'.join(out))

@@ -1,0 +1,10 @@
+const n = Number(require('fs').readFileSync(0, 'utf8'));
+// connect every pair except those with one fixed sum, so all neighbour sums are equal
+const skip = n % 2 === 0 ? n + 1 : n;
+const edges = [];
+for (let i = 1; i <= n; i++) {
+  for (let j = i + 1; j <= n; j++) {
+    if (i + j !== skip) edges.push(i + ' ' + j);
+  }
+}
+console.log([edges.length, ...edges].join('\n'));

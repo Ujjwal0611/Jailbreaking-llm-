@@ -1,0 +1,12 @@
+s = input()
+MOD = 10 ** 9 + 7
+dp = [0] * 13
+dp[0] = 1
+for c in s:
+    digits = range(10) if c == '?' else (int(c),)
+    nxt = [0] * 13
+    for r in range(13):
+        for d in digits:
+            nxt[(r * 10 + d) % 13] += dp[r]
+    dp = [x % MOD for x in nxt]
+print(dp[5])

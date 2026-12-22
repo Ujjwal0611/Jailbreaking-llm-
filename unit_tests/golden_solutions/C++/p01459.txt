@@ -1,0 +1,73 @@
+#include <algorithm>
+#include <iostream>
+#include <string>
+#include <utility>
+#include <vector>
+using namespace std;
+
+int main() {
+    int n, m, a;
+    cin >> n >> m >> a;
+    const int W = m + 2, size = W * (n + 2);
+    string kind(size, '#');
+    int start = 0, goal = 0;
+    for (int i = 0; i < n; i++) {
+        string row;
+        cin >> row;
+        for (int j = 0; j < m; j++) {
+            int p = (i + 1) * W + j + 1;
+            kind[p] = row[j];
+            if (row[j] == 'S') start = p;
+            if (row[j] == 'G') goal = p;
+        }
+    }
+    const int step[4] = {-W, 1, W, -1};     // north, east, south, west
+    const int turnP[4] = {1, 0, 3, 2};      // one kind of mirror
+    const int turnQ[4] = {3, 2, 1, 0};      // the other kind
+    const int INF = a + 1;
+    // dist[4 * cell + d]: fewest type Q mirrors when leaving cell in direction d with p type P mirrors
+    vector<pair<int, int>> seeds = {{0, 4 * start + 2}};
+    int best = -1;
+    for (int p = 0; p <= a; p++) {
+        vector<int> dist(4 * size, INF);
+        vector<vector<int>> layers(a + 1);
+        for (auto &s : seeds) {
+            if (s.first < dist[s.second]) {
+                dist[s.second] = s.first;
+                layers[s.first].push_back(s.second);
+            }
+        }
+        for (int q = 0; q <= a; q++) {
+            vector<int> &todo = layers[q];
+            while (!todo.empty()) {
+                int s = todo.back();
+                todo.pop_back();
+                if (dist[s] != q) continue;
+                int d = s & 3, c = (s >> 2) + step[d];
+                if (kind[c] == '#') continue;
+                int t = 4 * c + d;
+                if (q < dist[t]) {
+                    dist[t] = q;
+                    todo.push_back(t);
+                }
+                if (kind[c] == '.' && q < a) {
+                    t = 4 * c + turnQ[d];
+                    if (q + 1 < dist[t]) {
+                        dist[t] = q + 1;
+                        layers[q + 1].push_back(t);
+                    }
+                }
+            }
+        }
+        int q = *min_element(dist.begin() + 4 * goal, dist.begin() + 4 * goal + 4);
+        if (q < INF && (best == -1 || p + q < best)) best = p + q;
+        seeds.clear();
+        for (int s = 0; s < 4 * size; s++) {
+            if (dist[s] == INF) continue;
+            int c = (s >> 2) + step[s & 3];
+            if (kind[c] == '.') seeds.push_back({dist[s], 4 * c + turnP[s & 3]});
+        }
+    }
+    cout << best << '\n';
+    return 0;
+}

@@ -1,0 +1,5 @@
+const [n, k] = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+// all three numbers are 0 mod k, or all are k/2 mod k
+let ans = Math.floor(n / k) ** 3;
+if (k % 2 === 0) ans += Math.floor((n + k / 2) / k) ** 3;
+console.log(ans);

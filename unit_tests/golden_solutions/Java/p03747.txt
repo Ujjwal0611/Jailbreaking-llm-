@@ -1,0 +1,40 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    static final BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+    static StringTokenizer tokens = new StringTokenizer("");
+
+    static String next() throws IOException {
+        while (!tokens.hasMoreTokens()) {
+            tokens = new StringTokenizer(in.readLine());
+        }
+        return tokens.nextToken();
+    }
+
+    static int nextInt() throws IOException {
+        return Integer.parseInt(next());
+    }
+
+    public static void main(String[] args) throws IOException {
+        int n = nextInt();
+        long length = nextInt();
+        long time = nextInt();
+        // collisions only swap identities: the final multiset is simple and the cyclic order is kept
+        long shift = 0;
+        long[] last = new long[n];
+        for (int i = 0; i < n; i++) {
+            long x = nextInt();
+            long p = nextInt() == 1 ? x + time : x - time;
+            shift += Math.floorDiv(p, length);
+            last[i] = Math.floorMod(p, length);
+        }
+        Arrays.sort(last);
+        int start = (int) Math.floorMod(shift, (long) n);
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < n; i++) {
+            out.append(last[(i + start) % n]).append('\n');
+        }
+        System.out.print(out);
+    }
+}

@@ -1,0 +1,71 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    static final BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+    static StringTokenizer tokens = new StringTokenizer("");
+
+    static String next() throws IOException {
+        while (!tokens.hasMoreTokens()) {
+            tokens = new StringTokenizer(in.readLine());
+        }
+        return tokens.nextToken();
+    }
+
+    static int nextInt() throws IOException {
+        return Integer.parseInt(next());
+    }
+
+    static int[] readInts(int n) throws IOException {
+        int[] a = new int[n];
+        for (int i = 0; i < n; i++) {
+            a[i] = nextInt();
+        }
+        return a;
+    }
+
+    // Best amount after buying at the given buy prices and selling at the sell prices.
+    static long trade(long money, int[] buy, int[] sell) {
+        List<int[]> items = new ArrayList<>();
+        for (int i = 0; i < 3; i++) {
+            if (sell[i] > buy[i]) {
+                items.add(new int[]{buy[i], sell[i] - buy[i]});
+            }
+        }
+        if (items.isEmpty()) {
+            return money;
+        }
+        if (items.size() == 1) {
+            return money + money / items.get(0)[0] * items.get(0)[1];
+        }
+        if (items.size() == 2) {
+            // an optimal solution uses fewer than b2 of item 1 or fewer than b1 of item 2
+            long best = money;
+            for (int t = 0; t < 2; t++) {
+                int[] first = items.get(t);
+                int[] second = items.get(1 - t);
+                long limit = Math.min(money / first[0], second[0]);
+                for (long x = 0; x <= limit; x++) {
+                    long rest = money - x * first[0];
+                    best = Math.max(best, money + x * first[1] + rest / second[0] * second[1]);
+                }
+            }
+            return best;
+        }
+        // all three items are profitable in only one direction, so money is still the initial amount here
+        long[] gain = new long[(int) money + 1];
+        for (int[] item : items) {
+            for (int j = item[0]; j <= money; j++) {
+                gain[j] = Math.max(gain[j], gain[j - item[0]] + item[1]);
+            }
+        }
+        return money + gain[(int) money];
+    }
+
+    public static void main(String[] args) throws IOException {
+        int n = nextInt();
+        int[] a = readInts(3);
+        int[] b = readInts(3);
+        System.out.println(trade(trade(n, a, b), b, a));
+    }
+}

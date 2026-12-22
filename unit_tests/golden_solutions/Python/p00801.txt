@@ -1,0 +1,77 @@
+MOD = 12345678
+
+
+class Cell:
+    def __init__(self, value, parent):
+        self.value = value
+        self.parent = parent
+        self.children = []
+        self.candidate = False
+
+
+def cells(root):
+    res = [root]
+    for c in res:
+        res.extend(c.children)
+    return res
+
+
+def simulate(seed):
+    root = Cell(seed, None)
+    clock = 0
+    largest = 1
+    while True:
+        clock += 1
+        for c in cells(root):
+            n = 3 * c.value + 1
+            while n % 2 == 0:
+                n //= 2
+            if n > MOD:
+                n -= MOD
+            c.candidate = not c.children and n > c.value
+            c.value = n
+        if root.value == 1:
+            return clock, largest
+        # deaths are examined from the root downwards
+        stack = [root]
+        while stack:
+            c = stack.pop()
+            alive = []
+            for d in c.children:
+                while d is not None and d.value == 1:
+                    d = d.children[0] if len(d.children) == 1 else None
+                if d is not None:
+                    d.parent = c
+                    alive.append(d)
+            c.children = alive
+            stack.extend(alive)
+        for c in cells(root):
+            if c.candidate:
+                v = (c.value + 1) // 2
+                c.children.append(Cell(v if v % 2 else v + 1, c))
+        everyone = cells(root)
+        top = max(c.value for c in everyone)
+        leaders = [c for c in everyone if c.value == top]
+        count = len(everyone)
+        if len(leaders) == 1:
+            root = leaders[0]
+            # reverse the parent links on the way to the old leader
+            prev, c = None, root
+            while c is not None:
+                up = c.parent
+                if up is not None:
+                    up.children.remove(c)
+                    c.children.append(up)
+                c.parent = prev
+                prev, c = c, up
+            v = (top + 1) // 2
+            root.children.append(Cell(v if v % 2 else v - 1, root))
+            count += 1
+        largest = max(largest, count)
+
+
+while True:
+    k = int(input())
+    if k == 0:
+        break
+    print(*simulate(k))

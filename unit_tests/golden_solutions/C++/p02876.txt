@@ -1,0 +1,53 @@
+#include <algorithm>
+#include <iostream>
+#include <numeric>
+#include <utility>
+#include <vector>
+using namespace std;
+
+typedef long long ll;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n;
+    cin >> n;
+    vector<pair<ll, ll>> beams(n);   // (max(a, b), b)
+    ll S = 0;
+    for (auto &p : beams) {
+        ll a, b;
+        cin >> a >> b;
+        p = {max(a, b), b};
+        S += max(0LL, b - a);
+    }
+    sort(beams.begin(), beams.end());
+    vector<ll> prefix(n + 1, 0);
+    for (int i = 0; i < n; i++) prefix[i + 1] = prefix[i] + beams[i].first;
+    // number of complete beams, taken from the cheapest, that fit into the budget
+    auto fitting = [&](ll budget) {
+        return static_cast<int>(upper_bound(prefix.begin(), prefix.end(), budget) - prefix.begin()) - 1;
+    };
+    ll bp = 0, bq = 1;   // best total length as a fraction
+    for (int i = 0; i < n; i++) {
+        // beam i is the one that is covered only partly
+        ll m = beams[i].first, b = beams[i].second;
+        ll budget = S - m + b;
+        if (budget < 0) continue;
+        ll k = fitting(budget), used;
+        if (k > i) {
+            k = fitting(budget + m) - 1;
+            used = prefix[k + 1] - m;
+        } else {
+            used = prefix[k];
+        }
+        ll num = k * b + min(b, budget - used);
+        if (static_cast<__int128>(num) * bq > static_cast<__int128>(bp) * b) {
+            bp = num;
+            bq = b;
+        }
+    }
+    bq *= n;
+    ll g = gcd(bp, bq);
+    cout << bp / g << ' ' << bq / g << '\n';
+    return 0;
+}

@@ -1,0 +1,8 @@
+import sys
+
+for s in sys.stdin.read().split():
+    n = int(s)
+    if n % 2 == 0:
+        print(3 ** (n // 2) - 1)
+    else:
+        print(2 * 3 ** (n // 2) - 1)

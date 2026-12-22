@@ -1,0 +1,56 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    static final BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+    static StringTokenizer tokens = new StringTokenizer("");
+
+    static String next() throws IOException {
+        while (!tokens.hasMoreTokens()) {
+            tokens = new StringTokenizer(in.readLine());
+        }
+        return tokens.nextToken();
+    }
+
+    static int nextInt() throws IOException {
+        return Integer.parseInt(next());
+    }
+
+    static long nextLong() throws IOException {
+        return Long.parseLong(next());
+    }
+
+    public static void main(String[] args) throws IOException {
+        int n = nextInt();
+        long[] surplus = new long[n]; // materials present minus materials needed
+        for (int i = 0; i < n; i++) {
+            surplus[i] = nextLong();
+        }
+        for (int i = 0; i < n; i++) {
+            surplus[i] -= nextLong();
+        }
+        // f(y): cheapest cost when y materials are carried on to the next point (convex in y).
+        // It is stored by its breakpoints (shifted by `shift`), valid for y <= shift.
+        PriorityQueue<Long> heap = new PriorityQueue<>();
+        long shift = 0;
+        long base = 0;
+        for (int i = 0; i < n; i++) {
+            shift += surplus[i];
+            if (i == n - 1) {
+                break;
+            }
+            heap.add(-shift);
+            heap.add(-shift);
+            long smallest = heap.peek() + shift;
+            if (smallest <= shift) {
+                heap.poll();
+            }
+            base -= Math.min(smallest, shift);
+        }
+        long ans = base;
+        for (long q : heap) {
+            ans += Math.max(0, -(q + shift));
+        }
+        System.out.println(ans);
+    }
+}

@@ -1,0 +1,21 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/);
+const H = Number(data[0]), W = Number(data[1]);
+const height = new Int32Array(W + 1); // clean cells above, with a sentinel column
+const stackStart = new Int32Array(W + 2), stackHeight = new Int32Array(W + 2);
+let best = 0;
+let pos = 2;
+for (let i = 0; i < H; i++) {
+  for (let j = 0; j < W; j++) height[j] = data[pos++] === '0' ? height[j] + 1 : 0;
+  let top = 0;
+  for (let j = 0; j <= W; j++) {
+    let start = j;
+    while (top > 0 && stackHeight[top - 1] >= height[j]) {
+      top--;
+      start = stackStart[top];
+      best = Math.max(best, stackHeight[top] * (j - start));
+    }
+    stackStart[top] = start;
+    stackHeight[top++] = height[j];
+  }
+}
+console.log(best);

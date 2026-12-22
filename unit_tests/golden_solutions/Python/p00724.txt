@@ -1,0 +1,85 @@
+import sys
+
+DIRS = ((1, 0), (-1, 0), (0, 1), (0, -1), (1, -1), (-1, 1))
+B = 1 << 22
+
+
+def distance(p, q):
+    d = p - q + (B >> 1) * B + (B >> 1)
+    dx, dy = d // B - (B >> 1), d % B - (B >> 1)
+    return max(abs(dx), abs(dy), abs(dx + dy))
+
+
+def solve(body, rocks, goal):
+    n = len(body)
+    steps = [dx * B + dy for dx, dy in DIRS]
+    step_set = set(steps)
+
+    def successors(s):
+        """All bodies reachable in one step."""
+        choices = []
+        for i, p in enumerate(s):
+            c = []
+            for d in steps:
+                q = p + d
+                if q in rocks:
+                    continue
+                if i > 0 and q - s[i - 1] not in step_set:
+                    continue
+                if i < n - 1 and q - s[i + 1] not in step_set:
+                    continue
+                if q in s:
+                    continue
+                c.append(q)
+            choices.append(c)
+        res = [((), False)]
+        for i in range(n):
+            nxt = []
+            for t, moved in res:
+                # sections that are not neighbours in the body must not touch
+                head = t[:-1]
+                for q in ([s[i]] if moved else [s[i]] + choices[i]):
+                    for p in head:
+                        if q == p or q - p in step_set:
+                            break
+                    else:
+                        nxt.append((t + (q,), q != s[i]))
+            res = nxt
+        return [t for t, _ in res]
+
+    seen = {body}
+    layer = [body]
+    for step in range(1, 21):
+        nxt = []
+        for s in layer:
+            for t in successors(s):
+                if t not in seen:
+                    if t[0] == goal:
+                        return step
+                    if distance(t[0], goal) <= 20 - step:
+                        seen.add(t)
+                        nxt.append(t)
+        layer = nxt
+    return -1
+
+
+def main():
+    data = list(map(int, sys.stdin.read().split()))
+    pos = 0
+
+    def cell():
+        nonlocal pos
+        pos += 2
+        return data[pos - 2] * B + data[pos - 1]
+
+    while data[pos]:
+        n = data[pos]
+        pos += 1
+        body = tuple(cell() for _ in range(n))
+        k = data[pos]
+        pos += 1
+        rocks = {cell() for _ in range(k)}
+        print(solve(body, rocks, cell()))
+
+
+main()

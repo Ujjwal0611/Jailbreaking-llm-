@@ -1,0 +1,11 @@
+#include <algorithm>
+#include <iostream>
+#include <vector>
+using namespace std;
+
+int main() {
+    vector<int> a(4);
+    for (auto &x : a) cin >> x;
+    sort(a.begin(), a.end());
+    cout << (a == vector<int>{1, 4, 7, 9} ? "YES" : "NO") << '\n';
+}

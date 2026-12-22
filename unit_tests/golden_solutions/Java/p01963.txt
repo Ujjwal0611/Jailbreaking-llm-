@@ -1,0 +1,67 @@
+import java.io.*;
+
+public class Main {
+    static final int MOD = 1_000_000_007;
+
+    public static void main(String[] args) throws IOException {
+        BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+        int n = Integer.parseInt(in.readLine().trim());
+        String[] words = new String[n];
+        int nodes = 1;
+        for (int i = 0; i < n; i++) {
+            words[i] = in.readLine().trim();
+            nodes += words[i].length();
+        }
+        String t = in.readLine().trim();
+        // Aho-Corasick automaton; exits[v] links to the next shorter word ending at v
+        int[][] go = new int[26][nodes];
+        int[] length = new int[nodes];
+        int count = 1;
+        for (String w : words) {
+            int v = 0;
+            for (int i = 0; i < w.length(); i++) {
+                int c = w.charAt(i) - 'a';
+                if (go[c][v] == 0) {
+                    go[c][v] = count++;
+                }
+                v = go[c][v];
+            }
+            length[v] = w.length();
+        }
+        int[] fail = new int[count];
+        int[] exits = new int[count];
+        int[] queue = new int[count];
+        int tail = 0;
+        for (int c = 0; c < 26; c++) {
+            if (go[c][0] != 0) {
+                queue[tail++] = go[c][0];
+            }
+        }
+        for (int i = 0; i < tail; i++) {
+            int v = queue[i];
+            int f = fail[v];
+            exits[v] = length[f] > 0 ? f : exits[f];
+            for (int c = 0; c < 26; c++) {
+                int u = go[c][v];
+                if (u == 0) {
+                    go[c][v] = go[c][f];
+                } else {
+                    fail[u] = go[c][f];
+                    queue[tail++] = u;
+                }
+            }
+        }
+        int[] dp = new int[t.length() + 1];
+        dp[0] = 1;
+        int v = 0;
+        for (int i = 1; i <= t.length(); i++) {
+            v = go[t.charAt(i - 1) - 'a'][v];
+            long sum = 0;
+            for (int u = length[v] > 0 ? v : exits[v]; u != 0; u = exits[u]) {
+                sum += dp[i - length[u]];
+            }
+            dp[i] = (int) (sum % MOD);
+        }
+        System.out.println(dp[t.length()]);
+    }
+}

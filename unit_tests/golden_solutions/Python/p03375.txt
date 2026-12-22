@@ -1,0 +1,29 @@
+def main():
+    n, mod = map(int, input().split())
+    # stir[j]: ways to spread i toppings (each used at most once) over j unlabelled bowls
+    stir = [1]
+    ans = 0
+    binom = 1
+    inv = [0, 1]
+    for i in range(2, n + 1):
+        inv.append((mod - mod // i) * inv[mod % i] % mod)
+    for i in range(n + 1):
+        if i:
+            nxt = [0] * (i + 1)
+            for j in range(i):
+                s = stir[j]
+                nxt[j] = (nxt[j] + s * (j + 1)) % mod
+                nxt[j + 1] += s
+            stir = nxt
+            binom = binom * (n - i + 1) % mod * inv[i] % mod
+        base = pow(2, n - i, mod)
+        total = 0
+        for s in reversed(stir):
+            total = (total * base + s) % mod
+        free = pow(2, pow(2, n - i, mod - 1), mod)
+        term = binom * free % mod * total % mod
+        ans += -term if i % 2 else term
+    print(ans % mod)
+
+
+main()

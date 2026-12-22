@@ -1,0 +1,24 @@
+#include <algorithm>
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+using namespace std;
+
+int main() {
+    int r, n;
+    while (scanf("%d %d", &r, &n) == 2 && r != 0) {
+        int height[40] = {};   // height[x + 20] over [x, x + 1]
+        for (int i = 0; i < n; i++) {
+            int a, b, h;
+            if (scanf("%d %d %d", &a, &b, &h) != 3) return 1;
+            for (int x = max(a, -20); x < min(b, 20); x++) height[x + 20] = max(height[x + 20], h);
+        }
+        double best = 1e18;
+        for (int x = -r; x < r; x++) {
+            int near = min(abs(x), abs(x + 1));   // the sun is highest there within the strip
+            best = min(best, height[x + 20] + r - sqrt(static_cast<double>(r * r - near * near)));
+        }
+        printf("%.4f\n", best);
+    }
+    return 0;
+}

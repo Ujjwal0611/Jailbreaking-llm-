@@ -1,0 +1,60 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    static final BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+    static StringTokenizer tokens = new StringTokenizer("");
+
+    static String next() throws IOException {
+        while (!tokens.hasMoreTokens()) {
+            tokens = new StringTokenizer(in.readLine());
+        }
+        return tokens.nextToken();
+    }
+
+    static int nextInt() throws IOException {
+        return Integer.parseInt(next());
+    }
+
+    static int[] parent;
+
+    static int find(int x) {
+        while (parent[x] != x) {
+            parent[x] = parent[parent[x]];
+            x = parent[x];
+        }
+        return x;
+    }
+
+    public static void main(String[] args) throws IOException {
+        int n = nextInt();
+        int[][] points = new int[n][];
+        for (int i = 0; i < n; i++) {
+            points[i] = new int[]{nextInt(), nextInt(), i};
+        }
+        // only neighbours in x order or in y order can be useful edges
+        List<int[]> edges = new ArrayList<>();
+        for (int axis = 0; axis < 2; axis++) {
+            final int c = axis;
+            Arrays.sort(points, (p, q) -> Integer.compare(p[c], q[c]));
+            for (int i = 1; i < n; i++) {
+                edges.add(new int[]{points[i][c] - points[i - 1][c], points[i - 1][2], points[i][2]});
+            }
+        }
+        edges.sort((p, q) -> Integer.compare(p[0], q[0]));
+        parent = new int[n];
+        for (int i = 0; i < n; i++) {
+            parent[i] = i;
+        }
+        long ans = 0;
+        for (int[] edge : edges) {
+            int u = find(edge[1]);
+            int v = find(edge[2]);
+            if (u != v) {
+                parent[u] = v;
+                ans += edge[0];
+            }
+        }
+        System.out.println(ans);
+    }
+}

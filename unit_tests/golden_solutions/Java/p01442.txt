@@ -1,0 +1,92 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    static boolean solve(int h, int w, String prog, String[] grid) {
+        int n = prog.length();
+        int inf = n + 1;
+        // wait[d][t]: first moment >= t at which the robot faces d (north, east, south, west)
+        int[] facing = new int[n + 1];
+        for (int i = 0; i < n; i++) {
+            facing[i + 1] = (facing[i] + (prog.charAt(i) == 'R' ? 1 : 3)) % 4;
+        }
+        int[][] wait = new int[4][n + 2];
+        for (int d = 0; d < 4; d++) {
+            wait[d][n + 1] = inf;
+            for (int t = n; t >= 0; t--) {
+                wait[d][t] = facing[t] == d ? t : wait[d][t + 1];
+            }
+        }
+        int width = w + 2;
+        int[] dist = new int[width * (h + 2)];
+        Arrays.fill(dist, -1);   // -1 marks walls
+        int start = 0;
+        int goal = 0;
+        for (int i = 0; i < h; i++) {
+            for (int j = 0; j < w; j++) {
+                char c = grid[i].charAt(j);
+                if (c != '#') {
+                    int p = (i + 1) * width + j + 1;
+                    dist[p] = inf;
+                    if (c == 'S') {
+                        start = p;
+                    } else if (c == 'G') {
+                        goal = p;
+                    }
+                }
+            }
+        }
+        dist[start] = 0;
+        int[] steps = {-width, 1, width, -1};
+        PriorityQueue<Long> heap = new PriorityQueue<>();   // time and cell in one number
+        heap.add((long) start);
+        while (!heap.isEmpty()) {
+            long top = heap.poll();
+            int t = (int) (top >> 32);
+            int p = (int) top;
+            if (p == goal) {
+                return true;
+            }
+            if (t > dist[p]) {
+                continue;
+            }
+            for (int d = 0; d < 4; d++) {
+                int u = wait[d][t];
+                int q = p + steps[d];
+                if (u < dist[q]) {
+                    dist[q] = u;
+                    heap.add((long) u << 32 | q);
+                }
+            }
+        }
+        return false;
+    }
+
+    static BufferedReader in;
+    static StringTokenizer st = new StringTokenizer("");
+
+    static String next() throws IOException {
+        while (!st.hasMoreTokens()) {
+            st = new StringTokenizer(in.readLine());
+        }
+        return st.nextToken();
+    }
+
+    public static void main(String[] args) throws IOException {
+        in = new BufferedReader(new InputStreamReader(System.in));
+        while (true) {
+            int h = Integer.parseInt(next());
+            if (h == 0) {
+                break;
+            }
+            int w = Integer.parseInt(next());
+            next();   // the length of the program
+            String prog = next();
+            String[] grid = new String[h];
+            for (int i = 0; i < h; i++) {
+                grid[i] = next();
+            }
+            System.out.println(solve(h, w, prog, grid) ? "Yes" : "No");
+        }
+    }
+}

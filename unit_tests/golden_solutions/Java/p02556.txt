@@ -1,0 +1,24 @@
+import java.io.*;
+
+public class Main {
+    public static void main(String[] args) throws IOException {
+        StreamTokenizer in = new StreamTokenizer(new BufferedReader(new InputStreamReader(System.in)));
+        in.nextToken();
+        int n = (int) in.nval;
+        long minSum = Long.MAX_VALUE;
+        long maxSum = Long.MIN_VALUE;
+        long minDiff = Long.MAX_VALUE;
+        long maxDiff = Long.MIN_VALUE;
+        for (int i = 0; i < n; i++) {
+            in.nextToken();
+            long x = (long) in.nval;
+            in.nextToken();
+            long y = (long) in.nval;
+            minSum = Math.min(minSum, x + y);
+            maxSum = Math.max(maxSum, x + y);
+            minDiff = Math.min(minDiff, x - y);
+            maxDiff = Math.max(maxDiff, x - y);
+        }
+        System.out.println(Math.max(maxSum - minSum, maxDiff - minDiff));
+    }
+}

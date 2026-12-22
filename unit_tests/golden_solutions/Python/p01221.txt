@@ -1,0 +1,60 @@
+import re
+
+
+def solve(text):
+    length = 0
+    uses = []        # occurrences of every variable
+    parent = []      # innermost variable that is valid at the declaration
+    scopes = [[]]    # variables declared in the open scopes
+    valid = []
+    names = {}
+    declare = False
+    for tok in re.findall(r'[a-z]+|[A-Z]+|[0-9]+|\S', text):
+        if tok.islower():
+            if declare:
+                names[tok] = len(uses)
+                parent.append(valid[-1] if valid else -1)
+                valid.append(len(uses))
+                scopes[-1].append(tok)
+                uses.append(0)
+            uses[names[tok]] += 1
+        else:
+            length += len(tok)
+            if tok == '{':
+                scopes.append([])
+            elif tok == '}':
+                for name in scopes.pop():
+                    del names[name]
+                    valid.pop()
+        declare = tok == 'VAR'
+
+    # gains[k]: what the k-th best name is worth inside a subtree of simultaneously valid variables
+    n = len(uses)
+    gains = [[] for _ in range(n + 1)]
+
+    def merge(p, g):
+        h = gains[p]
+        if len(h) < len(g):
+            h, g = g, h
+        for i, x in enumerate(g):
+            h[i] += x
+        gains[p] = h
+
+    for v in range(n - 1, -1, -1):
+        g = sorted(gains[v] + [uses[v]], reverse=True)
+        merge(parent[v], g)    # index -1 is the virtual root
+    size, left = 1, 2
+    for g in gains[-1]:
+        if left == 0:
+            size += 1
+            left = 2 ** size
+        length += g * size
+        left -= 1
+    return length
+
+
+while True:
+    n = int(input())
+    if n == 0:
+        break
+    print(solve('\n'.join(input() for _ in range(n))))

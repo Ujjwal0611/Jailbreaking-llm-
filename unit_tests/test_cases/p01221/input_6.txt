@@ -1,0 +1,23 @@
+6
+12 + 12;
+VAR va;
+{
+VAR vb;
+}
+va + va + va;
+1
+VAR va;
+12
+12 + 12;
+IF(1) {
+VAR va;
+va + va + 12;
+VAR vb;
+{
+12 + va;
+VAR vc;
+}
+}
+VAR vd;
+12 + vd;
+0

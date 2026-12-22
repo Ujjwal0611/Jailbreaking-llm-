@@ -1,0 +1,29 @@
+#include <algorithm>
+#include <cstdlib>
+#include <iostream>
+#include <vector>
+using namespace std;
+
+// Operations needed when the first prefix sum has the given sign and signs alternate.
+long long cost(const vector<long long> &a, int sign) {
+    long long total = 0, ops = 0;
+    for (long long x : a) {
+        total += x;
+        if (total * sign <= 0) {
+            ops += llabs(sign - total);
+            total = sign;
+        }
+        sign = -sign;
+    }
+    return ops;
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n;
+    cin >> n;
+    vector<long long> a(n);
+    for (auto &x : a) cin >> x;
+    cout << min(cost(a, 1), cost(a, -1)) << '\n';
+}

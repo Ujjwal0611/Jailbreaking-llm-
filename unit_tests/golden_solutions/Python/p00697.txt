@@ -1,0 +1,37 @@
+from collections import defaultdict
+
+
+def solve(pieces):
+    by_top_left = defaultdict(list)  # (top, left) -> (piece, right, bottom)
+    everything = []
+    for k, p in enumerate(pieces):
+        for r in range(4):
+            top, right, bottom, left = p[r:] + p[:r]
+            by_top_left[(top, left)].append((k, right, bottom))
+            by_top_left[(top, None)].append((k, right, bottom))
+            by_top_left[(None, left)].append((k, right, bottom))
+            everything.append((k, right, bottom))
+    rights = [''] * 9
+    bottoms = [''] * 9
+
+    def place(i, used):
+        if i == 9:
+            return 1
+        if i == 0:
+            options = everything
+        else:
+            top = bottoms[i - 3].swapcase() if i >= 3 else None
+            left = rights[i - 1].swapcase() if i % 3 else None
+            options = by_top_left.get((top, left), ())
+        total = 0
+        for k, right, bottom in options:
+            if not used >> k & 1:
+                rights[i], bottoms[i] = right, bottom
+                total += place(i + 1, used | 1 << k)
+        return total
+
+    return place(0, 0)
+
+
+for _ in range(int(input())):
+    print(solve(input().split()))

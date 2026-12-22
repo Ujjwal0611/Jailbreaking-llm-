@@ -1,0 +1,24 @@
+import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt();
+        int capacity = in.nextInt();
+        long[] dp = new long[capacity + 1];
+        for (int i = 0; i < n; i++) {
+            long v = in.nextInt();
+            int w = in.nextInt();
+            int m = Math.min(in.nextInt(), capacity / w);
+            // split the copies into groups of 1, 2, 4, ... and the remainder
+            for (int k = 1; m > 0; k *= 2) {
+                int t = Math.min(k, m);
+                m -= t;
+                for (int j = capacity; j >= w * t; j--) {
+                    dp[j] = Math.max(dp[j], dp[j - w * t] + v * t);
+                }
+            }
+        }
+        System.out.println(dp[capacity]);
+    }
+}

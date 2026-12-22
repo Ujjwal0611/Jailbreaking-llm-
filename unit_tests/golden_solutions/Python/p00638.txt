@@ -1,0 +1,13 @@
+while True:
+    n = int(input())
+    if n == 0:
+        break
+    islands = [tuple(map(int, input().split())) for _ in range(n)]
+    islands.sort(key=lambda p: p[1])
+    total = 0
+    ok = True
+    for treasure, limit in islands:
+        total += treasure
+        if total > limit:
+            ok = False
+    print('Yes' if ok else 'No')

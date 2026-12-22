@@ -1,0 +1,19 @@
+MOD = 10 ** 9 + 7
+total, a, ab, abc = 1, 0, 0, 0
+for c in input():
+    if c == 'A':
+        a += total
+    elif c == 'B':
+        ab += a
+    elif c == 'C':
+        abc += ab
+    else:
+        abc = 3 * abc + ab
+        ab = 3 * ab + a
+        a = 3 * a + total
+        total = 3 * total
+    total %= MOD
+    a %= MOD
+    ab %= MOD
+    abc %= MOD
+print(abc)

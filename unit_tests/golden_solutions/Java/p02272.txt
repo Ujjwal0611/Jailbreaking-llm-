@@ -1,0 +1,47 @@
+import java.io.*;
+
+public class Main {
+    static int[] a;
+    static int[] buffer;
+    static long count = 0;
+
+    /** Sorts a[left..right) and counts one comparison per output element of every merge. */
+    static void mergeSort(int left, int right) {
+        if (right - left <= 1) {
+            return;
+        }
+        int mid = (left + right) / 2;
+        mergeSort(left, mid);
+        mergeSort(mid, right);
+        int i = left;
+        int j = mid;
+        for (int k = left; k < right; k++) {
+            count++;
+            if (j == right || i < mid && a[i] <= a[j]) {
+                buffer[k] = a[i++];
+            } else {
+                buffer[k] = a[j++];
+            }
+        }
+        System.arraycopy(buffer, left, a, left, right - left);
+    }
+
+    public static void main(String[] args) throws IOException {
+        StreamTokenizer in = new StreamTokenizer(new BufferedReader(new InputStreamReader(System.in)));
+        in.nextToken();
+        int n = (int) in.nval;
+        a = new int[n];
+        buffer = new int[n];
+        for (int i = 0; i < n; i++) {
+            in.nextToken();
+            a[i] = (int) in.nval;
+        }
+        mergeSort(0, n);
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < n; i++) {
+            out.append(a[i]).append(i + 1 < n ? ' ' : '\n');
+        }
+        out.append(count);
+        System.out.println(out);
+    }
+}

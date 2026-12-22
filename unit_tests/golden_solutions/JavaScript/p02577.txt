@@ -1,0 +1,4 @@
+const s = require('fs').readFileSync(0, 'utf8').trim();
+let sum = 0;
+for (const c of s) sum += Number(c);
+console.log(sum % 9 === 0 ? 'Yes' : 'No');

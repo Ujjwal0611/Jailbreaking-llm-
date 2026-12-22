@@ -1,0 +1,25 @@
+3
+.9 9.a
+7
+forward word
+delete char
+delete char
+backward char
+forward word
+insert "a"
+forward char
+,9
+1
+forward char
+9bC  a,C ..C
+10
+backward char
+backward char
+insert " "
+forward word
+forward word
+forward char
+backward word
+delete word
+delete word
+forward char

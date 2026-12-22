@@ -1,0 +1,10 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+let sum = 0;
+let smallest = Infinity; // smallest b among the positions with a > b
+for (let i = 0; i < data[0]; i++) {
+  const a = data[1 + 2 * i], b = data[2 + 2 * i];
+  sum += a;
+  if (a > b) smallest = Math.min(smallest, b);
+}
+// the sums are equal, so no a > b means that both sequences are equal
+console.log(smallest === Infinity ? 0 : sum - smallest);

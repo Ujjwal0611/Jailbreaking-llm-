@@ -1,0 +1,31 @@
+3
+bC  .aC bCC  ab9
+9
+delete word
+insert "  "
+insert "  "
+forward word
+delete word
+insert " "
+insert " x "
+delete char
+delete word
+C,C 9 ,9b
+5
+delete word
+forward word
+forward word
+forward char
+delete word
+9.C
+10
+insert "b c"
+forward char
+forward char
+delete word
+insert "  "
+forward word
+delete word
+backward word
+delete word
+backward char

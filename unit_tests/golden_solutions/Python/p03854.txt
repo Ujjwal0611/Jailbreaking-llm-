@@ -1,0 +1,10 @@
+s = input()
+i = len(s)
+while i > 0:
+    for w in ('dream', 'dreamer', 'erase', 'eraser'):
+        if i >= len(w) and s[i - len(w):i] == w:
+            i -= len(w)
+            break
+    else:
+        break
+print('YES' if i == 0 else 'NO')

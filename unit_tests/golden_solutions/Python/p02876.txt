@@ -1,0 +1,29 @@
+import sys
+from bisect import bisect_right
+from math import gcd
+
+data = list(map(int, sys.stdin.read().split()))
+n = data[0]
+beams = sorted((max(a, b), b) for a, b in zip(data[1::2], data[2::2]))
+S = sum(max(0, b - a) for a, b in zip(data[1::2], data[2::2]))
+prefix = [0]
+for m, _ in beams:
+    prefix.append(prefix[-1] + m)
+bp, bq = 0, 1
+for i, (m, b) in enumerate(beams):
+    # beam i is where Ringo starts; full beams to its left are the cheapest others
+    budget = S - m + b
+    if budget < 0:
+        continue
+    k = bisect_right(prefix, budget) - 1
+    if k > i:
+        k = bisect_right(prefix, budget + m) - 2
+        used = prefix[k + 1] - m
+    else:
+        used = prefix[k]
+    num = k * b + min(b, budget - used)
+    if num * bq > bp * b:
+        bp, bq = num, b
+bq *= n
+g = gcd(bp, bq)
+print(bp // g, bq // g)

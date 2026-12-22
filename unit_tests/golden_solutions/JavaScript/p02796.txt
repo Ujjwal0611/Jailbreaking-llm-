@@ -1,0 +1,17 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const arms = [];
+for (let i = 0; i < data[0]; i++) {
+  const x = data[1 + 2 * i], l = data[2 + 2 * i];
+  arms.push([x + l, x - l]);
+}
+// greedy choice by right end
+arms.sort((p, q) => p[0] - q[0]);
+let end = -Infinity;
+let count = 0;
+for (const [r, l] of arms) {
+  if (l >= end) {
+    count++;
+    end = r;
+  }
+}
+console.log(count);

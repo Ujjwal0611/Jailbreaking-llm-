@@ -1,0 +1,46 @@
+#include <algorithm>
+#include <iostream>
+#include <tuple>
+#include <utility>
+#include <vector>
+using namespace std;
+
+long long floorDiv(long long a, long long b) {   // b > 0
+    return a >= 0 ? a / b : -((-a + b - 1) / b);
+}
+
+int main() {
+    const int OFFSET = 2000;
+    int m;
+    while (cin >> m && m != 0) {
+        vector<pair<long long, long long>> p(m);
+        for (auto &q : p) cin >> q.first >> q.second;
+        // for every unit strip the edges as (height in the middle times 2, lowest, highest row)
+        vector<vector<tuple<double, long long, long long>>> strips(2 * OFFSET);
+        for (int i = 0; i < m; i++) {
+            auto s = p[i], e = p[(i + 1) % m];
+            if (e < s) swap(s, e);
+            long long dx = e.first - s.first, dy = e.second - s.second;
+            for (long long x = s.first; x < e.first; x++) {
+                long long a = s.second * dx + dy * (x - s.first);   // height at x, times dx
+                long long b = a + dy;
+                long long low = floorDiv(min(a, b), dx), high = -floorDiv(-max(a, b), dx);
+                strips[x + OFFSET].emplace_back(static_cast<double>(a + b) / dx, low, high);
+            }
+        }
+        long long total = 0;
+        for (auto &edges : strips) {
+            sort(edges.begin(), edges.end());
+            long long top = -1000000000;
+            for (size_t i = 0; i + 1 < edges.size(); i += 2) {
+                long long start = max(top, get<1>(edges[i])), high = get<2>(edges[i + 1]);
+                if (high > start) {
+                    total += high - start;
+                    top = high;
+                }
+            }
+        }
+        cout << total << '\n';
+    }
+    return 0;
+}

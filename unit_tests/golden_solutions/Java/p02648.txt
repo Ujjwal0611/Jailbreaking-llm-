@@ -1,0 +1,90 @@
+import java.io.*;
+
+public class Main {
+    static final int LIMIT = 512;
+    static final int CAP = 100_000;
+
+    /** Pareto front of (weight, value) pairs, increasing in both coordinates. */
+    static class Front {
+        int[] w = {0};
+        int[] v = {0};
+        int size = 1;
+
+        /** The front after one more item may be taken. */
+        Front with(int value, int weight) {
+            Front f = new Front();
+            f.w = new int[2 * size];
+            f.v = new int[2 * size];
+            f.size = 0;
+            int i = 0;
+            int j = 0;
+            while (i < size || j < size) {
+                int cw;
+                int cv;
+                if (j == size || i < size && w[i] <= w[j] + weight) {
+                    cw = w[i];
+                    cv = v[i++];
+                } else {
+                    cw = w[j] + weight;
+                    cv = v[j++] + value;
+                }
+                if (cw > CAP) {
+                    break;
+                }
+                if (f.size == 0 || cv > f.v[f.size - 1]) {
+                    if (f.size > 0 && f.w[f.size - 1] == cw) {
+                        f.size--;
+                    }
+                    f.w[f.size] = cw;
+                    f.v[f.size++] = cv;
+                }
+            }
+            return f;
+        }
+    }
+
+    static StreamTokenizer in;
+
+    static int nextInt() throws IOException {
+        in.nextToken();
+        return (int) in.nval;
+    }
+
+    public static void main(String[] args) throws IOException {
+        in = new StreamTokenizer(new BufferedReader(new InputStreamReader(System.in)));
+        int n = nextInt();
+        int[] value = new int[n + 1];
+        int[] weight = new int[n + 1];
+        for (int i = 1; i <= n; i++) {
+            value[i] = nextInt();
+            weight[i] = nextInt();
+        }
+        // the fronts of the top 9 levels are precomputed, the at most 9 items below are combined per query
+        Front[] upper = new Front[LIMIT];
+        upper[0] = new Front();
+        for (int v = 1; v <= n && v < LIMIT; v++) {
+            upper[v] = upper[v / 2].with(value[v], weight[v]);
+        }
+        StringBuilder out = new StringBuilder();
+        int q = nextInt();
+        while (q-- > 0) {
+            int u = nextInt();
+            int limit = nextInt();
+            Front low = new Front();
+            for (; u >= LIMIT; u /= 2) {
+                low = low.with(value[u], weight[u]);
+            }
+            Front up = upper[u];
+            int best = 0;
+            int j = up.size - 1;
+            for (int i = 0; i < low.size && low.w[i] <= limit; i++) {
+                while (up.w[j] > limit - low.w[i]) {
+                    j--;
+                }
+                best = Math.max(best, low.v[i] + up.v[j]);
+            }
+            out.append(best).append('\n');
+        }
+        System.out.print(out);
+    }
+}

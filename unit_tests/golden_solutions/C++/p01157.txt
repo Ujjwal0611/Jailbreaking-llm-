@@ -1,0 +1,69 @@
+#include <iostream>
+#include <map>
+#include <string>
+#include <vector>
+using namespace std;
+
+// packet sizes in bytes
+const int SYNC = 7;                   // problem-start and problem-end together
+const int ANSWER = 5;                 // plus the length of the answer
+const int A_HEAD = 4, A_ITEM = 1;
+const int B_HEAD = 4, B_ITEM = 2;     // every item plus the length of the answer
+
+int main() {
+    int m, n;
+    bool first = true;
+    while (cin >> m >> n && m != 0) {
+        vector<long long> delay(m), sent(m), received(m);
+        for (auto &d : delay) cin >> d;
+        for (int problem = 0; problem < n; problem++) {
+            int count;
+            cin >> count;
+            map<long long, map<int, int>> rounds;   // poll -> player -> answer length
+            while (count--) {
+                int p;
+                long long t;
+                string a;
+                cin >> p >> t >> a;
+                int len = a.size();
+                sent[p] += ANSWER + len;
+                // noticed at the first poll strictly after the arrival
+                rounds[(t + 2 * delay[p]) / 1000 + 1][p] = len;
+            }
+            for (int p = 0; p < m; p++) received[p] += SYNC;
+            // answers already known to the server: number, total length and owners
+            long long knownCount = 0, knownLength = 0;
+            vector<bool> known(m, false);
+            for (const auto &entry : rounds) {
+                const map<int, int> &fresh = entry.second;
+                long long newCount = fresh.size(), newLength = 0;
+                for (const auto &e : fresh) newLength += e.second;
+                knownCount += newCount;
+                knownLength += newLength;
+                for (int p = 0; p < m; p++) {
+                    auto it = fresh.find(p);
+                    if (it != fresh.end()) {
+                        // the player's first packet of this kind shows all the other answers
+                        long long items = knownCount - 1;
+                        if (items > 0) received[p] += B_HEAD + B_ITEM * items + knownLength - it->second;
+                    } else if (known[p]) {
+                        received[p] += B_HEAD + B_ITEM * newCount + newLength;
+                    } else {
+                        received[p] += A_HEAD + A_ITEM * newCount;
+                    }
+                }
+                for (const auto &e : fresh) known[e.first] = true;
+            }
+        }
+        long long sumSent = 0, sumReceived = 0;
+        for (int p = 0; p < m; p++) {
+            sumSent += sent[p];
+            sumReceived += received[p];
+        }
+        if (!first) cout << '\n';
+        first = false;
+        cout << sumReceived << ' ' << sumSent << '\n';
+        for (int p = 0; p < m; p++) cout << sent[p] << ' ' << received[p] << '\n';
+    }
+    return 0;
+}

@@ -1,0 +1,6 @@
+input()
+a, b = map(int, input().split())
+p = list(map(int, input().split()))
+low = sum(x <= a for x in p)
+high = sum(x > b for x in p)
+print(min(low, high, len(p) - low - high))

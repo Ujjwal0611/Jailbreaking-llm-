@@ -1,0 +1,9 @@
+n = int(input())
+a = list(map(int, input().split()))
+total = sum(a)
+left = 0
+best = float('inf')
+for x in a[:-1]:
+    left += x
+    best = min(best, abs(total - 2 * left))
+print(best)

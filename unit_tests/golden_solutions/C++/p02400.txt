@@ -1,0 +1,10 @@
+#include <cmath>
+#include <cstdio>
+
+int main() {
+    const double PI = std::acos(-1.0);
+    double r;
+    if (scanf("%lf", &r) != 1) return 1;
+    printf("%.6f %.6f\n", PI * r * r, 2 * PI * r);
+    return 0;
+}

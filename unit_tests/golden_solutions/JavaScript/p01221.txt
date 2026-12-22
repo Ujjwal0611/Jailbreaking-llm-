@@ -1,0 +1,71 @@
+const lines = require('fs').readFileSync(0, 'utf8').split(/\r?\n/);
+
+function solve(text) {
+  let length = 0;
+  const uses = []; // occurrences of every variable
+  const parent = []; // innermost variable that is valid at the declaration
+  const scopes = [[]]; // variables declared in the open scopes
+  const valid = [];
+  const names = new Map();
+  let declare = false;
+  for (const tok of text.match(/[a-z]+|[A-Z]+|[0-9]+|\S/g) || []) {
+    if (/^[a-z]/.test(tok)) {
+      if (declare) {
+        names.set(tok, uses.length);
+        parent.push(valid.length > 0 ? valid[valid.length - 1] : -1);
+        valid.push(uses.length);
+        scopes[scopes.length - 1].push(tok);
+        uses.push(0);
+      }
+      uses[names.get(tok)]++;
+    } else {
+      length += tok.length;
+      if (tok === '{') {
+        scopes.push([]);
+      } else if (tok === '}') {
+        for (const name of scopes.pop()) {
+          names.delete(name);
+          valid.pop();
+        }
+      }
+    }
+    declare = tok === 'VAR';
+  }
+
+  // gains[k] (decreasing): what the k-th best name is worth inside a subtree
+  // of simultaneously valid variables; the last entry is the virtual root
+  const n = uses.length;
+  const gains = Array.from({ length: n + 1 }, () => []);
+  for (let v = n - 1; v >= 0; v--) {
+    let small = gains[v];
+    let at = 0;
+    while (at < small.length && small[at] >= uses[v]) at++;
+    small.splice(at, 0, uses[v]);
+    const p = parent[v] === -1 ? n : parent[v];
+    let big = gains[p];
+    if (big.length < small.length) [big, small] = [small, big];
+    for (let i = 0; i < small.length; i++) big[i] += small[i];
+    gains[p] = big;
+    gains[v] = null;
+  }
+  let size = 1, left = 2;
+  for (const g of gains[n]) {
+    if (left === 0) {
+      size++;
+      left = 2 ** size;
+    }
+    length += g * size;
+    left--;
+  }
+  return length;
+}
+
+const out = [];
+let row = 0;
+while (true) {
+  const n = Number(lines[row++]);
+  if (!n) break;
+  out.push(solve(lines.slice(row, row + n).join('\n')));
+  row += n;
+}
+console.log(out.join('\n'));

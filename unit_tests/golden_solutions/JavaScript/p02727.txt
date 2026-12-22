@@ -1,0 +1,8 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const [x, y, a, b, c] = data;
+const descending = (u, v) => v - u;
+const p = data.slice(5, 5 + a).sort(descending).slice(0, x);
+const q = data.slice(5 + a, 5 + a + b).sort(descending).slice(0, y);
+const r = data.slice(5 + a + b, 5 + a + b + c);
+const chosen = [...p, ...q, ...r].sort(descending).slice(0, x + y);
+console.log(chosen.reduce((s, v) => s + v, 0));

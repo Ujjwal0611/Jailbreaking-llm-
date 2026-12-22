@@ -1,0 +1,11 @@
+const [a, b, c, d] = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(BigInt);
+
+function gcd(x, y) {
+  while (y > 0n) [x, y] = [y, x % y];
+  return x;
+}
+
+const l = c * d / gcd(c, d);
+// numbers in 1..x divisible by neither c nor d
+const f = (x) => x - x / c - x / d + x / l;
+console.log((f(b) - f(a - 1n)).toString());

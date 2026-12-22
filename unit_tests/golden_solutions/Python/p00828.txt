@@ -1,0 +1,31 @@
+import sys
+from itertools import product
+
+data = list(map(int, sys.stdin.read().split()))
+DIRS = [d for d in product((-1, 0, 1), repeat=3) if d > (0, 0, 0)]
+pos = 0
+while data[pos]:
+    n, m, p = data[pos:pos + 3]
+    pos += 3
+    board = {}
+    height = {}
+    result = 'Draw'
+    for turn in range(p):
+        x, y = data[pos + 2 * turn], data[pos + 2 * turn + 1]
+        z = height.get((x, y), 0) + 1
+        height[(x, y)] = z
+        color = turn % 2
+        board[(x, y, z)] = color
+        for d in DIRS:
+            length = 1
+            for s in (1, -1):
+                q = (x + s * d[0], y + s * d[1], z + s * d[2])
+                while board.get(q) == color:
+                    length += 1
+                    q = (q[0] + s * d[0], q[1] + s * d[1], q[2] + s * d[2])
+            if length >= m:
+                result = '%s %d' % ('White' if color else 'Black', turn + 1)
+        if result != 'Draw':
+            break
+    pos += 2 * p
+    print(result)

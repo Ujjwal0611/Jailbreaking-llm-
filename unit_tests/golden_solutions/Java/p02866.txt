@@ -1,0 +1,40 @@
+import java.io.*;
+
+public class Main {
+    static final long MOD = 998244353;
+
+    static long power(long b, int e) {
+        long r = 1;
+        for (; e > 0; e >>= 1) {
+            if ((e & 1) == 1) {
+                r = r * b % MOD;
+            }
+            b = b * b % MOD;
+        }
+        return r;
+    }
+
+    public static void main(String[] args) throws IOException {
+        StreamTokenizer in = new StreamTokenizer(new BufferedReader(new InputStreamReader(System.in)));
+        in.nextToken();
+        int n = (int) in.nval;
+        int[] count = new int[n];
+        int first = -1;
+        int max = 0;
+        for (int i = 0; i < n; i++) {
+            in.nextToken();
+            int d = (int) in.nval;
+            if (i == 0) {
+                first = d;
+            }
+            max = Math.max(max, d);
+            count[d]++;
+        }
+        long ans = first == 0 && count[0] == 1 ? 1 : 0;
+        // every vertex at distance i chooses its parent among those at distance i - 1
+        for (int i = 1; i <= max; i++) {
+            ans = ans * power(count[i - 1], count[i]) % MOD;
+        }
+        System.out.println(ans);
+    }
+}

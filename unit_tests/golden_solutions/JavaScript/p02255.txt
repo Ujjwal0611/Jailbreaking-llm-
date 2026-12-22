@@ -1,0 +1,15 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const n = data[0];
+const a = data.slice(1, n + 1);
+const out = [a.join(' ')];
+for (let i = 1; i < n; i++) {
+  const key = a[i];
+  let j = i - 1;
+  while (j >= 0 && a[j] > key) {
+    a[j + 1] = a[j];
+    j--;
+  }
+  a[j + 1] = key;
+  out.push(a.join(' '));
+}
+console.log(out.join('\n'));

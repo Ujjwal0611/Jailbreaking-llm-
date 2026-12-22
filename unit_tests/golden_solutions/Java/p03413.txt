@@ -1,0 +1,80 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    static final BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+    static StringTokenizer tokens = new StringTokenizer("");
+
+    static String next() throws IOException {
+        while (!tokens.hasMoreTokens()) {
+            tokens = new StringTokenizer(in.readLine());
+        }
+        return tokens.nextToken();
+    }
+
+    static int nextInt() throws IOException {
+        return Integer.parseInt(next());
+    }
+
+    static int[] readInts(int n) throws IOException {
+        int[] a = new int[n];
+        for (int i = 0; i < n; i++) {
+            a[i] = nextInt();
+        }
+        return a;
+    }
+
+    public static void main(String[] args) throws IOException {
+        int n = nextInt();
+        int[] a = readInts(n);
+        int max = Arrays.stream(a).max().getAsInt();
+        List<Integer> keep = new ArrayList<>(); // positions whose values end up in the answer
+        long best = 0;
+        if (max <= 0) {
+            int i = 0;
+            while (a[i] != max) {
+                i++;
+            }
+            keep.add(i);
+            best = max;
+        } else {
+            // only positions of equal parity can be merged
+            for (int parity = 0; parity < 2; parity++) {
+                List<Integer> positions = new ArrayList<>();
+                long sum = 0;
+                for (int i = parity; i < n; i += 2) {
+                    if (a[i] > 0) {
+                        positions.add(i);
+                        sum += a[i];
+                    }
+                }
+                if (sum > best) {
+                    best = sum;
+                    keep = positions;
+                }
+            }
+        }
+        List<Integer> ops = new ArrayList<>();
+        // drop everything right of the last kept element
+        for (int i = n; i > keep.get(keep.size() - 1) + 1; i--) {
+            ops.add(i);
+        }
+        for (int t = keep.size() - 2; t >= 0; t--) {
+            int p = keep.get(t);
+            // shrink the gap between two kept elements, then merge them
+            for (int gap = keep.get(t + 1) - p; gap > 2; gap -= 2) {
+                ops.add(p + 3);
+            }
+            ops.add(p + 2);
+        }
+        for (int i = 0; i < keep.get(0); i++) {
+            ops.add(1);
+        }
+        StringBuilder out = new StringBuilder();
+        out.append(best).append('\n').append(ops.size()).append('\n');
+        for (int x : ops) {
+            out.append(x).append('\n');
+        }
+        System.out.print(out);
+    }
+}

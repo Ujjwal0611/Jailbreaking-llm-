@@ -1,0 +1,18 @@
+#include <iostream>
+#include <utility>
+using namespace std;
+
+// (x, y) with a * x + b * y = gcd(a, b)
+pair<long long, long long> extGcd(long long a, long long b) {
+    if (b == 0) return {1, 0};
+    pair<long long, long long> p = extGcd(b, a % b);
+    return {p.second, p.first - a / b * p.second};
+}
+
+int main() {
+    long long a, b;
+    cin >> a >> b;
+    pair<long long, long long> p = extGcd(a, b);
+    cout << p.first << ' ' << p.second << '\n';
+    return 0;
+}

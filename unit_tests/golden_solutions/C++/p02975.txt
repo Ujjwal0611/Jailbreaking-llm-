@@ -1,0 +1,31 @@
+#include <iostream>
+#include <map>
+#include <utility>
+#include <vector>
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n;
+    cin >> n;
+    map<int, int> count;
+    for (int i = 0; i < n; i++) {
+        int a;
+        cin >> a;
+        count[a]++;
+    }
+    vector<pair<int, int>> c(count.begin(), count.end());
+    // the circle must be 0 0 0 ..., or repeat x, y, x ^ y
+    bool ok = false;
+    if (c.size() == 1) {
+        ok = c[0].first == 0;
+    } else if (c.size() == 2 && n % 3 == 0) {
+        ok = c[0].first == 0 && c[0].second == n / 3;
+    } else if (c.size() == 3 && n % 3 == 0) {
+        ok = (c[0].first ^ c[1].first ^ c[2].first) == 0;
+        for (auto &p : c) ok = ok && p.second == n / 3;
+    }
+    cout << (ok ? "Yes" : "No") << '\n';
+    return 0;
+}

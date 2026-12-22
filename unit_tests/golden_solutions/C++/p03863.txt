@@ -1,0 +1,11 @@
+#include <iostream>
+#include <string>
+using namespace std;
+
+int main() {
+    string s;
+    cin >> s;
+    // the parity of the number of moves is fixed by the two end letters
+    int moves = (int)s.size() - (s.front() == s.back());
+    cout << (moves % 2 ? "First" : "Second") << '\n';
+}

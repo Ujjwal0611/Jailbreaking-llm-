@@ -1,0 +1,9 @@
+total = 0  # in units of 0.0001 yen, so the arithmetic is exact
+for _ in range(int(input())):
+    x, u = input().split()
+    if u == 'JPY':
+        total += int(x) * 10000
+    else:
+        total += int(x.replace('.', '')) * 38
+frac = ('%04d' % (total % 10000)).rstrip('0') or '0'
+print('%d.%s' % (total // 10000, frac))

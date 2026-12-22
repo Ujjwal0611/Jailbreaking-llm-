@@ -1,0 +1,22 @@
+for _ in range(int(input())):
+    A, B, C, D = map(int, input().split())
+    k = (A + B) // (min(A, B) + 1)
+    # longest prefix of the form A^k B A^k B ... that can still be completed
+    lo, hi = 0, A + 1
+    while hi - lo > 1:
+        na = (lo + hi) // 2
+        nb = (na - 1) // k
+        if B - nb <= (A - na + 1) * k:
+            lo = na
+        else:
+            hi = na
+    na = lo
+    nb = (na - 1) // k if na else 0
+    cut = na + nb
+    res = []
+    for i in range(C, D + 1):
+        if i <= cut:
+            res.append('B' if i % (k + 1) == 0 else 'A')
+        else:
+            res.append('A' if (A + B - i) % (k + 1) == k else 'B')
+    print(''.join(res))

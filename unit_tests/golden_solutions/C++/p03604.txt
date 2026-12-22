@@ -1,0 +1,108 @@
+#include <iostream>
+#include <vector>
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    const long long MOD = 1000000007;
+    int n;
+    cin >> n;
+    int N = 2 * n;
+    vector<vector<int>> adj(N);  // columns 0..n-1, rows n..2n-1
+    for (int i = 0; i < N; i++) {
+        int x, y;
+        cin >> x >> y;
+        x--;
+        y += n - 1;
+        adj[x].push_back(y);
+        adj[y].push_back(x);
+    }
+    vector<long long> inv(N + 1, 1);
+    for (int i = 2; i <= N; i++) inv[i] = (MOD - MOD / i) * inv[MOD % i] % MOD;
+    long long ans = 1;
+    for (int i = 1; i <= N; i++) ans = ans * i % MOD;
+    vector<char> seen(N, 0), gone(N, 0);
+    vector<int> deg(N);
+    for (int v = 0; v < N; v++) deg[v] = adj[v].size();
+    vector<int> match(N, -1);  // the other end of the ball collected by each robot
+    vector<int> size(N, 0);
+    for (int s = 0; s < N; s++) {
+        if (seen[s]) continue;
+        seen[s] = 1;
+        vector<int> comp = {s};
+        size_t degree_sum = 0;
+        for (size_t i = 0; i < comp.size(); i++) {
+            degree_sum += adj[comp[i]].size();
+            for (int u : adj[comp[i]])
+                if (!seen[u]) {
+                    seen[u] = 1;
+                    comp.push_back(u);
+                }
+        }
+        // every component needs exactly as many balls as robots
+        if (degree_sum != 2 * comp.size()) {
+            cout << 0 << '\n';
+            return 0;
+        }
+        // peel leaves: each one must take its only remaining ball
+        vector<int> leaves;
+        for (int v : comp)
+            if (deg[v] == 1) leaves.push_back(v);
+        for (size_t i = 0; i < leaves.size(); i++) {
+            int v = leaves[i];
+            gone[v] = 1;
+            for (int u : adj[v])
+                if (!gone[u]) {
+                    match[v] = u;
+                    if (--deg[u] == 1) leaves.push_back(u);
+                }
+        }
+        int start = -1;
+        for (int v : comp)
+            if (!gone[v]) {
+                start = v;
+                break;
+            }
+        vector<int> cycle = {start};
+        for (int prev = -1, cur = start;;) {
+            int next = -1;
+            for (int u : adj[cur])
+                if (!gone[u] && u != prev) {
+                    next = u;
+                    break;
+                }
+            if (next == start) break;
+            cycle.push_back(next);
+            prev = cur;
+            cur = next;
+        }
+        int L = cycle.size();
+        long long total = 0;
+        for (int step : {1, L - 1}) {  // the two orientations of the cycle
+            for (int i = 0; i < L; i++) match[cycle[i]] = cycle[(i + step) % L];
+            // robot w must run before v when w collects from v's line below v's own ball
+            // a robot is a root unless its ball lies below the one taken by the robot of that line
+            vector<int> order;
+            for (int w : comp)
+                if (w >= match[match[w]]) order.push_back(w);
+            for (size_t i = 0; i < order.size(); i++) {
+                int v = order[i];
+                for (int w : adj[v])
+                    if (w < match[v]) order.push_back(w);
+            }
+            // hook length formula for forests
+            long long prod = 1;
+            for (size_t i = order.size(); i-- > 0;) {
+                int v = order[i];
+                size[v] = 1;
+                for (int w : adj[v])
+                    if (w < match[v]) size[v] += size[w];
+                prod = prod * inv[size[v]] % MOD;
+            }
+            total += prod;
+        }
+        ans = ans * (total % MOD) % MOD;
+    }
+    cout << ans << '\n';
+}

@@ -1,0 +1,45 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    static final BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+    static StringTokenizer tokens = new StringTokenizer("");
+
+    static String next() throws IOException {
+        while (!tokens.hasMoreTokens()) {
+            tokens = new StringTokenizer(in.readLine());
+        }
+        return tokens.nextToken();
+    }
+
+    static int nextInt() throws IOException {
+        return Integer.parseInt(next());
+    }
+
+    static final long MOD = 1_000_000_007L;
+
+    public static void main(String[] args) throws IOException {
+        int n = nextInt();
+        int m = nextInt();
+        // dp[j][k]: j visited towns outside the component of town 1, k towns inside it
+        long[][] dp = new long[n + 1][n + 1];
+        dp[0][1] = 1;
+        for (int day = 0; day < m; day++) {
+            long[][] next = new long[n + 1][n + 1];
+            for (int j = 0; j < n; j++) {
+                for (int k = 1; j + k <= n; k++) {
+                    long v = dp[j][k];
+                    if (v == 0) {
+                        continue;
+                    }
+                    // go to a visited outside town, to a new town, or back into the component
+                    next[j][k] = (next[j][k] + v * j) % MOD;
+                    next[j + 1][k] = (next[j + 1][k] + v * (n - j - k)) % MOD;
+                    next[0][j + k] = (next[0][j + k] + v * k) % MOD;
+                }
+            }
+            dp = next;
+        }
+        System.out.println(dp[0][n]);
+    }
+}

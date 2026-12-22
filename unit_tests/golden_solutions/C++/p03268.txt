@@ -1,0 +1,14 @@
+#include <iostream>
+using namespace std;
+
+int main() {
+    long long n, k;
+    cin >> n >> k;
+    long long c = n / k;
+    long long ans = c * c * c;
+    if (k % 2 == 0) {
+        c = (n + k / 2) / k;
+        ans += c * c * c;
+    }
+    cout << ans << '\n';
+}

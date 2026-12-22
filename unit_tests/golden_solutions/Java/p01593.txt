@@ -1,0 +1,22 @@
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt();
+        int m = in.nextInt();
+        // p[i]: probability that a random permutation of i elements has no cycle longer than m
+        double[] p = new double[n + 1];
+        p[0] = 1;
+        for (int i = 1; i <= n; i++) {
+            double sum = 0;
+            for (int j = Math.max(0, i - m); j < i; j++) {
+                sum += p[j];
+            }
+            p[i] = sum / i;
+        }
+        System.out.println(new BigDecimal(p[n]).setScale(8, RoundingMode.HALF_EVEN).toPlainString());
+    }
+}

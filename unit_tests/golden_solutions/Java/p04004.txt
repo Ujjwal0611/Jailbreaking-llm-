@@ -1,0 +1,66 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    static final BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+    static StringTokenizer tokens = new StringTokenizer("");
+
+    static String next() throws IOException {
+        while (!tokens.hasMoreTokens()) {
+            tokens = new StringTokenizer(in.readLine());
+        }
+        return tokens.nextToken();
+    }
+
+    static int nextInt() throws IOException {
+        return Integer.parseInt(next());
+    }
+
+    static final int MOD = 1_000_000_007;
+    static long[] factorial;
+    static long[] inverse; // inverse factorials
+
+    static long power(long base, long exp) {
+        long result = 1;
+        for (; exp > 0; exp >>= 1) {
+            if ((exp & 1) == 1) {
+                result = result * base % MOD;
+            }
+            base = base * base % MOD;
+        }
+        return result;
+    }
+
+    static long choose(int a, int b) {
+        if (b > a) {
+            return 0;
+        }
+        return factorial[a] * inverse[b] % MOD * inverse[a - b] % MOD;
+    }
+
+    public static void main(String[] args) throws IOException {
+        int n = nextInt();
+        int m = nextInt();
+        int k = nextInt();
+        int size = n + m + k + 1;
+        factorial = new long[size + 1];
+        inverse = new long[size + 1];
+        factorial[0] = 1;
+        for (int i = 1; i <= size; i++) {
+            factorial[i] = factorial[i - 1] * i % MOD;
+        }
+        inverse[size] = power(factorial[size], MOD - 2);
+        for (int i = size; i > 0; i--) {
+            inverse[i - 1] = inverse[i] * i % MOD;
+        }
+        // r: cards Alice's victory consumes from Bob and Charlie;
+        // split: sum of C(r, b) with b <= m and r - b <= k
+        long ans = 0;
+        long split = 1;
+        for (int r = 0; r <= m + k; r++) {
+            ans = (ans * 3 + choose(n - 1 + r, r) * split) % MOD;
+            split = (2 * split - choose(r, m) - choose(r, k) + 2L * MOD) % MOD;
+        }
+        System.out.println(ans);
+    }
+}

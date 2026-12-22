@@ -1,0 +1,9 @@
+x1, y1, x2, y2 = map(int, input().split())
+dx, dy = x2 - x1, y2 - y1
+norm = dx * dx + dy * dy
+for _ in range(int(input())):
+    x, y = map(int, input().split())
+    dot = dx * (x - x1) + dy * (y - y1)
+    rx = (2 * (x1 * norm + dx * dot) - x * norm) / norm
+    ry = (2 * (y1 * norm + dy * dot) - y * norm) / norm
+    print('%.10f %.10f' % (rx + 0.0, ry + 0.0))

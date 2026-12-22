@@ -1,0 +1,96 @@
+import java.io.*;
+import java.util.*;
+import java.util.regex.*;
+
+public class Main {
+    static final Pattern TOKEN = Pattern.compile("[a-z]+|[A-Z]+|[0-9]+|\\S");
+
+    static long solve(String text) {
+        long length = 0;
+        List<Integer> uses = new ArrayList<>();      // occurrences of every variable
+        List<Integer> parent = new ArrayList<>();    // innermost variable that is valid at the declaration
+        Deque<List<String>> scopes = new ArrayDeque<>();   // variables declared in the open scopes
+        scopes.push(new ArrayList<>());
+        Deque<Integer> valid = new ArrayDeque<>();
+        Map<String, Integer> names = new HashMap<>();
+        boolean declare = false;
+        Matcher matcher = TOKEN.matcher(text);
+        while (matcher.find()) {
+            String tok = matcher.group();
+            if (Character.isLowerCase(tok.charAt(0))) {
+                if (declare) {
+                    int id = uses.size();
+                    names.put(tok, id);
+                    parent.add(valid.isEmpty() ? -1 : valid.peek());
+                    valid.push(id);
+                    scopes.peek().add(tok);
+                    uses.add(0);
+                }
+                int id = names.get(tok);
+                uses.set(id, uses.get(id) + 1);
+            } else {
+                length += tok.length();
+                if (tok.equals("{")) {
+                    scopes.push(new ArrayList<>());
+                } else if (tok.equals("}")) {
+                    for (String name : scopes.pop()) {
+                        names.remove(name);
+                        valid.pop();
+                    }
+                }
+            }
+            declare = tok.equals("VAR");
+        }
+
+        // gains.get(k): what the best names are worth inside a subtree of simultaneously valid variables;
+        // the last entry belongs to a virtual root
+        int n = uses.size();
+        List<List<Integer>> gains = new ArrayList<>();
+        for (int i = 0; i <= n; i++) {
+            gains.add(new ArrayList<>());
+        }
+        for (int v = n - 1; v >= 0; v--) {
+            List<Integer> g = gains.get(v);
+            g.add(uses.get(v));
+            g.sort(Comparator.reverseOrder());
+            int p = parent.get(v) < 0 ? n : parent.get(v);
+            List<Integer> h = gains.get(p);
+            if (h.size() < g.size()) {
+                List<Integer> tmp = h;
+                h = g;
+                g = tmp;
+            }
+            for (int i = 0; i < g.size(); i++) {
+                h.set(i, h.get(i) + g.get(i));
+            }
+            gains.set(p, h);
+        }
+        // two names of length 1, four of length 2, ...
+        int size = 1;
+        long left = 2;
+        for (int g : gains.get(n)) {
+            if (left == 0) {
+                size++;
+                left = 1L << size;
+            }
+            length += (long) g * size;
+            left--;
+        }
+        return length;
+    }
+
+    public static void main(String[] args) throws IOException {
+        BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+        while (true) {
+            int n = Integer.parseInt(in.readLine().trim());
+            if (n == 0) {
+                break;
+            }
+            StringBuilder text = new StringBuilder();
+            for (int i = 0; i < n; i++) {
+                text.append(in.readLine()).append('\n');
+            }
+            System.out.println(solve(text.toString()));
+        }
+    }
+}

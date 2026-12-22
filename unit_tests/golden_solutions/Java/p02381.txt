@@ -1,0 +1,25 @@
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        while (true) {
+            int n = in.nextInt();
+            if (n == 0) {
+                break;
+            }
+            long sum = 0;
+            long squares = 0;
+            for (int i = 0; i < n; i++) {
+                long s = in.nextInt();
+                sum += s;
+                squares += s * s;
+            }
+            // n^2 * variance is an integer, so only the last steps are floating point
+            double deviation = Math.sqrt(n * squares - sum * sum) / n;
+            System.out.println(new BigDecimal(deviation).setScale(8, RoundingMode.HALF_EVEN).toPlainString());
+        }
+    }
+}

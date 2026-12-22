@@ -1,0 +1,4 @@
+LIMIT = 10 ** 80
+for _ in range(int(input())):
+    total = int(input()) + int(input())
+    print(total if total < LIMIT else 'overflow')

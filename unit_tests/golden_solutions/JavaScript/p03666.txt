@@ -1,0 +1,7 @@
+const [n, a, b, c, d] = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+let ok = false;
+for (let up = 0; up < n && !ok; up++) {
+  const down = n - 1 - up;
+  ok = up * c - down * d <= b - a && b - a <= up * d - down * c;
+}
+console.log(ok ? 'YES' : 'NO');

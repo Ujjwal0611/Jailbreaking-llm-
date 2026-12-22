@@ -1,0 +1,59 @@
+#include <cctype>
+#include <iostream>
+#include <map>
+#include <string>
+#include <utility>
+#include <vector>
+using namespace std;
+
+struct Option {
+    int piece;
+    char right, bottom;
+};
+
+// options for a cell by the required (top, left) edges; 0 means no requirement
+map<pair<char, char>, vector<Option>> options;
+char rights[9], bottoms[9];
+
+char swapCase(char c) {
+    unsigned char u = c;
+    return static_cast<char>(isupper(u) ? tolower(u) : toupper(u));
+}
+
+long long place(int i, int used) {
+    if (i == 9) return 1;
+    char top = i >= 3 ? swapCase(bottoms[i - 3]) : 0;
+    char left = i % 3 ? swapCase(rights[i - 1]) : 0;
+    auto it = options.find({top, left});
+    if (it == options.end()) return 0;
+    long long total = 0;
+    for (const Option &o : it->second) {
+        if (used >> o.piece & 1) continue;
+        rights[i] = o.right;
+        bottoms[i] = o.bottom;
+        total += place(i + 1, used | 1 << o.piece);
+    }
+    return total;
+}
+
+int main() {
+    int cases;
+    cin >> cases;
+    while (cases--) {
+        options.clear();
+        for (int k = 0; k < 9; k++) {
+            string p;
+            cin >> p;   // top, right, bottom, left
+            for (int r = 0; r < 4; r++) {
+                char top = p[r], right = p[(r + 1) % 4], bottom = p[(r + 2) % 4], left = p[(r + 3) % 4];
+                Option o = {k, right, bottom};
+                options[{top, left}].push_back(o);
+                options[{top, 0}].push_back(o);
+                options[{0, left}].push_back(o);
+                options[{0, 0}].push_back(o);
+            }
+        }
+        cout << place(0, 0) << '\n';
+    }
+    return 0;
+}

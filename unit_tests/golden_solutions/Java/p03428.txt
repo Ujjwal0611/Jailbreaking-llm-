@@ -1,0 +1,45 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    static final BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+    static StringTokenizer tokens = new StringTokenizer("");
+
+    static String next() throws IOException {
+        while (!tokens.hasMoreTokens()) {
+            tokens = new StringTokenizer(in.readLine());
+        }
+        return tokens.nextToken();
+    }
+
+    static int nextInt() throws IOException {
+        return Integer.parseInt(next());
+    }
+
+    public static void main(String[] args) throws IOException {
+        int n = nextInt();
+        int[] x = new int[n];
+        int[] y = new int[n];
+        for (int i = 0; i < n; i++) {
+            x[i] = nextInt();
+            y[i] = nextInt();
+        }
+        for (int i = 0; i < n; i++) {
+            double[] angles = new double[n - 1];
+            int size = 0;
+            for (int j = 0; j < n; j++) {
+                if (j != i) {
+                    angles[size++] = Math.atan2(y[j] - y[i], x[j] - x[i]);
+                }
+            }
+            Arrays.sort(angles);
+            double gap = angles[0] + 2 * Math.PI - angles[n - 2];
+            for (int j = 1; j < n - 1; j++) {
+                gap = Math.max(gap, angles[j] - angles[j - 1]);
+            }
+            // only a hull vertex sees all other holes within an angle below pi
+            double p = Math.max(0.0, (gap - Math.PI) / (2 * Math.PI));
+            System.out.println(String.format(Locale.ROOT, "%.8f", p));
+        }
+    }
+}

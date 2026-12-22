@@ -1,0 +1,22 @@
+const n = Number(require('fs').readFileSync(0, 'utf8'));
+const out = [];
+const current = [];
+const used = new Array(n + 1).fill(false);
+
+function extend() {
+  if (current.length === n) {
+    out.push(current.join(' '));
+    return;
+  }
+  for (let x = 1; x <= n; x++) {
+    if (used[x]) continue;
+    used[x] = true;
+    current.push(x);
+    extend();
+    current.pop();
+    used[x] = false;
+  }
+}
+
+extend();
+console.log(out.join('\n'));

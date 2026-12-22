@@ -1,0 +1,22 @@
+const s = require('fs').readFileSync(0, 'utf8').trim();
+const MOD = 1000000007;
+let total = 1, a = 0, ab = 0, abc = 0;
+for (const c of s) {
+  if (c === 'A') {
+    a += total;
+  } else if (c === 'B') {
+    ab += a;
+  } else if (c === 'C') {
+    abc += ab;
+  } else {
+    abc = 3 * abc + ab;
+    ab = 3 * ab + a;
+    a = 3 * a + total;
+    total = 3 * total;
+  }
+  total %= MOD;
+  a %= MOD;
+  ab %= MOD;
+  abc %= MOD;
+}
+console.log(abc);

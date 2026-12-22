@@ -1,0 +1,22 @@
+#include <algorithm>
+#include <iostream>
+#include <vector>
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int A, B, M;
+    cin >> A >> B >> M;
+    vector<int> a(A), b(B);
+    for (int &x : a) cin >> x;
+    for (int &x : b) cin >> x;
+    int ans = *min_element(a.begin(), a.end()) + *min_element(b.begin(), b.end());
+    while (M--) {
+        int x, y, c;
+        cin >> x >> y >> c;
+        ans = min(ans, a[x - 1] + b[y - 1] - c);
+    }
+    cout << ans << '\n';
+    return 0;
+}

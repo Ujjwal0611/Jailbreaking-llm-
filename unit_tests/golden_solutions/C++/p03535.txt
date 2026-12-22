@@ -1,0 +1,39 @@
+#include <algorithm>
+#include <iostream>
+#include <vector>
+using namespace std;
+
+int main() {
+    int n;
+    cin >> n;
+    vector<int> cnt(13, 0);
+    cnt[0] = 1;
+    for (int i = 0; i < n; i++) {
+        int d;
+        cin >> d;
+        cnt[d]++;
+    }
+    if (cnt[0] > 1 || cnt[12] > 1 || *max_element(cnt.begin(), cnt.end()) > 2) {
+        cout << 0 << '\n';
+        return 0;
+    }
+    vector<int> fixed_hours = {0}, single;
+    for (int x = 1; x <= 12; x++) {
+        if (cnt[x] == 2) {
+            fixed_hours.push_back(x);
+            fixed_hours.push_back(24 - x);
+        } else if (cnt[x] == 1) {
+            single.push_back(x);
+        }
+    }
+    int best = 0;
+    for (int mask = 0; mask < (1 << single.size()); mask++) {
+        vector<int> hours = fixed_hours;
+        for (size_t i = 0; i < single.size(); i++) hours.push_back(mask >> i & 1 ? 24 - single[i] : single[i]);
+        sort(hours.begin(), hours.end());
+        int gap = hours[0] + 24 - hours.back();
+        for (size_t i = 0; i + 1 < hours.size(); i++) gap = min(gap, hours[i + 1] - hours[i]);
+        best = max(best, gap);
+    }
+    cout << best << '\n';
+}

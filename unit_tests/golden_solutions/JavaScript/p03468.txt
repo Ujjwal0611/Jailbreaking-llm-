@@ -1,0 +1,44 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const n = data[0], C = data[1];
+const L = data.slice(2, 2 + n).sort((x, y) => y - x);
+const end = C * n;
+const size = 1 << (n - 1);
+
+function permutations(items) {
+  if (items.length === 0) return [[]];
+  const res = [];
+  items.forEach((x, i) => {
+    const rest = items.filter((_, j) => j !== i);
+    for (const p of permutations(rest)) res.push([x, ...p]);
+  });
+  return res;
+}
+
+// Number of integer-part choices that cover the circle for one order of the fractional parts.
+function count(perm) {
+  // dp[mask][e]: integer parts chosen for mask, [0, e) covered (in units of 1/n)
+  const dp = new Array(size).fill(null);
+  dp[0] = new Float64Array(end + 1);
+  dp[0][L[0] * n] = 1;
+  for (let p = 1; p < end; p++) {
+    if (p % n === 0) continue;
+    const arc = perm[p % n - 1];
+    const reach = Math.min(end, p + L[arc + 1] * n);
+    const bit = 1 << arc;
+    for (let mask = size - 1; mask >= 0; mask--) {
+      const src = dp[mask];
+      if (src === null || mask & bit) continue;
+      if (dp[mask | bit] === null) dp[mask | bit] = new Float64Array(end + 1);
+      const dst = dp[mask | bit];
+      for (let e = p; e <= reach; e++) dst[reach] += src[e];
+      for (let e = reach + 1; e <= end; e++) dst[e] += src[e];
+    }
+  }
+  return dp[size - 1] === null ? 0 : dp[size - 1][end];
+}
+
+// the longest arc starts at 0; the order of the fractional parts of the others is fixed
+const perms = permutations(Array.from({ length: n - 1 }, (_, i) => i));
+let good = 0;
+for (const perm of perms) good += count(perm);
+console.log((good / (C ** (n - 1) * perms.length)).toFixed(16));

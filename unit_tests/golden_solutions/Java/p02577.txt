@@ -1,0 +1,12 @@
+import java.io.*;
+
+public class Main {
+    public static void main(String[] args) throws IOException {
+        String s = new BufferedReader(new InputStreamReader(System.in)).readLine().trim();
+        int sum = 0;
+        for (int i = 0; i < s.length(); i++) {
+            sum += s.charAt(i) - '0';
+        }
+        System.out.println(sum % 9 == 0 ? "Yes" : "No");
+    }
+}

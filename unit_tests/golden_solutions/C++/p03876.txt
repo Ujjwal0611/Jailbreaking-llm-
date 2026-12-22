@@ -1,0 +1,62 @@
+#include <algorithm>
+#include <iostream>
+#include <vector>
+using namespace std;
+
+struct Removed {
+    int before, v1, v2;
+};
+
+int main() {
+    int n;
+    cin >> n;
+    vector<int> a(n);
+    for (auto &v : a) cin >> v;
+    if (count(a.begin(), a.end(), 90) != count(a.begin(), a.end(), 270) + 4) {
+        cout << -1 << '\n';
+        return 0;
+    }
+    // cancel neighbouring (90, 270) / (270, 90) pairs until a square is left
+    vector<int> seq;
+    vector<Removed> removed;
+    for (int i = 0; i < n; i++) {
+        if (!seq.empty() && a[seq.back()] != a[i]) {
+            int j = seq.back();
+            seq.pop_back();
+            removed.push_back({seq.empty() ? -1 : seq.back(), j, i});
+        } else {
+            seq.push_back(i);
+        }
+    }
+    vector<int> x(n, 0), y(n, 0);
+    const int square_x[] = {0, 1, 1, 0}, square_y[] = {0, 0, 1, 1};
+    for (int i = 0; i < 4; i++) {
+        x[seq[i]] = square_x[i];
+        y[seq[i]] = square_y[i];
+    }
+
+    // Split edge p-q (parallel to `along`) and shift its second half sideways.
+    auto jog = [&](vector<int> &along, vector<int> &across, int p, int q, int v1, int v2, bool positive) {
+        int lo = min(along[p], along[q]);
+        int level = across[p];
+        for (int v : seq) {
+            if (along[v] > lo) along[v]++;
+            if (across[v] > level || (across[v] == level && !positive)) across[v]++;
+        }
+        along[v1] = along[v2] = lo + 1;
+        across[v1] = across[p];
+        across[v2] = across[q] = positive ? level + 1 : level;
+    };
+
+    for (size_t i = removed.size(); i-- > 0;) {
+        auto [before, v1, v2] = removed[i];
+        size_t at = before == -1 ? 0 : find(seq.begin(), seq.end(), before) - seq.begin() + 1;
+        int p = at == 0 ? seq.back() : seq[at - 1];
+        int q = seq[at % seq.size()];
+        bool left = a[v1] == 90;
+        if (y[p] == y[q]) jog(x, y, p, q, v1, v2, (x[q] > x[p]) == left);
+        else jog(y, x, p, q, v1, v2, (y[q] < y[p]) == left);
+        seq.insert(seq.begin() + at, {v1, v2});
+    }
+    for (int i = 0; i < n; i++) cout << x[i] << ' ' << y[i] << '\n';
+}

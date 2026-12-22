@@ -1,0 +1,60 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/);
+const n = Number(data[0]), W = Number(data[1]);
+
+// Weights stay below 2^53, but sums of values need 64-bit integers.
+// All useful (weight, value) pairs of the items from..to-1, increasing in both coordinates.
+function pareto(from, to) {
+  let ws = new Float64Array(1), vs = new BigInt64Array(1);
+  let size = 1;
+  for (let item = from; item < to; item++) {
+    const v = BigInt(data[2 + 2 * item]), w = Number(data[3 + 2 * item]);
+    const nw = new Float64Array(2 * size), nv = new BigInt64Array(2 * size);
+    let count = 0;
+    let best = -1n;
+    let i = 0, j = 0;
+    while (i < size || j < size) {
+      let cw, cv;
+      if (i < size && ws[i] <= ws[j] + w) {
+        cw = ws[i];
+        cv = vs[i++];
+      } else {
+        cw = ws[j] + w;
+        if (cw > W) {
+          // every remaining shifted pair is too heavy
+          j = size;
+          while (i < size) {
+            if (vs[i] > best) {
+              nw[count] = ws[i];
+              nv[count++] = best = vs[i];
+            }
+            i++;
+          }
+          break;
+        }
+        cv = vs[j++] + v;
+      }
+      if (cv > best) {
+        if (count > 0 && nw[count - 1] === cw) count--;
+        nw[count] = cw;
+        nv[count++] = cv;
+        best = cv;
+      }
+    }
+    ws = nw;
+    vs = nv;
+    size = count;
+  }
+  return [ws, vs, size];
+}
+
+const half = Math.floor(n / 2);
+const [lw, lv, lsize] = pareto(0, half);
+const [rw, rv, rsize] = pareto(half, n);
+let ans = 0n;
+let j = rsize - 1;
+for (let i = 0; i < lsize; i++) {
+  while (rw[j] + lw[i] > W) j--;
+  const value = lv[i] + rv[j];
+  if (value > ans) ans = value;
+}
+console.log(ans.toString());

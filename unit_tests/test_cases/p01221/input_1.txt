@@ -1,0 +1,26 @@
+2
+VAR va;
+VAR vb;
+18
+12;
+VAR va;
+IF(1) {
+IF(1) {
+WHILE(va<2){
+VAR vb;
+VAR vc;
+vb;
+vb + 12 + va;
+}
+VAR vd;
+VAR ve;
+VAR vf;
+}
+va + 12 + va + va;
+VAR vg;
+vg + va;
+}
+2
+12 + 12 + 12 + 12;
+12 + 12;
+0

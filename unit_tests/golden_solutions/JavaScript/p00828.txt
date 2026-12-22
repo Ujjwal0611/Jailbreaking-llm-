@@ -1,0 +1,39 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+
+// one of every pair of opposite directions
+const DIRS = [];
+for (let code = 14; code < 27; code++) {
+  DIRS.push([Math.floor(code / 9) - 1, Math.floor(code / 3) % 3 - 1, code % 3 - 1]);
+}
+
+const out = [];
+let pos = 0;
+while (data[pos]) {
+  const m = data[pos + 1], p = data[pos + 2];
+  pos += 3;
+  const board = new Map();
+  const height = new Map();
+  let result = 'Draw';
+  for (let turn = 0; turn < p && result === 'Draw'; turn++) {
+    const x = data[pos + 2 * turn], y = data[pos + 2 * turn + 1];
+    const column = `${x},${y}`;
+    const z = (height.get(column) || 0) + 1;
+    height.set(column, z);
+    const color = turn % 2;
+    board.set(`${x},${y},${z}`, color);
+    for (const [dx, dy, dz] of DIRS) {
+      let length = 1;
+      for (const s of [1, -1]) {
+        let k = s;
+        while (board.get(`${x + k * dx},${y + k * dy},${z + k * dz}`) === color) {
+          length++;
+          k += s;
+        }
+      }
+      if (length >= m) result = `${color ? 'White' : 'Black'} ${turn + 1}`;
+    }
+  }
+  pos += 2 * p;
+  out.push(result);
+}
+console.log(out.join('\n'));

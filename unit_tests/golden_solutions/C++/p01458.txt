@@ -1,0 +1,67 @@
+#include <algorithm>
+#include <iostream>
+#include <string>
+#include <utility>
+#include <vector>
+using namespace std;
+
+typedef long long ll;
+
+const ll CAP = 1000000000000000001LL;   // every count above K is as good as this one
+
+ll addCapped(ll a, ll b) { return min(CAP, a + b); }
+
+ll mulCapped(ll a, ll b) {
+    __int128 p = static_cast<__int128>(a) * b;
+    return p > CAP ? CAP : static_cast<ll>(p);
+}
+
+int main() {
+    int n, m;
+    ll k;
+    cin >> n >> m >> k;
+    vector<string> words(n);
+    for (string &w : words) cin >> w;
+    vector<ll> count(m + 1, 0);   // sentences of every length
+    count[0] = 1;
+    for (int i = 1; i <= m; i++)
+        for (const string &w : words)
+            if (static_cast<int>(w.size()) <= i) count[i] = addCapped(count[i], count[i - w.size()]);
+    if (count[m] < k) {
+        cout << "-\n";
+        return 0;
+    }
+    string res;
+    vector<ll> begin(m + 1, 0);   // ways to split the chosen prefix so that a word starts here
+    begin[0] = 1;
+    vector<pair<int, int>> active;   // (start, word) pairs that match the chosen prefix
+    for (int p = 0; p < m; p++) {
+        if (begin[p]) {
+            for (int i = 0; i < n; i++) {
+                int rest = m - p - static_cast<int>(words[i].size());
+                if (rest >= 0 && count[rest]) active.push_back({p, i});
+            }
+        }
+        ll total[26] = {};
+        for (auto &a : active) {
+            const string &w = words[a.second];
+            int c = w[p - a.first] - 'a';
+            total[c] = addCapped(total[c], mulCapped(begin[a.first], count[m - a.first - w.size()]));
+        }
+        int c = 0;
+        while (c < 25 && k > total[c]) k -= total[c++];
+        res += char('a' + c);
+        vector<pair<int, int>> next;
+        for (auto &a : active) {
+            const string &w = words[a.second];
+            if (w[p - a.first] - 'a' != c) continue;
+            if (a.first + static_cast<int>(w.size()) == p + 1)
+                begin[p + 1] = addCapped(begin[p + 1], begin[a.first]);
+            else
+                next.push_back(a);
+        }
+        active.swap(next);
+    }
+    cout << res << '\n';
+    return 0;
+}

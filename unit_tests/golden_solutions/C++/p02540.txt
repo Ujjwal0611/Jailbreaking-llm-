@@ -1,0 +1,29 @@
+#include <algorithm>
+#include <iostream>
+#include <vector>
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n;
+    cin >> n;
+    vector<int> y(n + 1), idx(n + 1), ans(n);
+    for (int i = 0; i < n; i++) {
+        int a, b;
+        cin >> a >> b;
+        y[a] = b;
+        idx[a] = i;
+    }
+    int start = 1, low = n + 1;
+    for (int x = 1; x <= n; x++) {
+        low = min(low, y[x]);
+        // the first x cities hold exactly the x largest y values: a component ends
+        if (low == n - x + 1) {
+            for (int t = start; t <= x; t++) ans[idx[t]] = x - start + 1;
+            start = x + 1;
+        }
+    }
+    for (int a : ans) cout << a << '\n';
+    return 0;
+}

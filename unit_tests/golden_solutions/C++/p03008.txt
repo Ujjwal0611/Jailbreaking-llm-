@@ -1,0 +1,45 @@
+#include <algorithm>
+#include <iostream>
+#include <utility>
+#include <vector>
+using namespace std;
+
+// Best amount after buying at `buy` prices and selling at `sell` prices.
+long long trade(long long money, const vector<long long> &buy, const vector<long long> &sell) {
+    vector<pair<long long, long long>> items;
+    for (size_t i = 0; i < buy.size(); i++)
+        if (sell[i] > buy[i]) items.push_back({buy[i], sell[i]});
+    if (items.empty()) return money;
+    if (items.size() == 1) {
+        auto [b, s] = items[0];
+        return money + money / b * (s - b);
+    }
+    if (items.size() == 2) {
+        // an optimal solution uses fewer than b2 of item 1 or fewer than b1 of item 2
+        long long best = money;
+        for (int turn = 0; turn < 2; turn++) {
+            auto [b1, s1] = items[turn];
+            auto [b2, s2] = items[1 - turn];
+            long long limit = min(money / b1, b2);
+            for (long long x = 0; x <= limit; x++) {
+                long long rest = money - x * b1;
+                best = max(best, money + x * (s1 - b1) + rest / b2 * (s2 - b2));
+            }
+        }
+        return best;
+    }
+    // all three metals are profitable in at most one direction, so money is still small here
+    vector<long long> gain(money + 1, 0);
+    for (auto [b, s] : items)
+        for (long long j = b; j <= money; j++) gain[j] = max(gain[j], gain[j - b] + s - b);
+    return money + gain[money];
+}
+
+int main() {
+    long long n;
+    cin >> n;
+    vector<long long> a(3), b(3);
+    for (auto &x : a) cin >> x;
+    for (auto &x : b) cin >> x;
+    cout << trade(trade(n, a, b), b, a) << '\n';
+}

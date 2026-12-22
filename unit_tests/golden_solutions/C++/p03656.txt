@@ -1,0 +1,64 @@
+#include <iostream>
+#include <vector>
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n;
+    cin >> n;
+    vector<vector<char>> parity;
+    vector<vector<int>> links;
+    for (int tree = 0; tree < 2; tree++) {
+        vector<vector<int>> children(n);
+        int root = -1;
+        for (int v = 0; v < n; v++) {
+            int p;
+            cin >> p;
+            if (p == -1) root = v;
+            else children[p - 1].push_back(v);
+        }
+        // a vertex needs an odd value iff it has an even number of children
+        vector<char> odd(n);
+        for (int v = 0; v < n; v++) odd[v] = children[v].size() % 2 == 0;
+        // every subtree is a contiguous range of the preorder
+        vector<int> order, todo = {root};
+        while (!todo.empty()) {
+            int v = todo.back();
+            todo.pop_back();
+            if (odd[v]) order.push_back(v);
+            todo.insert(todo.end(), children[v].begin(), children[v].end());
+        }
+        // linked vertices get opposite signs
+        vector<int> link(n, -1);
+        for (size_t i = 0; i + 1 < order.size(); i += 2) {
+            link[order[i]] = order[i + 1];
+            link[order[i + 1]] = order[i];
+        }
+        parity.push_back(odd);
+        links.push_back(link);
+    }
+    if (parity[0] != parity[1]) {
+        cout << "IMPOSSIBLE\n";
+        return 0;
+    }
+    vector<int> x(n, 0);
+    for (int s = 0; s < n; s++) {
+        if (!parity[0][s] || x[s] != 0) continue;
+        x[s] = 1;
+        vector<int> todo = {s};
+        while (!todo.empty()) {
+            int v = todo.back();
+            todo.pop_back();
+            for (const auto &link : links) {
+                int u = link[v];
+                if (u != -1 && x[u] == 0) {
+                    x[u] = -x[v];
+                    todo.push_back(u);
+                }
+            }
+        }
+    }
+    cout << "POSSIBLE\n";
+    for (int v = 0; v < n; v++) cout << x[v] << (v + 1 < n ? ' ' : '\n');
+}

@@ -1,0 +1,38 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const MOD = 1000000007;
+const n = data[0];
+const people = [];
+for (let i = 0; i < n; i++) people.push([data[1 + 2 * i], data[2 + 2 * i]]);
+people.sort((x, y) => x[0] - y[0]);
+const v = people.map(p => p[1]);
+const pre = v.slice(); // prefix maxima
+for (let i = 1; i < n; i++) pre[i] = Math.max(pre[i], pre[i - 1]);
+const suf = v.slice(); // suffix minima
+for (let i = n - 2; i >= 0; i--) suf[i] = Math.min(suf[i], suf[i + 1]);
+
+// first index whose value satisfies `test` in a sorted array
+function firstIndex(array, test) {
+  let lo = 0, hi = n;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (test(array[mid])) hi = mid;
+    else lo = mid + 1;
+  }
+  return lo;
+}
+
+// person i is converted exactly when someone in [l, r] (by position) is converted at time 0
+const need = new Array(n + 2).fill(0); // need[r]: largest l over the intervals ending at r
+for (const s of v) {
+  const l = firstIndex(pre, x => x >= s) + 1;
+  const r = firstIndex(suf, x => x > s);
+  need[r] = Math.max(need[r], l);
+}
+const acc = [0, 1]; // acc[i + 1] = dp[0] + ... + dp[i]
+let low = 0;
+for (let i = 1; i <= n; i++) {
+  low = Math.max(low, need[i - 1]);
+  acc.push((2 * acc[i] - acc[low] + MOD) % MOD);
+}
+low = Math.max(low, need[n]);
+console.log((acc[n + 1] - acc[low] + MOD) % MOD);

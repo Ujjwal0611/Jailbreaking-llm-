@@ -1,0 +1,68 @@
+#include <algorithm>
+#include <iostream>
+#include <utility>
+#include <vector>
+using namespace std;
+
+const long long MOD = 998244353;
+
+long long solve(int n, vector<int> a) {
+    if (all_of(a.begin(), a.end(), [&](int x) { return x == a[0]; })) {
+        long long ans = a[0] == 1 ? 1 : 0;
+        for (int i = 1; i <= n; i++) ans = ans * i % MOD;
+        return ans;
+    }
+    // rotate the circle so that it starts at the beginning of a run
+    int start = 0;
+    while (a[start] == a[(start + n - 1) % n]) start++;
+    rotate(a.begin(), a.begin() + start, a.end());
+    vector<pair<int, int>> runs;  // (value, length)
+    vector<char> shown(n + 1, 0);
+    for (int x : a) {
+        if (!runs.empty() && runs.back().first == x) {
+            runs.back().second++;
+        } else {
+            if (shown[x]) return 0;
+            shown[x] = 1;
+            runs.push_back({x, 1});
+        }
+    }
+    int k = min_element(runs.begin(), runs.end())->second;  // window length
+    int m = runs.size();
+    vector<long long> choices(n + 1, 1);  // positions at which v itself can stand
+    vector<long long> spare(n + 1, 0);    // positions left for hidden values above v
+    for (int i = 0; i < m; i++) {
+        auto [v, c] = runs[i];
+        int before = runs[(i + m - 1) % m].first, after = runs[(i + 1) % m].first;
+        if (c > k) return 0;
+        if (before > v && after > v && c != k) return 0;
+        if (before < v && after < v) {
+            choices[v] = k - c + 1;
+            spare[v] = k + c - 2;
+        } else if (before < v || after < v) {
+            spare[v] = c - 1;
+        }
+    }
+    long long ans = 1, free_positions = 0;
+    for (int v = 1; v <= n; v++) {
+        if (!shown[v]) {
+            if (free_positions == 0) return 0;
+            ans = ans * (free_positions % MOD) % MOD;
+            free_positions--;
+        } else {
+            ans = ans * choices[v] % MOD;
+            free_positions += spare[v];
+        }
+    }
+    return ans;
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n;
+    cin >> n;
+    vector<int> a(n);
+    for (auto &x : a) cin >> x;
+    cout << solve(n, a) << '\n';
+}

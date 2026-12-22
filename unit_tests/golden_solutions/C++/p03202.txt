@@ -1,0 +1,51 @@
+#include <iostream>
+#include <utility>
+#include <vector>
+using namespace std;
+
+// Keep the smallest string over k letters; only non-zero digits are stored.
+bool possible(const vector<int> &a, int k) {
+    vector<pair<int, int>> digits;  // stack of (position, digit)
+    for (size_t i = 1; i < a.size(); i++) {
+        if (a[i] > a[i - 1]) continue;
+        int pos = a[i];
+        while (!digits.empty() && digits.back().first > pos) digits.pop_back();
+        while (true) {
+            if (pos == 0) return false;
+            int digit = 0;
+            if (!digits.empty() && digits.back().first == pos) {
+                digit = digits.back().second;
+                digits.pop_back();
+            }
+            if (digit + 1 < k) {
+                digits.push_back({pos, digit + 1});
+                break;
+            }
+            pos--;  // carry
+        }
+    }
+    return true;
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n;
+    cin >> n;
+    vector<int> a(n);
+    for (auto &x : a) cin >> x;
+    bool increasing = true;
+    for (int i = 0; i + 1 < n; i++)
+        if (a[i] >= a[i + 1]) increasing = false;
+    if (increasing) {
+        cout << 1 << '\n';
+        return 0;
+    }
+    int lo = 1, hi = n;
+    while (hi - lo > 1) {
+        int mid = (lo + hi) / 2;
+        if (possible(a, mid)) hi = mid;
+        else lo = mid;
+    }
+    cout << hi << '\n';
+}

@@ -1,0 +1,35 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const out = [];
+let pos = 0;
+while (data[pos]) {
+  const h = data[pos++];
+  // columns from bottom to top
+  let cols = [];
+  for (let j = 0; j < 5; j++) {
+    const col = [];
+    for (let i = h - 1; i >= 0; i--) col.push(data[pos + 5 * i + j]);
+    cols.push(col);
+  }
+  pos += 5 * h;
+  let score = 0;
+  while (true) {
+    const gone = cols.map((col) => col.map(() => false));
+    let any = false;
+    for (let i = 0; i < h; i++) {
+      for (let j = 0; j < 3; j++) {
+        const v = cols[j][i];
+        if (v !== undefined && v === cols[j + 1][i] && v === cols[j + 2][i]) {
+          gone[j][i] = gone[j + 1][i] = gone[j + 2][i] = true;
+          any = true;
+        }
+      }
+    }
+    if (!any) break;
+    cols = cols.map((col, j) => col.filter((v, i) => {
+      if (gone[j][i]) score += v;
+      return !gone[j][i];
+    }));
+  }
+  out.push(score);
+}
+console.log(out.join('\n'));

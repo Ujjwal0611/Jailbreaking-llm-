@@ -1,0 +1,57 @@
+#include <algorithm>
+#include <cmath>
+#include <cstdio>
+#include <vector>
+using namespace std;
+
+struct Circle {
+    double x, y, r;
+};
+
+int main() {
+    const double PI = acos(-1.0);
+    int n;
+    while (scanf("%d", &n) == 1 && n != 0) {
+        vector<Circle> c(n);
+        for (auto &q : c)
+            if (scanf("%lf %lf %lf", &q.x, &q.y, &q.r) != 3) return 1;
+        // the length is the integral of the support function max(x cos t + y sin t + r)
+        vector<double> cuts = {0.0, 2 * PI};
+        auto addCut = [&](double t) {
+            t = fmod(t, 2 * PI);
+            if (t < 0) t += 2 * PI;
+            cuts.push_back(t);
+        };
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < i; j++) {
+                double dx = c[i].x - c[j].x, dy = c[i].y - c[j].y, dr = c[j].r - c[i].r;
+                double d = hypot(dx, dy);
+                if (d > fabs(dr)) {
+                    double mid = atan2(dy, dx), half = acos(dr / d);
+                    addCut(mid - half);
+                    addCut(mid + half);
+                }
+            }
+        }
+        sort(cuts.begin(), cuts.end());
+        double total = 0;
+        for (size_t i = 0; i + 1 < cuts.size(); i++) {
+            double u = cuts[i], v = cuts[i + 1];
+            if (v - u < 1e-15) continue;
+            double m = (u + v) / 2, cm = cos(m), sm = sin(m);
+            int best = 0;
+            double top = -1e300;
+            for (int k = 0; k < n; k++) {
+                double h = c[k].x * cm + c[k].y * sm + c[k].r;
+                if (h > top) {
+                    top = h;
+                    best = k;
+                }
+            }
+            const Circle &q = c[best];
+            total += q.x * (sin(v) - sin(u)) - q.y * (cos(v) - cos(u)) + q.r * (v - u);
+        }
+        printf("%.5f\n", total);
+    }
+    return 0;
+}

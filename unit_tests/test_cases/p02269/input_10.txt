@@ -1,0 +1,4 @@
+3
+find A
+insert A
+find A

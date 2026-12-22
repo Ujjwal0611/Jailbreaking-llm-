@@ -1,0 +1,2 @@
+const d = Number(require('fs').readFileSync(0, 'utf8'));
+console.log('Christmas' + ' Eve'.repeat(25 - d));

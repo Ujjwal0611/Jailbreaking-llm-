@@ -1,0 +1,45 @@
+#include <algorithm>
+#include <iostream>
+#include <vector>
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n;
+    cin >> n;
+    vector<long long> a(n);
+    for (auto &x : a) cin >> x;
+    vector<long long> vals = a;
+    sort(vals.begin(), vals.end());
+    vals.erase(unique(vals.begin(), vals.end()), vals.end());
+    int size = 1;
+    while (size < (int)vals.size()) size *= 2;
+    const long long INF = 1000000000000000000LL;
+    // leaf c holds c + (number of earlier elements greater than c)
+    vector<long long> mn(2 * size, INF), add(2 * size, 0);
+    copy(vals.begin(), vals.end(), mn.begin() + size);
+    for (int i = size - 1; i > 0; i--) mn[i] = min(mn[2 * i], mn[2 * i + 1]);
+    long long ans = 0;
+    for (long long x : a) {
+        int p = lower_bound(vals.begin(), vals.end(), x) - vals.begin() + size;
+        // minimum over c >= x
+        long long best = mn[p];
+        for (int i = p; i > 1;) {
+            if (i % 2 == 0) best = min(best, mn[i + 1]);
+            i /= 2;
+            best += add[i];
+        }
+        ans += best - x;
+        // every c < x gets one more greater element
+        for (int i = p; i > 1;) {
+            if (i % 2 == 1) {
+                mn[i - 1]++;
+                add[i - 1]++;
+            }
+            i /= 2;
+            mn[i] = min(mn[2 * i], mn[2 * i + 1]) + add[i];
+        }
+    }
+    cout << ans << '\n';
+}

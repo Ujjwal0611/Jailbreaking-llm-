@@ -1,0 +1,61 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    static final BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+    static StringTokenizer tokens = new StringTokenizer("");
+
+    static String next() throws IOException {
+        while (!tokens.hasMoreTokens()) {
+            tokens = new StringTokenizer(in.readLine());
+        }
+        return tokens.nextToken();
+    }
+
+    static int nextInt() throws IOException {
+        return Integer.parseInt(next());
+    }
+
+    public static void main(String[] args) throws IOException {
+        int n = nextInt();
+        List<List<Integer>> adj = new ArrayList<>();
+        for (int i = 0; i <= n; i++) {
+            adj.add(new ArrayList<>());
+        }
+        for (int i = 0; i < n - 1; i++) {
+            int a = nextInt();
+            int b = nextInt();
+            adj.get(a).add(b);
+            adj.get(b).add(a);
+        }
+        int[] parent = new int[n + 1];
+        int[] order = new int[n];
+        order[0] = 1;
+        int size = 1;
+        for (int i = 0; i < size; i++) {
+            int v = order[i];
+            for (int u : adj.get(v)) {
+                if (u != parent[v]) {
+                    parent[u] = v;
+                    order[size++] = u;
+                }
+            }
+        }
+        // the second player wins exactly when the tree has a perfect matching
+        boolean[] matched = new boolean[n + 1];
+        boolean perfect = true;
+        for (int i = n - 1; i >= 0; i--) {
+            int v = order[i];
+            if (!matched[v]) {
+                int p = parent[v];
+                if (p == 0 || matched[p]) {
+                    perfect = false;
+                    break;
+                }
+                matched[v] = true;
+                matched[p] = true;
+            }
+        }
+        System.out.println(perfect ? "Second" : "First");
+    }
+}

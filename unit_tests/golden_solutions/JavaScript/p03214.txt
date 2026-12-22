@@ -1,0 +1,9 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const n = data[0];
+const a = data.slice(1, 1 + n);
+const s = a.reduce((x, y) => x + y, 0);
+let best = 0;
+for (let i = 1; i < n; i++) {
+  if (Math.abs(a[i] * n - s) < Math.abs(a[best] * n - s)) best = i;
+}
+console.log(best);

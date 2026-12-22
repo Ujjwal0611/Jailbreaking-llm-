@@ -1,0 +1,50 @@
+import java.io.*;
+
+public class Main {
+    static int[] parent;
+
+    static int find(int x) {
+        while (parent[x] != x) {
+            parent[x] = parent[parent[x]];
+            x = parent[x];
+        }
+        return x;
+    }
+
+    static StreamTokenizer in;
+
+    static int nextInt() throws IOException {
+        in.nextToken();
+        return (int) in.nval;
+    }
+
+    public static void main(String[] args) throws IOException {
+        in = new StreamTokenizer(new BufferedReader(new InputStreamReader(System.in)));
+        int n = nextInt();
+        int q = nextInt();
+        parent = new int[n];
+        int[] size = new int[n];
+        for (int i = 0; i < n; i++) {
+            parent[i] = i;
+            size[i] = 1;
+        }
+        StringBuilder out = new StringBuilder();
+        while (q-- > 0) {
+            int type = nextInt();
+            int a = find(nextInt());
+            int b = find(nextInt());
+            if (type == 1) {
+                out.append(a == b ? "1\n" : "0\n");
+            } else if (a != b) {
+                if (size[a] < size[b]) {
+                    int tmp = a;
+                    a = b;
+                    b = tmp;
+                }
+                parent[b] = a;
+                size[a] += size[b];
+            }
+        }
+        System.out.print(out);
+    }
+}

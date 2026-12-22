@@ -1,0 +1,13 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/);
+const n = Number(data[0]), q = Number(data[1]);
+const s = data[2];
+const pre = [0, 0]; // pre[i]: occurrences of AC ending at position <= i (1-based)
+for (let i = 1; i < n; i++) {
+  pre.push(pre[i] + (s[i - 1] === 'A' && s[i] === 'C' ? 1 : 0));
+}
+const out = [];
+for (let i = 0; i < q; i++) {
+  const l = Number(data[3 + 2 * i]), r = Number(data[4 + 2 * i]);
+  out.push(pre[r] - pre[l]);
+}
+console.log(out.join('\n'));

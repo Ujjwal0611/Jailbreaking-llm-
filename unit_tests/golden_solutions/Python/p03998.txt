@@ -1,0 +1,5 @@
+decks = [list(reversed(input())) for _ in range(3)]
+turn = 0
+while decks[turn]:
+    turn = 'abc'.index(decks[turn].pop())
+print('ABC'[turn])

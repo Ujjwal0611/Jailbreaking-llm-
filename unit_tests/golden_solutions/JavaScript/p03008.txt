@@ -1,0 +1,40 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+
+// Best amount after buying at `buy` prices and selling at `sell` prices.
+function trade(money, buy, sell) {
+  const items = [];
+  for (let i = 0; i < 3; i++) {
+    if (sell[i] > buy[i]) items.push([buy[i], sell[i]]);
+  }
+  if (items.length === 0) return money;
+  if (items.length === 1) {
+    const [b, s] = items[0];
+    return money + Math.floor(money / b) * (s - b);
+  }
+  if (items.length === 2) {
+    // an optimal solution uses fewer than b2 of item 1 or fewer than b1 of item 2
+    let best = money;
+    for (const [[b1, s1], [b2, s2]] of [items, [items[1], items[0]]]) {
+      const limit = Math.min(Math.floor(money / b1), b2);
+      for (let x = 0; x <= limit; x++) {
+        const rest = money - x * b1;
+        best = Math.max(best, money + x * (s1 - b1) + Math.floor(rest / b2) * (s2 - b2));
+      }
+    }
+    return best;
+  }
+  // all three items are profitable: unbounded knapsack
+  // (then the other direction has no profitable item, so money is still the initial amount)
+  const gain = new Float64Array(money + 1);
+  for (const [b, s] of items) {
+    for (let j = b; j <= money; j++) {
+      gain[j] = Math.max(gain[j], gain[j - b] + s - b);
+    }
+  }
+  return money + gain[money];
+}
+
+const n = data[0];
+const a = data.slice(1, 4);
+const b = data.slice(4, 7);
+console.log(trade(trade(n, a, b), b, a));

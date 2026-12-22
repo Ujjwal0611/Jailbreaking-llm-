@@ -1,0 +1,4 @@
+3 1
+snuke
+snake
+snake

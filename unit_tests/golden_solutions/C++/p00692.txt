@@ -1,0 +1,54 @@
+#include <algorithm>
+#include <iostream>
+#include <string>
+#include <unordered_set>
+#include <vector>
+using namespace std;
+
+// explores every layout that can be reached, starting from the given cards
+int solve(const string &cards) {
+    size_t best = cards.size();
+    unordered_set<string> seen = {cards};
+    vector<string> todo = {cards};
+    while (!todo.empty()) {
+        string s = todo.back();
+        todo.pop_back();
+        int n = s.size();
+        best = min(best, s.size());
+        if (n == 0) break;
+        for (int i = 0; i < n; i++) {
+            int c = i % 4;
+            int near[4], cnt = 0;
+            if (c < 3) {
+                near[cnt++] = i + 1;
+                near[cnt++] = i + 5;
+            }
+            if (c > 0) near[cnt++] = i + 3;
+            near[cnt++] = i + 4;
+            for (int k = 0; k < cnt; k++) {
+                int j = near[k];
+                if (j >= n || s[i] != s[j]) continue;
+                string t = s;
+                t.erase(j, 1);
+                t.erase(i, 1);
+                if (seen.insert(t).second) todo.push_back(t);
+            }
+        }
+    }
+    return best;
+}
+
+int main() {
+    int cases;
+    cin >> cases;
+    while (cases--) {
+        string cards;
+        for (int i = 0; i < 20; i++) {
+            string c;
+            cin >> c;
+            cards += c;
+        }
+        cout << solve(cards) << '\n';
+    }
+    return 0;
+}

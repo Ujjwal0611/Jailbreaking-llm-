@@ -1,0 +1,20 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const out = [];
+let pos = 0;
+while (data[pos]) {
+  const r = data[pos], n = data[pos + 1];
+  pos += 2;
+  const height = new Array(40).fill(0); // height[x + 20] over [x, x + 1]
+  for (let i = 0; i < n; i++) {
+    const a = data[pos], b = data[pos + 1], h = data[pos + 2];
+    pos += 3;
+    for (let x = a; x < b; x++) height[x + 20] = Math.max(height[x + 20], h);
+  }
+  let best = Infinity;
+  for (let x = -r; x < r; x++) {
+    const near = Math.min(Math.abs(x), Math.abs(x + 1)); // the sun is highest there within the strip
+    best = Math.min(best, height[x + 20] + r - Math.sqrt(r * r - near * near));
+  }
+  out.push(best.toFixed(4));
+}
+console.log(out.join('\n'));

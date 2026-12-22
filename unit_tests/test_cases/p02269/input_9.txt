@@ -1,0 +1,13 @@
+12
+insert CT
+insert CT
+insert TC
+find G
+insert TA
+find G
+find TC
+insert AA
+find A
+insert T
+insert G
+insert C

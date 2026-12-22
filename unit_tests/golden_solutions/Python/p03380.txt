@@ -1,0 +1,5 @@
+input()
+a = list(map(int, input().split()))
+n = max(a)
+a.remove(n)
+print(n, min(a, key=lambda r: (abs(2 * r - n), r)))

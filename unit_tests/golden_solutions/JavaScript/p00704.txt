@@ -1,0 +1,50 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const TAU = 2 * Math.PI;
+
+function normalize(angle) {
+  const r = angle % TAU;
+  return r < 0 ? r + TAU : r;
+}
+
+const out = [];
+let pos = 0;
+while (data[pos]) {
+  const n = data[pos++];
+  const c = [];
+  for (let i = 0; i < n; i++) {
+    c.push([data[pos], data[pos + 1], data[pos + 2]]);
+    pos += 3;
+  }
+  // the length is the integral of the support function max(x cos t + y sin t + r)
+  const cuts = [0, TAU];
+  for (let i = 0; i < n; i++) {
+    for (let j = 0; j < i; j++) {
+      const dx = c[i][0] - c[j][0], dy = c[i][1] - c[j][1], dr = c[j][2] - c[i][2];
+      const d = Math.hypot(dx, dy);
+      if (d > Math.abs(dr)) {
+        const mid = Math.atan2(dy, dx), half = Math.acos(dr / d);
+        cuts.push(normalize(mid - half), normalize(mid + half));
+      }
+    }
+  }
+  cuts.sort((a, b) => a - b);
+  let total = 0;
+  for (let i = 0; i + 1 < cuts.length; i++) {
+    const u = cuts[i], v = cuts[i + 1];
+    if (v - u < 1e-15) continue;
+    const m = (u + v) / 2;
+    const cm = Math.cos(m), sm = Math.sin(m);
+    let best = -Infinity, top = null;
+    for (const q of c) {
+      const value = q[0] * cm + q[1] * sm + q[2];
+      if (value > best) {
+        best = value;
+        top = q;
+      }
+    }
+    const [x, y, r] = top;
+    total += x * (Math.sin(v) - Math.sin(u)) - y * (Math.cos(v) - Math.cos(u)) + r * (v - u);
+  }
+  out.push(total.toFixed(5));
+}
+console.log(out.join('\n'));

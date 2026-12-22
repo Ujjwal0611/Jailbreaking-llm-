@@ -1,0 +1,2 @@
+s = input()
+print('First' if (len(s) - (s[0] == s[-1])) % 2 else 'Second')

@@ -1,0 +1,43 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    static final BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+    static StringTokenizer tokens = new StringTokenizer("");
+
+    static String next() throws IOException {
+        while (!tokens.hasMoreTokens()) {
+            tokens = new StringTokenizer(in.readLine());
+        }
+        return tokens.nextToken();
+    }
+
+    static int nextInt() throws IOException {
+        return Integer.parseInt(next());
+    }
+
+    public static void main(String[] args) throws IOException {
+        int length = nextInt();
+        int r = 31 - Integer.numberOfLeadingZeros(length);
+        int n = r + 1;
+        int count = 0;
+        StringBuilder out = new StringBuilder();
+        // the chain gives every length from 0 to 2^r - 1
+        for (int i = 0; i < r; i++) {
+            out.append(i + 1).append(' ').append(i + 2).append(" 0\n");
+            out.append(i + 1).append(' ').append(i + 2).append(' ').append(1 << i).append('\n');
+            count += 2;
+        }
+        // shortcuts to the last vertex cover the remaining lengths in blocks
+        int rest = length;
+        for (int t = r - 1; t >= 0; t--) {
+            if (rest - (1 << t) >= 1 << r) {
+                rest -= 1 << t;
+                out.append(t + 1).append(' ').append(n).append(' ').append(rest).append('\n');
+                count++;
+            }
+        }
+        System.out.println(n + " " + count);
+        System.out.print(out);
+    }
+}

@@ -1,0 +1,30 @@
+#include <iostream>
+#include <string>
+using namespace std;
+
+int main() {
+    const long long MOD = 1000000007;
+    string s;
+    cin >> s;
+    // number of ways to get a prefix of "ABC" as a subsequence, over all fillings of '?'
+    long long total = 1, a = 0, ab = 0, abc = 0;
+    for (char c : s) {
+        if (c == 'A') {
+            a += total;
+        } else if (c == 'B') {
+            ab += a;
+        } else if (c == 'C') {
+            abc += ab;
+        } else {
+            abc = 3 * abc + ab;
+            ab = 3 * ab + a;
+            a = 3 * a + total;
+            total = 3 * total;
+        }
+        total %= MOD;
+        a %= MOD;
+        ab %= MOD;
+        abc %= MOD;
+    }
+    cout << abc << '\n';
+}

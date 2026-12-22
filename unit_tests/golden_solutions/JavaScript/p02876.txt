@@ -1,0 +1,46 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const n = data[0];
+const beams = []; // [max(a, b), b]
+let S = 0;
+for (let i = 0; i < n; i++) {
+  const a = data[1 + 2 * i], b = data[2 + 2 * i];
+  beams.push([Math.max(a, b), b]);
+  S += Math.max(0, b - a);
+}
+beams.sort((p, q) => p[0] - q[0] || p[1] - q[1]);
+const prefix = [0];
+for (const [m] of beams) prefix.push(prefix[prefix.length - 1] + m);
+
+// number of prefix sums that are at most x
+function countUpTo(x) {
+  let lo = 0, hi = prefix.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (prefix[mid] <= x) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo;
+}
+
+// best fraction bp / bq; the products need more than 53 bits
+let bp = 0, bq = 1;
+beams.forEach(([m, b], i) => {
+  // beam i is where Ringo starts; full beams to its left are the cheapest others
+  const budget = S - m + b;
+  if (budget < 0) return;
+  let k = countUpTo(budget) - 1;
+  let used = prefix[k];
+  if (k > i) {
+    k = countUpTo(budget + m) - 2;
+    used = prefix[k + 1] - m;
+  }
+  const num = k * b + Math.min(b, budget - used);
+  if (BigInt(num) * BigInt(bq) > BigInt(bp) * BigInt(b)) {
+    bp = num;
+    bq = b;
+  }
+});
+bq *= n;
+let g = bp, h = bq;
+while (h > 0) [g, h] = [h, g % h];
+console.log(`${bp / g} ${bq / g}`);

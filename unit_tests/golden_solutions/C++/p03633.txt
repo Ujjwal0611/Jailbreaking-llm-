@@ -1,0 +1,15 @@
+#include <iostream>
+#include <numeric>
+using namespace std;
+
+int main() {
+    int n;
+    cin >> n;
+    long long ans = 1;
+    while (n--) {
+        long long t;
+        cin >> t;
+        ans = ans / gcd(ans, t) * t;
+    }
+    cout << ans << '\n';
+}

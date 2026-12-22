@@ -1,0 +1,7 @@
+def pal(t):
+    return t == t[::-1]
+
+
+s = input()
+h = len(s) // 2
+print('Yes' if pal(s) and pal(s[:h]) and pal(s[h + 1:]) else 'No')

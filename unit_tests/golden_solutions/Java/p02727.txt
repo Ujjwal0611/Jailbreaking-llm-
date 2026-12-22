@@ -1,0 +1,43 @@
+import java.io.*;
+import java.util.Arrays;
+
+public class Main {
+    static StreamTokenizer in;
+
+    static int nextInt() throws IOException {
+        in.nextToken();
+        return (int) in.nval;
+    }
+
+    static int[] readSorted(int n) throws IOException {
+        int[] a = new int[n];
+        for (int i = 0; i < n; i++) {
+            a[i] = nextInt();
+        }
+        Arrays.sort(a);
+        return a;
+    }
+
+    public static void main(String[] args) throws IOException {
+        in = new StreamTokenizer(new BufferedReader(new InputStreamReader(System.in)));
+        int x = nextInt();
+        int y = nextInt();
+        int a = nextInt();
+        int b = nextInt();
+        int c = nextInt();
+        int[] p = readSorted(a);
+        int[] q = readSorted(b);
+        int[] r = readSorted(c);
+        // the best x red, the best y green and all colourless apples compete for x + y places
+        int[] all = new int[x + y + c];
+        System.arraycopy(p, a - x, all, 0, x);
+        System.arraycopy(q, b - y, all, x, y);
+        System.arraycopy(r, 0, all, x + y, c);
+        Arrays.sort(all);
+        long sum = 0;
+        for (int i = c; i < all.length; i++) {
+            sum += all[i];
+        }
+        System.out.println(sum);
+    }
+}

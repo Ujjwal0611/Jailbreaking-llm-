@@ -1,0 +1,32 @@
+#include <algorithm>
+#include <functional>
+#include <iostream>
+#include <vector>
+using namespace std;
+
+int main() {
+    long long n, W, base = 0;
+    cin >> n >> W;
+    vector<vector<long long>> groups(4);  // values by weight - base
+    for (int i = 0; i < n; i++) {
+        long long w, v;
+        cin >> w >> v;
+        if (i == 0) base = w;
+        groups[w - base].push_back(v);
+    }
+    vector<vector<long long>> pre(4, vector<long long>(1, 0));  // best total for a given number of items
+    for (int g = 0; g < 4; g++) {
+        sort(groups[g].begin(), groups[g].end(), greater<>());
+        for (long long v : groups[g]) pre[g].push_back(pre[g].back() + v);
+    }
+    long long best = 0;
+    for (size_t i = 0; i < pre[0].size(); i++)
+        for (size_t j = 0; j < pre[1].size(); j++)
+            for (size_t k = 0; k < pre[2].size(); k++) {
+                long long left = W - base * (long long)i - (base + 1) * (long long)j - (base + 2) * (long long)k;
+                if (left < 0) break;
+                long long l = min(left / (base + 3), (long long)groups[3].size());
+                best = max(best, pre[0][i] + pre[1][j] + pre[2][k] + pre[3][l]);
+            }
+    cout << best << '\n';
+}

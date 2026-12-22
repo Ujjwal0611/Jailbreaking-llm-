@@ -1,0 +1,67 @@
+import java.util.Scanner;
+
+public class Main {
+    static int[][] g;
+    static boolean[][] seen;
+    static int[] number;
+
+    /**
+     * Rolls a cube over the net. The cube faces are 0/1 top/bottom, 2/3 north/south, 4/5 west/east;
+     * cube[position] is the face that is currently there.
+     */
+    static int roll(int i, int j, int t, int b, int n, int s, int w, int e) {
+        if (i < 0 || i >= 5 || j < 0 || j >= 5 || g[i][j] == 0 || seen[i][j]) {
+            return 0;
+        }
+        seen[i][j] = true;
+        number[b] = g[i][j];
+        return 1 + roll(i - 1, j, s, n, t, b, w, e)
+                + roll(i + 1, j, n, s, b, t, w, e)
+                + roll(i, j - 1, e, w, n, s, t, b)
+                + roll(i, j + 1, w, e, n, s, b, t);
+    }
+
+    static boolean proper() {
+        int cells = 0;
+        int si = 0;
+        int sj = 0;
+        for (int i = 0; i < 5; i++) {
+            for (int j = 0; j < 5; j++) {
+                if (g[i][j] != 0) {
+                    cells++;
+                    si = i;
+                    sj = j;
+                }
+            }
+        }
+        if (cells != 6) {
+            return false;
+        }
+        seen = new boolean[5][5];
+        number = new int[6];
+        if (roll(si, sj, 0, 1, 2, 3, 4, 5) != 6) {
+            return false;
+        }
+        int values = 0;
+        for (int x : number) {
+            values |= 1 << x;
+        }
+        // every face is covered once and the numbers are 1..6
+        return values == 0b1111110
+                && number[0] + number[1] == 7 && number[2] + number[3] == 7 && number[4] + number[5] == 7;
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int t = in.nextInt();
+        while (t-- > 0) {
+            g = new int[5][5];
+            for (int[] row : g) {
+                for (int j = 0; j < 5; j++) {
+                    row[j] = in.nextInt();
+                }
+            }
+            System.out.println(proper());
+        }
+    }
+}

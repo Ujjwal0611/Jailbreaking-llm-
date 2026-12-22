@@ -1,0 +1,14 @@
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.Scanner;
+
+public class Main {
+    static String format(double x) {
+        return new BigDecimal(x).setScale(6, RoundingMode.HALF_EVEN).toPlainString();
+    }
+
+    public static void main(String[] args) {
+        double r = Double.parseDouble(new Scanner(System.in).next());
+        System.out.println(format(Math.PI * r * r) + " " + format(2 * Math.PI * r));
+    }
+}

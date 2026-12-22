@@ -1,0 +1,22 @@
+#include <iostream>
+#include <string>
+using namespace std;
+
+int main() {
+    string s;
+    cin >> s;
+    // read from the back, the last word is then always unambiguous
+    size_t i = s.size();
+    bool ok = true;
+    while (i > 0 && ok) {
+        ok = false;
+        for (const string w : {"dream", "dreamer", "erase", "eraser"}) {
+            if (i >= w.size() && s.compare(i - w.size(), w.size(), w) == 0) {
+                i -= w.size();
+                ok = true;
+                break;
+            }
+        }
+    }
+    cout << (ok ? "YES" : "NO") << '\n';
+}

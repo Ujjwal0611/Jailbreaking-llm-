@@ -1,0 +1,18 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const n = data[0];
+
+// operations needed when the first prefix sum must have the given sign
+function cost(sign) {
+  let total = 0, ops = 0;
+  for (let i = 1; i <= n; i++) {
+    total += data[i];
+    if (total * sign <= 0) {
+      ops += Math.abs(sign - total);
+      total = sign;
+    }
+    sign = -sign;
+  }
+  return ops;
+}
+
+console.log(Math.min(cost(1), cost(-1)));

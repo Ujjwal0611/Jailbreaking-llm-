@@ -1,0 +1,51 @@
+#include <algorithm>
+#include <iostream>
+#include <utility>
+#include <vector>
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n, m;
+    cin >> n >> m;
+    vector<vector<pair<int, long long>>> adj(n + 1);
+    for (int i = 0; i < m; i++) {
+        int u, v;
+        long long s;
+        cin >> u >> v >> s;
+        adj[u].push_back({v, s});
+        adj[v].push_back({u, s});
+    }
+    // value[v] = sign[v] * t + shift[v], where t is the value of vertex 1
+    vector<int> sign(n + 1, 0);
+    vector<long long> shift(n + 1, 0);
+    sign[1] = 1;
+    long long lo = 1, hi = 1000000000000000000LL;
+    bool has_fixed = false, ok = true;
+    long long fixed_t = 0;
+    vector<int> order = {1};
+    for (size_t i = 0; i < order.size(); i++) {
+        int v = order[i];
+        if (sign[v] == 1) lo = max(lo, 1 - shift[v]);
+        else hi = min(hi, shift[v] - 1);
+        for (auto [u, s] : adj[v]) {
+            if (sign[u] == 0) {
+                sign[u] = -sign[v];
+                shift[u] = s - shift[v];
+                order.push_back(u);
+            } else if (sign[u] == -sign[v]) {
+                if (shift[u] + shift[v] != s) ok = false;
+            } else {
+                // 2 * sign * t + shifts = s
+                long long t = (s - shift[u] - shift[v]) * sign[v];
+                if (t % 2 != 0 || (has_fixed && fixed_t != t / 2)) ok = false;
+                has_fixed = true;
+                fixed_t = t / 2;
+            }
+        }
+    }
+    if (!ok) cout << 0 << '\n';
+    else if (has_fixed) cout << (lo <= fixed_t && fixed_t <= hi ? 1 : 0) << '\n';
+    else cout << max(0LL, hi - lo + 1) << '\n';
+}

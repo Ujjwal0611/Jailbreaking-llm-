@@ -1,0 +1,53 @@
+#include <bitset>
+#include <cstdint>
+#include <iostream>
+#include <utility>
+#include <vector>
+using namespace std;
+
+vector<vector<pair<int, int>>> adj;
+vector<uint64_t> rootMask;   // edges on the path from vertex 1
+
+void walk(int v, int p) {
+    for (auto &e : adj[v]) {
+        if (e.first == p) continue;
+        rootMask[e.first] = rootMask[v] | uint64_t(1) << e.second;
+        walk(e.first, v);
+    }
+}
+
+int main() {
+    int n;
+    cin >> n;
+    adj.resize(n + 1);
+    rootMask.assign(n + 1, 0);
+    for (int i = 0; i + 1 < n; i++) {
+        int a, b;
+        cin >> a >> b;
+        adj[a].push_back({b, i});
+        adj[b].push_back({a, i});
+    }
+    walk(1, 0);
+    int m;
+    cin >> m;
+    // inclusion-exclusion over the paths that are completely white
+    vector<uint64_t> united(size_t(1) << m, 0);   // union of the paths in a subset
+    __int128 ans = 0;
+    ans += uint64_t(1) << (n - 1);
+    for (int i = 0; i < m; i++) {
+        int u, v;
+        cin >> u >> v;
+        uint64_t path = rootMask[u] ^ rootMask[v];
+        for (size_t s = 0; s < size_t(1) << i; s++) {
+            size_t t = s | size_t(1) << i;
+            united[t] = united[s] | path;
+            uint64_t ways = uint64_t(1) << (n - 1 - bitset<64>(united[t]).count());
+            if (bitset<64>(t).count() % 2)
+                ans -= ways;
+            else
+                ans += ways;
+        }
+    }
+    cout << static_cast<long long>(ans) << '\n';
+    return 0;
+}

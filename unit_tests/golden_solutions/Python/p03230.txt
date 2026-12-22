@@ -1,0 +1,18 @@
+n = int(input())
+k = 1
+while k * (k - 1) // 2 < n:
+    k += 1
+if k * (k - 1) // 2 != n:
+    print('No')
+else:
+    sets = [[] for _ in range(k)]
+    x = 1
+    for i in range(k):
+        for j in range(i + 1, k):
+            sets[i].append(x)
+            sets[j].append(x)
+            x += 1
+    print('Yes')
+    print(k)
+    for s in sets:
+        print(len(s), *s)

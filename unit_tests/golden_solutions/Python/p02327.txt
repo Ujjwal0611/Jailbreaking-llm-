@@ -1,0 +1,22 @@
+import sys
+
+data = sys.stdin.read().split()
+H, W = int(data[0]), int(data[1])
+height = [0] * (W + 1)
+best = 0
+pos = 2
+for _ in range(H):
+    for j in range(W):
+        height[j] = height[j] + 1 if data[pos + j] == '0' else 0
+    pos += W
+    stack = []
+    for j in range(W + 1):
+        h = height[j]
+        start = j
+        while stack and stack[-1][1] >= h:
+            start, hh = stack.pop()
+            area = hh * (j - start)
+            if area > best:
+                best = area
+        stack.append((start, h))
+print(best)

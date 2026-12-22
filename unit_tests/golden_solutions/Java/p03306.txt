@@ -1,0 +1,82 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    static final BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+    static StringTokenizer tokens = new StringTokenizer("");
+
+    static String next() throws IOException {
+        while (!tokens.hasMoreTokens()) {
+            tokens = new StringTokenizer(in.readLine());
+        }
+        return tokens.nextToken();
+    }
+
+    static int nextInt() throws IOException {
+        return Integer.parseInt(next());
+    }
+
+    public static void main(String[] args) throws IOException {
+        int n = nextInt();
+        int m = nextInt();
+        List<List<int[]>> adj = new ArrayList<>();
+        for (int i = 0; i <= n; i++) {
+            adj.add(new ArrayList<>());
+        }
+        for (int i = 0; i < m; i++) {
+            int u = nextInt();
+            int v = nextInt();
+            int s = nextInt();
+            adj.get(u).add(new int[]{v, s});
+            adj.get(v).add(new int[]{u, s});
+        }
+        // value[v] = sign[v] * t + shift[v], where t is the value of vertex 1
+        int[] sign = new int[n + 1];
+        long[] shift = new long[n + 1];
+        sign[1] = 1;
+        long lo = 1;
+        long hi = 1_000_000_000_000_000_000L;
+        boolean ok = true;
+        boolean isFixed = false;
+        long fixed = 0;
+        int[] order = new int[n];
+        order[0] = 1;
+        int size = 1;
+        for (int i = 0; i < size; i++) {
+            int v = order[i];
+            if (sign[v] == 1) {
+                lo = Math.max(lo, 1 - shift[v]);
+            } else {
+                hi = Math.min(hi, shift[v] - 1);
+            }
+            for (int[] edge : adj.get(v)) {
+                int u = edge[0];
+                int s = edge[1];
+                if (sign[u] == 0) {
+                    sign[u] = -sign[v];
+                    shift[u] = s - shift[v];
+                    order[size++] = u;
+                } else if (sign[u] == -sign[v]) {
+                    if (shift[u] + shift[v] != s) {
+                        ok = false;
+                    }
+                } else {
+                    // 2 * sign * t + shifts = s
+                    long t = (s - shift[u] - shift[v]) * sign[v];
+                    if (t % 2 != 0 || isFixed && fixed != t / 2) {
+                        ok = false;
+                    }
+                    isFixed = true;
+                    fixed = t / 2;
+                }
+            }
+        }
+        if (!ok) {
+            System.out.println(0);
+        } else if (isFixed) {
+            System.out.println(lo <= fixed && fixed <= hi ? 1 : 0);
+        } else {
+            System.out.println(Math.max(0, hi - lo + 1));
+        }
+    }
+}

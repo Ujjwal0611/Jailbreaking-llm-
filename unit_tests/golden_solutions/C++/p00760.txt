@@ -1,0 +1,21 @@
+#include <iostream>
+using namespace std;
+
+// days from 1/1/1 up to the given date
+int daysBefore(int y, int m, int d) {
+    int total = 0;
+    for (int year = 1; year < y; year++) total += year % 3 == 0 ? 200 : 195;
+    for (int month = 1; month < m; month++) total += y % 3 == 0 || month % 2 == 1 ? 20 : 19;
+    return total + d - 1;
+}
+
+int main() {
+    int n;
+    cin >> n;
+    while (n--) {
+        int y, m, d;
+        cin >> y >> m >> d;
+        cout << daysBefore(1000, 1, 1) - daysBefore(y, m, d) << '\n';
+    }
+    return 0;
+}

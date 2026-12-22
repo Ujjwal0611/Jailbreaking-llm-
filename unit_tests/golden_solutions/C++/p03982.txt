@@ -1,0 +1,32 @@
+#include <algorithm>
+#include <functional>
+#include <iostream>
+#include <queue>
+#include <vector>
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n;
+    cin >> n;
+    vector<long long> a(n), b(n);
+    for (auto &v : a) cin >> v;
+    for (auto &v : b) cin >> v;
+    // f(y): cheapest cost when y materials are carried on to the next point (convex in y).
+    // It is stored by its breakpoints (shifted by `shift`), valid for y <= shift.
+    priority_queue<long long, vector<long long>, greater<>> heap;
+    long long shift = 0, base = 0;
+    for (int i = 0; i < n; i++) {
+        shift += a[i] - b[i];  // shift is also the largest y that is possible
+        if (i == n - 1) break;
+        heap.push(-shift);
+        heap.push(-shift);
+        long long p = heap.top() + shift;
+        base -= min(p, shift);
+        if (p <= shift) heap.pop();
+    }
+    long long ans = base;
+    for (; !heap.empty(); heap.pop()) ans += max(0LL, -(heap.top() + shift));
+    cout << ans << '\n';
+}

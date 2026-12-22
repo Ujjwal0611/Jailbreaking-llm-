@@ -1,0 +1,20 @@
+const [H, W] = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+
+function solve(h, w) {
+  let best = h * w;
+  const update = (a, b, c) => {
+    best = Math.min(best, Math.max(a, b, c) - Math.min(a, b, c));
+  };
+  for (let x = 1; x < h; x++) {
+    const rest = h - x;
+    const halfW = Math.floor(w / 2);
+    update(x * w, rest * halfW, rest * (w - halfW));
+    if (rest > 1) {
+      const half = Math.floor(rest / 2);
+      update(x * w, half * w, (rest - half) * w);
+    }
+  }
+  return best;
+}
+
+console.log(Math.min(solve(H, W), solve(W, H)));

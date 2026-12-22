@@ -1,0 +1,12 @@
+#include <iostream>
+#include <numeric>
+using namespace std;
+
+int main() {
+    long long a, b, c, d;
+    cin >> a >> b >> c >> d;
+    long long l = lcm(c, d);
+    auto f = [&](long long x) { return x - x / c - x / d + x / l; };
+    cout << f(b) - f(a - 1) << '\n';
+    return 0;
+}

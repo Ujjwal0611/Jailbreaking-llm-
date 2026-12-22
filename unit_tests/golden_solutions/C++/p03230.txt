@@ -1,0 +1,31 @@
+#include <iostream>
+#include <vector>
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    long long n;
+    cin >> n;
+    long long k = 1;
+    while (k * (k - 1) / 2 < n) k++;
+    if (k * (k - 1) / 2 != n) {
+        cout << "No\n";
+        return 0;
+    }
+    // element x belongs to exactly one pair of sets
+    vector<vector<int>> sets(k);
+    int x = 1;
+    for (int i = 0; i < k; i++)
+        for (int j = i + 1; j < k; j++) {
+            sets[i].push_back(x);
+            sets[j].push_back(x);
+            x++;
+        }
+    cout << "Yes\n" << k << '\n';
+    for (auto &s : sets) {
+        cout << s.size();
+        for (int v : s) cout << ' ' << v;
+        cout << '\n';
+    }
+}

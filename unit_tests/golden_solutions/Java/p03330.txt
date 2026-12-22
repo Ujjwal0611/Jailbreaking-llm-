@@ -1,0 +1,60 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    static final BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+    static StringTokenizer tokens = new StringTokenizer("");
+
+    static String next() throws IOException {
+        while (!tokens.hasMoreTokens()) {
+            tokens = new StringTokenizer(in.readLine());
+        }
+        return tokens.nextToken();
+    }
+
+    static int nextInt() throws IOException {
+        return Integer.parseInt(next());
+    }
+
+    static int[] readInts(int n) throws IOException {
+        int[] a = new int[n];
+        for (int i = 0; i < n; i++) {
+            a[i] = nextInt();
+        }
+        return a;
+    }
+
+    public static void main(String[] args) throws IOException {
+        int n = nextInt();
+        int c = nextInt();
+        int[][] d = new int[c][];
+        for (int i = 0; i < c; i++) {
+            d[i] = readInts(c);
+        }
+        int[][] count = new int[3][c];
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < n; j++) {
+                count[(i + j) % 3][nextInt() - 1]++;
+            }
+        }
+        int[][] cost = new int[3][c]; // cost[r][y]: repaint the whole class r with colour y
+        for (int r = 0; r < 3; r++) {
+            for (int x = 0; x < c; x++) {
+                for (int y = 0; y < c; y++) {
+                    cost[r][y] += count[r][x] * d[x][y];
+                }
+            }
+        }
+        int best = Integer.MAX_VALUE;
+        for (int x = 0; x < c; x++) {
+            for (int y = 0; y < c; y++) {
+                for (int z = 0; z < c; z++) {
+                    if (x != y && y != z && x != z) {
+                        best = Math.min(best, cost[0][x] + cost[1][y] + cost[2][z]);
+                    }
+                }
+            }
+        }
+        System.out.println(best);
+    }
+}

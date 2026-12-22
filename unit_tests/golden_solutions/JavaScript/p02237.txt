@@ -1,0 +1,12 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const n = data[0];
+const out = [];
+let pos = 1;
+for (let i = 0; i < n; i++) {
+  const k = data[pos + 1];
+  const row = new Array(n).fill(0);
+  for (let j = 0; j < k; j++) row[data[pos + 2 + j] - 1] = 1;
+  pos += 2 + k;
+  out.push(row.join(' '));
+}
+console.log(out.join('\n'));

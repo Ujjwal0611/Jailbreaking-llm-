@@ -1,0 +1,28 @@
+3
+9. , C,
+10
+insert " x "
+insert "  "
+delete word
+delete word
+delete char
+backward char
+insert "  "
+delete word
+backward word
+backward word
+9,9 9C, .C.  b.
+8
+backward word
+forward word
+delete char
+insert "  "
+insert "a"
+insert "a"
+forward char
+backward char
+,  ,b  b .b
+3
+delete word
+backward char
+forward word

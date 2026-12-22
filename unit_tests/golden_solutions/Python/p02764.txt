@@ -1,0 +1,54 @@
+from math import atan2, acos, hypot, pi
+
+n, k = map(int, input().split())
+pts = [tuple(map(int, input().split())) for _ in range(n)]
+
+
+def feasible(t):
+    """Is some point within distance t/c of at least k pieces?"""
+    for i in range(n):
+        xi, yi, ci = pts[i]
+        r = t / ci
+        base = 1
+        events = []
+        for j in range(n):
+            if j == i:
+                continue
+            xj, yj, cj = pts[j]
+            s = t / cj
+            d = hypot(xj - xi, yj - yi)
+            if d + r <= s:
+                base += 1
+            elif d <= r + s and d + s >= r:
+                mid = atan2(yj - yi, xj - xi)
+                half = acos(max(-1.0, min(1.0, (r * r + d * d - s * s) / (2 * r * d))))
+                lo, hi = mid - half, mid + half
+                if lo < -pi:
+                    lo += 2 * pi
+                if hi > pi:
+                    hi -= 2 * pi
+                events.append((lo, 0))
+                events.append((hi, 1))
+                if lo > hi:
+                    base += 1
+        best = cur = base
+        for _, kind in sorted(events):
+            cur += 1 if kind == 0 else -1
+            if cur > best:
+                best = cur
+        if best >= k:
+            return True
+    return False
+
+
+if k == 1:
+    print('0.000000')
+else:
+    lo, hi = 0.0, 300000.0
+    for _ in range(70):
+        mid = (lo + hi) / 2
+        if feasible(mid):
+            hi = mid
+        else:
+            lo = mid
+    print('%.6f' % hi)

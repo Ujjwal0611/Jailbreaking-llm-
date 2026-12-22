@@ -1,0 +1,40 @@
+import sys
+
+
+def main():
+    data = list(map(int, sys.stdin.read().split()))
+    n, k = data[0], data[1]
+    adj = [[] for _ in range(n + 1)]
+    edges = list(zip(data[2::2], data[3::2]))
+    for a, b in edges:
+        adj[a].append(b)
+        adj[b].append(a)
+
+    def within(starts, depth):
+        """Vertices at distance at most depth from the centre given by starts."""
+        seen = [False] * (n + 1)
+        for v in starts:
+            seen[v] = True
+        layer = list(starts)
+        total = len(layer)
+        for _ in range(depth):
+            nxt = []
+            for v in layer:
+                for u in adj[v]:
+                    if not seen[u]:
+                        seen[u] = True
+                        nxt.append(u)
+            if not nxt:
+                break
+            total += len(nxt)
+            layer = nxt
+        return total
+
+    if k % 2 == 0:
+        best = max(within([v], k // 2) for v in range(1, n + 1))
+    else:
+        best = max(within([a, b], k // 2) for a, b in edges)
+    print(n - best)
+
+
+main()

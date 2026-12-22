@@ -1,0 +1,107 @@
+import java.util.*;
+
+public class Main {
+    static final long MOD = 1_000_000_007;
+
+    static long power(long b, long e) {
+        long r = 1;
+        for (b %= MOD; e > 0; e >>= 1) {
+            if ((e & 1) == 1) {
+                r = r * b % MOD;
+            }
+            b = b * b % MOD;
+        }
+        return r;
+    }
+
+    /** Determinant of the reduced Laplacian by elimination inside the band. */
+    static long spanningTrees(int h, int w, String[] grid) {
+        int[][] index = new int[h + 2][w + 2];
+        for (int[] row : index) {
+            Arrays.fill(row, -1);
+        }
+        int cells = 0;
+        for (int i = 0; i < h; i++) {
+            for (int j = 0; j < w; j++) {
+                if (grid[i].charAt(j) == '.') {
+                    index[i + 1][j + 1] = cells++;
+                }
+            }
+        }
+        int n = cells - 1;   // the last cell is left out
+        if (n <= 0) {
+            return 1;
+        }
+        // the nonzero entries of a row always fit into 2w + 1 consecutive columns: store them cyclically
+        int ring = 2 * w + 2;
+        long[][] rows = new long[n][ring];
+        int[] di = {-1, 1, 0, 0};
+        int[] dj = {0, 0, -1, 1};
+        for (int i = 1; i <= h; i++) {
+            for (int j = 1; j <= w; j++) {
+                int v = index[i][j];
+                if (v < 0 || v == n) {
+                    continue;
+                }
+                int degree = 0;
+                for (int d = 0; d < 4; d++) {
+                    int u = index[i + di[d]][j + dj[d]];
+                    if (u >= 0) {
+                        degree++;
+                        if (u < n) {
+                            rows[v][u % ring] = MOD - 1;
+                        }
+                    }
+                }
+                rows[v][v % ring] = degree;
+            }
+        }
+        long det = 1;
+        for (int k = 0; k < n; k++) {
+            int col = k % ring;
+            int end = Math.min(n, k + w + 1);
+            int pivot = k;
+            while (pivot < end && rows[pivot][col] == 0) {
+                pivot++;
+            }
+            if (pivot == end) {
+                return 0;
+            }
+            if (pivot != k) {
+                long[] tmp = rows[pivot];
+                rows[pivot] = rows[k];
+                rows[k] = tmp;
+                det = MOD - det;
+            }
+            long[] row = rows[k];
+            det = det * row[col] % MOD;
+            long inv = power(row[col], MOD - 2);
+            for (int r = k + 1; r < end; r++) {
+                long[] other = rows[r];
+                if (other[col] != 0) {
+                    long f = MOD - other[col] * inv % MOD;
+                    for (int c = 0; c < ring; c++) {
+                        other[c] = (other[c] + row[c] * f) % MOD;
+                    }
+                }
+            }
+        }
+        return det % MOD;
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        for (int cas = 1; ; cas++) {
+            int h = in.nextInt();
+            int w = in.nextInt();
+            if (h == 0) {
+                break;
+            }
+            String[] grid = new String[h];
+            for (int i = 0; i < h; i++) {
+                grid[i] = in.next();
+            }
+            System.out.println("Case " + cas + ": " + spanningTrees(h, w, grid));
+        }
+    }
+}

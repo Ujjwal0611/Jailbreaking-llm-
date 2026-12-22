@@ -1,0 +1,25 @@
+while True:
+    m = int(input())
+    if m == 0:
+        break
+    p = [tuple(map(int, input().split())) for _ in range(m)]
+    strips = {}
+    for i in range(m):
+        (x1, y1), (x2, y2) = sorted((p[i], p[(i + 1) % m]))
+        for x in range(x1, x2):
+            dx, dy = x2 - x1, y2 - y1
+            a = y1 * dx + dy * (x - x1)      # height at x, times dx
+            b = a + dy
+            low = min(a, b) // dx
+            high = -(-max(a, b) // dx)
+            strips.setdefault(x, []).append(((a + b) / dx, low, high))
+    total = 0
+    for edges in strips.values():
+        edges.sort()
+        top = -10 ** 9
+        for lower, upper in zip(edges[::2], edges[1::2]):
+            start = max(top, lower[1])
+            if upper[2] > start:
+                total += upper[2] - start
+                top = upper[2]
+    print(total)

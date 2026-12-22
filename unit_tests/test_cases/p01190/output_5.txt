@@ -1,0 +1,6 @@
+AMBIGUOUS
+(B)
+(A)
+(B (DD) (CC))
+(E CE)
+AMBIGUOUS

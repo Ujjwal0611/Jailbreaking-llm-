@@ -1,0 +1,59 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    static final BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+    static StringTokenizer tokens = new StringTokenizer("");
+
+    static String next() throws IOException {
+        while (!tokens.hasMoreTokens()) {
+            tokens = new StringTokenizer(in.readLine());
+        }
+        return tokens.nextToken();
+    }
+
+    static int nextInt() throws IOException {
+        return Integer.parseInt(next());
+    }
+
+    public static void main(String[] args) throws IOException {
+        int n = nextInt();
+        long capacity = nextInt();
+        List<List<Integer>> groups = new ArrayList<>(); // values by weight - base
+        for (int g = 0; g < 4; g++) {
+            groups.add(new ArrayList<>());
+        }
+        long base = 0;
+        for (int i = 0; i < n; i++) {
+            int w = nextInt();
+            int v = nextInt();
+            if (i == 0) {
+                base = w;
+            }
+            groups.get((int) (w - base)).add(v);
+        }
+        long[][] pre = new long[4][]; // pre[g][c]: value of the best c items of group g
+        for (int g = 0; g < 4; g++) {
+            List<Integer> values = groups.get(g);
+            values.sort(Collections.reverseOrder());
+            pre[g] = new long[values.size() + 1];
+            for (int i = 0; i < values.size(); i++) {
+                pre[g][i + 1] = pre[g][i] + values.get(i);
+            }
+        }
+        long best = 0;
+        for (int i = 0; i < pre[0].length; i++) {
+            for (int j = 0; j < pre[1].length; j++) {
+                for (int k = 0; k < pre[2].length; k++) {
+                    long left = capacity - base * i - (base + 1) * j - (base + 2) * k;
+                    if (left < 0) {
+                        break;
+                    }
+                    int l = (int) Math.min(left / (base + 3), pre[3].length - 1);
+                    best = Math.max(best, pre[0][i] + pre[1][j] + pre[2][k] + pre[3][l]);
+                }
+            }
+        }
+        System.out.println(best);
+    }
+}

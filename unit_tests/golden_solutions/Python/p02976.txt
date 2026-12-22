@@ -1,0 +1,35 @@
+import sys
+
+data = list(map(int, sys.stdin.read().split()))
+n, m = data[0], data[1]
+if m % 2:
+    print(-1)
+else:
+    adj = [[] for _ in range(n + 1)]
+    for i in range(m):
+        a, b = data[2 + 2 * i], data[3 + 2 * i]
+        adj[a].append(b)
+        adj[b].append(a)
+    parent = [0] * (n + 1)
+    parent[1] = -1
+    order = [1]
+    for v in order:
+        for u in adj[v]:
+            if parent[u] == 0:
+                parent[u] = v
+                order.append(u)
+    odd = [0] * (n + 1)
+    out = []
+    for i in range(m):
+        a, b = data[2 + 2 * i], data[3 + 2 * i]
+        if parent[a] != b and parent[b] != a:
+            out.append('%d %d' % (a, b))
+            odd[a] ^= 1
+    for v in reversed(order[1:]):
+        p = parent[v]
+        if odd[v]:
+            out.append('%d %d' % (v, p))
+        else:
+            out.append('%d %d' % (p, v))
+            odd[p] ^= 1
+    print('\n'.join(out))

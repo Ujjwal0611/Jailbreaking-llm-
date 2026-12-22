@@ -1,0 +1,23 @@
+import sys
+
+
+def main():
+    data = list(map(int, sys.stdin.read().split()))
+    n = data[0]
+    a = [0] + data[1:n + 1] + [10 ** 10]
+    bad = sum(a[i] > a[i + 1] for i in range(n + 1))
+    if bad == 0:
+        return 0
+    q = data[n + 1]
+    for i in range(q):
+        x, y = data[n + 2 + 2 * i], data[n + 3 + 2 * i]
+        around = {x - 1, x, y - 1, y}
+        bad -= sum(a[j] > a[j + 1] for j in around)
+        a[x], a[y] = a[y], a[x]
+        bad += sum(a[j] > a[j + 1] for j in around)
+        if bad == 0:
+            return i + 1
+    return -1
+
+
+print(main())

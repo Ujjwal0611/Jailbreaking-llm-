@@ -1,0 +1,5 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const [n, m] = data;
+let left = n;
+for (let i = 0; i < m; i++) left -= data[2 + i];
+console.log(Math.max(-1, left));

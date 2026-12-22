@@ -1,0 +1,2 @@
+const [n, m] = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+console.log(m <= 2 * n ? Math.floor(m / 2) : n + Math.floor((m - 2 * n) / 4));

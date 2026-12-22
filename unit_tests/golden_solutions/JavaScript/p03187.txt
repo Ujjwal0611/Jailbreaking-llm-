@@ -1,0 +1,23 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const L = data[0], n = data[1];
+
+// First walk to tree i counter-clockwise, then alternate directions.
+function solve(x) {
+  const pre = [0];
+  for (let i = 0; i < n; i++) pre.push(pre[i] + x[i]);
+  let best = 0;
+  for (let i = 1; i <= n; i++) {
+    const rest = n - i;
+    const r = (rest + 1) >> 1; // trees reached clockwise
+    const l = rest >> 1;       // further trees reached counter-clockwise
+    let total = 2 * (pre[i + l] - pre[i - 1]);
+    total += 2 * (r * L - (pre[n] - pre[n - r]));
+    const last = rest % 2 === 0 ? x[i + l - 1] : L - x[n - r];
+    best = Math.max(best, total - last);
+  }
+  return best;
+}
+
+const x = data.slice(2, 2 + n);
+const mirrored = x.map(v => L - v).reverse();
+console.log(Math.max(solve(x), solve(mirrored)));

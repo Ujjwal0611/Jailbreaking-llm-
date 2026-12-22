@@ -1,0 +1,34 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    static final BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+    static StringTokenizer tokens = new StringTokenizer("");
+
+    static String next() throws IOException {
+        while (!tokens.hasMoreTokens()) {
+            tokens = new StringTokenizer(in.readLine());
+        }
+        return tokens.nextToken();
+    }
+
+    static int nextInt() throws IOException {
+        return Integer.parseInt(next());
+    }
+
+    public static void main(String[] args) throws IOException {
+        int n = nextInt();
+        long sum = 0;
+        int smallest = Integer.MAX_VALUE; // smallest b among positions with a > b
+        for (int i = 0; i < n; i++) {
+            int a = nextInt();
+            int b = nextInt();
+            sum += a;
+            if (a > b) {
+                smallest = Math.min(smallest, b);
+            }
+        }
+        // equal sums: no position with a > b means the sequences are identical
+        System.out.println(smallest == Integer.MAX_VALUE ? 0 : sum - smallest);
+    }
+}

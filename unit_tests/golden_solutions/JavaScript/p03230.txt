@@ -1,0 +1,20 @@
+const n = Number(require('fs').readFileSync(0, 'utf8'));
+let k = 1;
+while (k * (k - 1) / 2 < n) k++;
+if (k * (k - 1) / 2 !== n) {
+  console.log('No');
+} else {
+  // every pair of sets shares exactly one element
+  const sets = Array.from({ length: k }, () => []);
+  let x = 1;
+  for (let i = 0; i < k; i++) {
+    for (let j = i + 1; j < k; j++) {
+      sets[i].push(x);
+      sets[j].push(x);
+      x++;
+    }
+  }
+  const out = ['Yes', k];
+  for (const s of sets) out.push([s.length, ...s].join(' '));
+  console.log(out.join('\n'));
+}

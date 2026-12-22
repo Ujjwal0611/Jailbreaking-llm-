@@ -1,0 +1,71 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    static final BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+    static StringTokenizer tokens = new StringTokenizer("");
+
+    static String next() throws IOException {
+        while (!tokens.hasMoreTokens()) {
+            tokens = new StringTokenizer(in.readLine());
+        }
+        return tokens.nextToken();
+    }
+
+    static int nextInt() throws IOException {
+        return Integer.parseInt(next());
+    }
+
+    static int[] readInts(int n) throws IOException {
+        int[] a = new int[n];
+        for (int i = 0; i < n; i++) {
+            a[i] = nextInt();
+        }
+        return a;
+    }
+
+    public static void main(String[] args) throws IOException {
+        int n = nextInt();
+        int[] a = readInts(n);
+        int[] values = Arrays.stream(a).sorted().distinct().toArray();
+        int size = 1;
+        while (size < values.length) {
+            size *= 2;
+        }
+        // Segment tree for minimum with range add; leaf c holds
+        // c + (number of earlier elements greater than c).
+        long[] min = new long[2 * size];
+        long[] add = new long[2 * size];
+        Arrays.fill(min, 1_000_000_000_000_000_000L);
+        for (int i = 0; i < values.length; i++) {
+            min[size + i] = values[i];
+        }
+        for (int i = size - 1; i > 0; i--) {
+            min[i] = Math.min(min[2 * i], min[2 * i + 1]);
+        }
+        long ans = 0;
+        for (int x : a) {
+            int leaf = Arrays.binarySearch(values, x) + size;
+            // minimum over c >= x
+            long best = min[leaf];
+            for (int i = leaf; i > 1; ) {
+                if (i % 2 == 0) {
+                    best = Math.min(best, min[i + 1]);
+                }
+                i /= 2;
+                best += add[i];
+            }
+            ans += best - x;
+            // every c < x gets one more greater element
+            for (int i = leaf; i > 1; ) {
+                if (i % 2 == 1) {
+                    min[i - 1]++;
+                    add[i - 1]++;
+                }
+                i /= 2;
+                min[i] = Math.min(min[2 * i], min[2 * i + 1]) + add[i];
+            }
+        }
+        System.out.println(ans);
+    }
+}

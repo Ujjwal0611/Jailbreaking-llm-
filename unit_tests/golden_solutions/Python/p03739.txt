@@ -1,0 +1,16 @@
+input()
+a = list(map(int, input().split()))
+
+
+def cost(sign):
+    total = ops = 0
+    for x in a:
+        total += x
+        if total * sign <= 0:
+            ops += abs(sign - total)
+            total = sign
+        sign = -sign
+    return ops
+
+
+print(min(cost(1), cost(-1)))

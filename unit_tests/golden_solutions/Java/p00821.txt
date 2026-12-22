@@ -1,0 +1,63 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    static StreamTokenizer in;
+
+    static int nextInt() throws IOException {
+        in.nextToken();
+        return (int) in.nval;
+    }
+
+    public static void main(String[] args) throws IOException {
+        in = new StreamTokenizer(new BufferedReader(new InputStreamReader(System.in)));
+        while (true) {
+            int m = nextInt();
+            if (m == 0) {
+                break;
+            }
+            int[] px = new int[m];
+            int[] py = new int[m];
+            int minX = Integer.MAX_VALUE;
+            int maxX = Integer.MIN_VALUE;
+            for (int i = 0; i < m; i++) {
+                px[i] = nextInt();
+                py[i] = nextInt();
+                minX = Math.min(minX, px[i]);
+                maxX = Math.max(maxX, px[i]);
+            }
+            long total = 0;
+            List<double[]> edges = new ArrayList<>();   // {twice the middle height, lowest row, highest row}
+            for (int x = minX; x < maxX; x++) {
+                // edges that cross the strip [x, x + 1], from bottom to top
+                edges.clear();
+                for (int i = 0; i < m; i++) {
+                    int j = (i + 1) % m;
+                    int a = px[i] < px[j] ? i : j;
+                    int b = i + j - a;
+                    if (px[a] > x || px[b] <= x) {
+                        continue;
+                    }
+                    int dx = px[b] - px[a];
+                    int dy = py[b] - py[a];
+                    int h1 = py[a] * dx + dy * (x - px[a]);   // height at x, times dx
+                    int h2 = h1 + dy;
+                    int low = Math.floorDiv(Math.min(h1, h2), dx);
+                    int high = -Math.floorDiv(-Math.max(h1, h2), dx);
+                    edges.add(new double[]{(double) (h1 + h2) / dx, low, high});
+                }
+                edges.sort(Comparator.comparingDouble((double[] e) -> e[0]));
+                int top = Integer.MIN_VALUE;
+                for (int k = 0; k + 1 < edges.size(); k += 2) {
+                    int start = Math.max(top, (int) edges.get(k)[1]);
+                    int end = (int) edges.get(k + 1)[2];
+                    if (end > start) {
+                        total += end - start;
+                        top = end;
+                    }
+                }
+            }
+            System.out.println(total);
+        }
+    }
+}

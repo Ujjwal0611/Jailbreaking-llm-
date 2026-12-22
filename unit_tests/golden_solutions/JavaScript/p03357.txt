@@ -1,0 +1,39 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/);
+const n = Number(data[0]);
+const W = n + 1;
+const posW = new Int32Array(n), posB = new Int32Array(n);
+for (let i = 0; i < 2 * n; i++) {
+  const c = data[1 + 2 * i], a = Number(data[2 + 2 * i]) - 1;
+  if (c === 'W') posW[a] = i;
+  else posB[a] = i;
+}
+
+// cost[i * W + j]: balls left of own[i] among own > i and other >= j
+function costs(own, other) {
+  const res = new Int32Array(n * W);
+  for (let i = 0; i < n; i++) {
+    const p = own[i];
+    let c = 0;
+    for (let k = i + 1; k < n; k++) if (own[k] < p) c++;
+    res[i * W + n] = c;
+    for (let j = n - 1; j >= 0; j--) {
+      if (other[j] < p) c++;
+      res[i * W + j] = c;
+    }
+  }
+  return res;
+}
+
+const cw = costs(posW, posB);
+const cb = costs(posB, posW);
+// dp[j]: i white and j black balls already placed
+const dp = new Int32Array(n + 1);
+for (let j = 0; j < n; j++) dp[j + 1] = dp[j] + cb[j * W];
+for (let i = 1; i <= n; i++) {
+  const row = (i - 1) * W;
+  dp[0] += cw[row];
+  for (let j = 1; j <= n; j++) {
+    dp[j] = Math.min(dp[j] + cw[row + j], dp[j - 1] + cb[(j - 1) * W + i]);
+  }
+}
+console.log(dp[n]);

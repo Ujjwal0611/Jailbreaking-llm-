@@ -1,0 +1,19 @@
+def cost(bags, price, group, percent):
+    """Full groups are discounted, the remaining bags are not."""
+    full = bags // group * group
+    return full * price * percent // 100 + (bags - full) * price
+
+
+while True:
+    a = int(input()) // 100
+    if a == 0:
+        break
+    best = None
+    for c in range(a // 5 + 1):
+        for b in range((a - 5 * c) // 3 + 1):
+            rest = a - 5 * c - 3 * b
+            if rest % 2 == 0:
+                total = cost(rest // 2, 380, 5, 80) + cost(b, 550, 4, 85) + cost(c, 850, 3, 88)
+                if best is None or total < best:
+                    best = total
+    print(best)

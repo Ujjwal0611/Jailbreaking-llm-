@@ -1,0 +1,31 @@
+#include <algorithm>
+#include <iostream>
+#include <limits>
+#include <vector>
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n, c;
+    cin >> n >> c;
+    vector<vector<long long>> d(c, vector<long long>(c));
+    for (auto &row : d)
+        for (auto &x : row) cin >> x;
+    vector<vector<long long>> cnt(3, vector<long long>(c, 0)), cost(3, vector<long long>(c, 0));
+    for (int i = 0; i < n; i++)
+        for (int j = 0; j < n; j++) {
+            int x;
+            cin >> x;
+            cnt[(i + j) % 3][x - 1]++;
+        }
+    for (int r = 0; r < 3; r++)
+        for (int x = 0; x < c; x++)
+            for (int y = 0; y < c; y++) cost[r][y] += cnt[r][x] * d[x][y];
+    long long best = numeric_limits<long long>::max();
+    for (int x = 0; x < c; x++)
+        for (int y = 0; y < c; y++)
+            for (int z = 0; z < c; z++)
+                if (x != y && y != z && x != z) best = min(best, cost[0][x] + cost[1][y] + cost[2][z]);
+    cout << best << '\n';
+}

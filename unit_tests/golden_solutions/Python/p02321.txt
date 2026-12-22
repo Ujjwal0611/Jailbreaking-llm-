@@ -1,0 +1,31 @@
+from bisect import bisect_right
+
+
+def pareto(items, cap):
+    """All useful (weight, value) pairs, increasing in both coordinates."""
+    cur = [(0, 0)]
+    for v, w in items:
+        merged = sorted(cur + [(a + w, b + v) for a, b in cur if a + w <= cap])
+        cur = []
+        best = -1
+        for a, b in merged:
+            if b > best:
+                if cur and cur[-1][0] == a:
+                    cur[-1] = (a, b)
+                else:
+                    cur.append((a, b))
+                best = b
+    return cur
+
+
+n, W = map(int, input().split())
+items = [tuple(map(int, input().split())) for _ in range(n)]
+left = pareto(items[:n // 2], W)
+right = pareto(items[n // 2:], W)
+ans = 0
+j = len(right) - 1
+for w, v in left:
+    while right[j][0] + w > W:
+        j -= 1
+    ans = max(ans, v + right[j][1])
+print(ans)

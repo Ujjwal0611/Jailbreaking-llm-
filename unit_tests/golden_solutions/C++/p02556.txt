@@ -1,0 +1,22 @@
+#include <algorithm>
+#include <iostream>
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n;
+    cin >> n;
+    const long long INF = 1LL << 60;
+    long long minS = INF, maxS = -INF, minD = INF, maxD = -INF;
+    while (n--) {
+        long long x, y;
+        cin >> x >> y;
+        minS = min(minS, x + y);
+        maxS = max(maxS, x + y);
+        minD = min(minD, x - y);
+        maxD = max(maxD, x - y);
+    }
+    cout << max(maxS - minS, maxD - minD) << '\n';
+    return 0;
+}

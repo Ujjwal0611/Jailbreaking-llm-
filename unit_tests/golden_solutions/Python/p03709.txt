@@ -1,0 +1,26 @@
+import sys
+from bisect import bisect_left, bisect_right
+
+data = list(map(int, sys.stdin.read().split()))
+n = data[0]
+MOD = 10 ** 9 + 7
+v = [s for _, s in sorted(zip(data[1::2], data[2::2]))]
+pre = []
+for s in v:
+    pre.append(max(pre[-1], s) if pre else s)
+suf = v[:]
+for i in range(n - 2, -1, -1):
+    suf[i] = min(suf[i], suf[i + 1])
+# copy i is converted exactly when someone in [l, r] (by position) is converted at time 0
+need = [0] * (n + 2)   # need[r]: largest l over the intervals ending at r
+for s in v:
+    l = bisect_left(pre, s) + 1
+    r = bisect_right(suf, s)
+    need[r] = max(need[r], l)
+acc = [0, 1]           # acc[i + 1] = dp[0] + ... + dp[i]
+low = 0
+for i in range(1, n + 1):
+    low = max(low, need[i - 1])
+    acc.append((2 * acc[-1] - acc[low]) % MOD)
+low = max(low, need[n])
+print((acc[n + 1] - acc[low]) % MOD)

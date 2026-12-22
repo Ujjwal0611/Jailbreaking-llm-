@@ -1,0 +1,77 @@
+import java.io.*;
+import java.util.Arrays;
+
+public class Main {
+    static StreamTokenizer in;
+
+    static int nextInt() throws IOException {
+        in.nextToken();
+        return (int) in.nval;
+    }
+
+    static long paths(long size) {
+        return size * (size + 1) / 2;
+    }
+
+    public static void main(String[] args) throws IOException {
+        in = new StreamTokenizer(new BufferedReader(new InputStreamReader(System.in)));
+        int n = nextInt();
+        int[] color = new int[n + 1];
+        for (int i = 1; i <= n; i++) {
+            color[i] = nextInt();
+        }
+        int[] head = new int[n + 1];
+        Arrays.fill(head, -1);
+        int[] next = new int[2 * n];
+        int[] to = new int[2 * n];
+        for (int i = 0; i < 2 * (n - 1); i += 2) {
+            int a = nextInt();
+            int b = nextInt();
+            to[i] = b;
+            next[i] = head[a];
+            head[a] = i;
+            to[i + 1] = a;
+            next[i + 1] = head[b];
+            head[b] = i + 1;
+        }
+        int[] parent = new int[n + 1];
+        int[] size = new int[n + 1];
+        Arrays.fill(size, 1);
+        // cut[c]: vertices visited so far that lie in the subtree of a vertex of colour c
+        int[] cut = new int[n + 1];
+        int[] own = new int[n + 1];     // cut[color[v]] when v was entered
+        int[] above = new int[n + 1];   // cut[color[parent]] when v was entered
+        long[] ans = new long[n + 1];
+        Arrays.fill(ans, paths(n));
+        // depth-first search; head[v] is the next edge to look at
+        int v = 1;
+        while (v != 0) {
+            int e = head[v];
+            if (e >= 0) {
+                head[v] = next[e];
+                int u = to[e];
+                if (u != parent[v]) {
+                    parent[u] = v;
+                    own[u] = cut[color[u]];
+                    above[u] = cut[color[v]];
+                    v = u;
+                }
+                continue;
+            }
+            cut[color[v]] = own[v] + size[v];
+            int p = parent[v];
+            if (p != 0) {
+                size[p] += size[v];
+                int c = color[p];
+                // region just below p that contains no vertex of colour c
+                ans[c] -= paths(size[v] - (cut[c] - above[v]));
+            }
+            v = p;
+        }
+        StringBuilder out = new StringBuilder();
+        for (int c = 1; c <= n; c++) {
+            out.append(ans[c] - paths(n - cut[c])).append('\n');
+        }
+        System.out.print(out);
+    }
+}

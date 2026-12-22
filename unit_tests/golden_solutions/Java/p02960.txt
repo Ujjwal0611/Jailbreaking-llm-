@@ -1,0 +1,25 @@
+import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+        String s = new Scanner(System.in).next();
+        long[] dp = new long[13];   // number of prefixes by remainder modulo 13
+        dp[0] = 1;
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            int from = c == '?' ? 0 : c - '0';
+            int to = c == '?' ? 9 : c - '0';
+            long[] next = new long[13];
+            for (int r = 0; r < 13; r++) {
+                for (int d = from; d <= to; d++) {
+                    next[(r * 10 + d) % 13] += dp[r];
+                }
+            }
+            for (int r = 0; r < 13; r++) {
+                next[r] %= 1_000_000_007;
+            }
+            dp = next;
+        }
+        System.out.println(dp[5]);
+    }
+}

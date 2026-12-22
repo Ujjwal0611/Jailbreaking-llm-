@@ -1,0 +1,10 @@
+n, k = map(int, input().split())
+a = list(map(int, input().split()))
+ans = total = left = 0
+for x in a:
+    total += x
+    while total >= k:
+        total -= a[left]
+        left += 1
+    ans += left  # every start before `left` gives a sum of at least k
+print(ans)

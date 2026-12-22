@@ -1,0 +1,56 @@
+#include <iostream>
+#include <string>
+using namespace std;
+
+string readLine() {
+    string s;
+    getline(cin, s);
+    if (!s.empty() && s.back() == '\r') s.pop_back();
+    return s;
+}
+
+int main() {
+    int cases = stoi(readLine());
+    while (cases--) {
+        string left, right = readLine();   // the text on both sides of the cursor
+        int m = stoi(readLine());
+        while (m--) {
+            string line = readLine();
+            size_t space = line.find(' ');
+            string cmd = line.substr(0, space), arg = line.substr(space + 1);
+            if (cmd == "insert") {
+                left += arg.substr(1, arg.size() - 2);
+            } else if (cmd == "forward") {
+                size_t k = 0;
+                if (arg == "char") {
+                    k = right.empty() ? 0 : 1;
+                } else {
+                    while (k < right.size() && right[k] == ' ') k++;
+                    while (k < right.size() && right[k] != ' ') k++;
+                }
+                left += right.substr(0, k);
+                right.erase(0, k);
+            } else if (cmd == "backward") {
+                size_t k = left.size();
+                if (arg == "char") {
+                    if (k > 0) k--;
+                } else {
+                    while (k > 0 && left[k - 1] == ' ') k--;
+                    while (k > 0 && left[k - 1] != ' ') k--;
+                }
+                right = left.substr(k) + right;
+                left.erase(k);
+            } else if (arg == "char") {
+                if (!right.empty()) right.erase(0, 1);
+            } else {
+                size_t k = right.find_first_not_of(' ');
+                if (k != string::npos) {
+                    k = right.find(' ', k);
+                    right = k == string::npos ? "" : right.substr(k);
+                }
+            }
+        }
+        cout << left << '^' << right << '\n';
+    }
+    return 0;
+}

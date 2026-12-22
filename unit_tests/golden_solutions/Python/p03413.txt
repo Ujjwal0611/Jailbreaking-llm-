@@ -1,0 +1,19 @@
+n = int(input())
+a = list(map(int, input().split()))
+if max(a) <= 0:
+    keep = [a.index(max(a))]
+else:
+    options = [[i for i in range(s, n, 2) if a[i] > 0] for s in (0, 1)]
+    keep = max(options, key=lambda idx: sum(a[i] for i in idx))
+ops = list(range(n, keep[-1] + 1, -1))        # drop everything right of the last kept element
+for p, q in reversed(list(zip(keep, keep[1:]))):
+    gap = q - p
+    while gap > 2:                            # shrink the gap between two kept elements
+        ops.append(p + 3)
+        gap -= 2
+    ops.append(p + 2)                         # merge them
+ops += [1] * keep[0]
+print(sum(a[i] for i in keep))
+print(len(ops))
+for x in ops:
+    print(x)

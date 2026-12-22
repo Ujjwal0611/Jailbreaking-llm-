@@ -1,0 +1,101 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    static final BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+    static StringTokenizer tokens = new StringTokenizer("");
+
+    static String next() throws IOException {
+        while (!tokens.hasMoreTokens()) {
+            tokens = new StringTokenizer(in.readLine());
+        }
+        return tokens.nextToken();
+    }
+
+    static int nextInt() throws IOException {
+        return Integer.parseInt(next());
+    }
+
+    static int[] readInts(int n) throws IOException {
+        int[] a = new int[n];
+        for (int i = 0; i < n; i++) {
+            a[i] = nextInt();
+        }
+        return a;
+    }
+
+    static List<Integer> seq = new ArrayList<>(); // vertices of the current polygon in order
+
+    // Splits edge p-q (parallel to the axis `along`) and shifts its second half sideways;
+    // v1 and v2 are the two new vertices in the middle.
+    static void jog(int[] along, int[] across, int p, int q, int v1, int v2, boolean towardsPositive) {
+        int lo = Math.min(along[p], along[q]);
+        int level = across[p];
+        for (int v : seq) {
+            if (along[v] > lo) {
+                along[v]++;
+            }
+            if (across[v] > level || across[v] == level && !towardsPositive) {
+                across[v]++;
+            }
+        }
+        along[v1] = lo + 1;
+        along[v2] = lo + 1;
+        across[v1] = across[p];
+        across[q] = towardsPositive ? level + 1 : level;
+        across[v2] = across[q];
+    }
+
+    public static void main(String[] args) throws IOException {
+        int n = nextInt();
+        int[] a = readInts(n);
+        int balance = 0;
+        for (int angle : a) {
+            balance += angle == 90 ? 1 : -1;
+        }
+        if (balance != 4) {
+            System.out.println(-1);
+            return;
+        }
+        // cancel neighbouring (90, 270) / (270, 90) pairs until a square is left
+        List<int[]> removed = new ArrayList<>(); // {vertex before, first, second}
+        for (int i = 0; i < n; i++) {
+            int size = seq.size();
+            if (size > 0 && a[seq.get(size - 1)] != a[i]) {
+                int j = seq.remove(size - 1);
+                removed.add(new int[]{size > 1 ? seq.get(size - 2) : -1, j, i});
+            } else {
+                seq.add(i);
+            }
+        }
+        int[] x = new int[n];
+        int[] y = new int[n];
+        int[][] square = {{0, 0}, {1, 0}, {1, 1}, {0, 1}};
+        for (int i = 0; i < 4; i++) {
+            x[seq.get(i)] = square[i][0];
+            y[seq.get(i)] = square[i][1];
+        }
+        // put the pairs back in reverse order
+        for (int t = removed.size() - 1; t >= 0; t--) {
+            int before = removed.get(t)[0];
+            int v1 = removed.get(t)[1];
+            int v2 = removed.get(t)[2];
+            int at = seq.indexOf(before) + 1; // 0 when there is no vertex before
+            int size = seq.size();
+            int p = seq.get((at + size - 1) % size);
+            int q = seq.get(at % size);
+            boolean left = a[v1] == 90;
+            if (y[p] == y[q]) {
+                jog(x, y, p, q, v1, v2, (x[q] > x[p]) == left);
+            } else {
+                jog(y, x, p, q, v1, v2, (y[q] < y[p]) == left);
+            }
+            seq.addAll(at, List.of(v1, v2));
+        }
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < n; i++) {
+            out.append(x[i]).append(' ').append(y[i]).append('\n');
+        }
+        System.out.print(out);
+    }
+}

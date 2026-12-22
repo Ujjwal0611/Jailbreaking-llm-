@@ -1,0 +1,22 @@
+3
+9b aaa  C,
+4
+backward word
+backward word
+delete char
+insert "b c"
+CC .
+1
+backward word
+, ,
+10
+insert " x "
+delete char
+backward char
+backward word
+backward word
+insert " "
+forward word
+insert " x "
+forward char
+forward char

@@ -1,0 +1,26 @@
+import java.io.*;
+import java.util.TreeSet;
+
+public class Main {
+    public static void main(String[] args) throws IOException {
+        StreamTokenizer in = new StreamTokenizer(new BufferedReader(new InputStreamReader(System.in)));
+        TreeSet<Integer> result = new TreeSet<>();
+        // the elements of each set are distinct, so a second occurrence means "in both"
+        for (int set = 0; set < 2; set++) {
+            in.nextToken();
+            int n = (int) in.nval;
+            for (int i = 0; i < n; i++) {
+                in.nextToken();
+                int x = (int) in.nval;
+                if (!result.add(x)) {
+                    result.remove(x);
+                }
+            }
+        }
+        StringBuilder out = new StringBuilder();
+        for (int x : result) {
+            out.append(x).append('\n');
+        }
+        System.out.print(out);
+    }
+}

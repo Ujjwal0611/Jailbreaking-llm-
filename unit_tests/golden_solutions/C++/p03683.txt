@@ -1,0 +1,17 @@
+#include <cstdlib>
+#include <iostream>
+using namespace std;
+
+int main() {
+    const long long MOD = 1000000007;
+    int n, m;
+    cin >> n >> m;
+    if (abs(n - m) > 1) {
+        cout << 0 << '\n';
+        return 0;
+    }
+    long long ans = n == m ? 2 : 1;
+    for (int i = 1; i <= n; i++) ans = ans * i % MOD;
+    for (int i = 1; i <= m; i++) ans = ans * i % MOD;
+    cout << ans << '\n';
+}

@@ -1,0 +1,23 @@
+import heapq
+
+n = int(input())
+graph = [[] for _ in range(n)]
+for _ in range(n):
+    row = list(map(int, input().split()))
+    u, k = row[0], row[1]
+    for i in range(k):
+        graph[u].append((row[2 + 2 * i], row[3 + 2 * i]))
+INF = float('inf')
+dist = [INF] * n
+dist[0] = 0
+heap = [(0, 0)]
+while heap:
+    d, u = heapq.heappop(heap)
+    if d > dist[u]:
+        continue
+    for v, c in graph[u]:
+        if d + c < dist[v]:
+            dist[v] = d + c
+            heapq.heappush(heap, (d + c, v))
+for i in range(n):
+    print(i, dist[i])

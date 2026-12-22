@@ -1,0 +1,4 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+let odd = 0;
+for (let i = 1; i <= data[0]; i++) odd ^= data[i] % 2;
+console.log(odd ? 'NO' : 'YES');

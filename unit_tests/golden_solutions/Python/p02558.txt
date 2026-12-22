@@ -1,0 +1,27 @@
+import sys
+
+data = list(map(int, sys.stdin.read().split()))
+n, q = data[0], data[1]
+parent = list(range(n))
+
+
+def find(x):
+    while parent[x] != x:
+        parent[x] = parent[parent[x]]
+        x = parent[x]
+    return x
+
+
+size = [1] * n
+out = []
+for i in range(2, 2 + 3 * q, 3):
+    a, b = find(data[i + 1]), find(data[i + 2])
+    if data[i] == 0:
+        if a != b:
+            if size[a] < size[b]:
+                a, b = b, a
+            parent[b] = a
+            size[a] += size[b]
+    else:
+        out.append('1' if a == b else '0')
+print('\n'.join(out))

@@ -1,0 +1,43 @@
+import sys
+
+
+def main():
+    data = list(map(int, sys.stdin.buffer.read().split()))
+    n = data[0]
+    color = [0] + data[1:n + 1]
+    adj = [[] for _ in range(n + 1)]
+    for i in range(n + 1, 3 * n - 1, 2):
+        a, b = data[i], data[i + 1]
+        adj[a].append(b)
+        adj[b].append(a)
+    size = [1] * (n + 1)
+    # cut[c]: vertices visited so far that lie in the subtree of a vertex of colour c
+    cut = [0] * (n + 1)
+    own = [0] * (n + 1)     # cut[color[v]] when v was entered
+    above = [0] * (n + 1)   # cut[color[parent]] when v was entered
+    ans = [n * (n + 1) // 2] * (n + 1)
+    stack = [(1, 0, 0)]
+    while stack:
+        v, p, done = stack.pop()
+        if not done:
+            own[v] = cut[color[v]]
+            above[v] = cut[color[p]]
+            stack.append((v, p, 1))
+            for u in adj[v]:
+                if u != p:
+                    stack.append((u, v, 0))
+        else:
+            cut[color[v]] = own[v] + size[v]
+            if p:
+                size[p] += size[v]
+                c = color[p]
+                # region just below p that contains no vertex of colour c
+                comp = size[v] - (cut[c] - above[v])
+                ans[c] -= comp * (comp + 1) // 2
+    for c in range(1, n + 1):
+        comp = n - cut[c]
+        ans[c] -= comp * (comp + 1) // 2
+    print('\n'.join(map(str, ans[1:])))
+
+
+main()

@@ -1,0 +1,86 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/);
+const MOD = 1000000007;
+
+function mul(a, b) {
+  return ((a * (b >>> 16)) % MOD * 65536 + a * (b & 65535)) % MOD;
+}
+
+function power(a, e) {
+  let r = 1;
+  while (e > 0) {
+    if (e & 1) r = mul(r, a);
+    a = mul(a, a);
+    e >>= 1;
+  }
+  return r;
+}
+
+// Determinant of the reduced Laplacian (number of spanning trees) by elimination inside the band.
+function spanningTrees(h, w, grid) {
+  const index = new Map();
+  const cells = [];
+  for (let i = 0; i < h; i++) {
+    for (let j = 0; j < w; j++) {
+      if (grid[i][j] === '.') {
+        index.set(i * w + j, cells.length);
+        cells.push([i, j]);
+      }
+    }
+  }
+  const n = cells.length - 1; // the last cell is left out
+  // The non-zero columns of a row always span less than L, so column c is kept at c % L.
+  const L = 3 * w + 3;
+  const rows = [];
+  for (let k = 0; k < n; k++) {
+    const [i, j] = cells[k];
+    const row = new Float64Array(L);
+    let deg = 0;
+    for (const [x, y] of [[i - 1, j], [i + 1, j], [i, j - 1], [i, j + 1]]) {
+      if (x < 0 || x >= h || y < 0 || y >= w) continue;
+      const c = index.get(x * w + y);
+      if (c === undefined) continue;
+      deg++;
+      if (c < n) row[c % L] = MOD - 1;
+    }
+    row[k % L] = deg;
+    rows.push(row);
+  }
+  let det = 1;
+  for (let k = 0; k < n; k++) {
+    // entries of column k can only be found in the next w rows
+    const lastRow = Math.min(n - 1, k + w);
+    const lastCol = Math.min(n - 1, k + 2 * w);
+    const kc = k % L;
+    let pivot = k;
+    while (pivot <= lastRow && rows[pivot][kc] === 0) pivot++;
+    if (pivot > lastRow) return 0;
+    if (pivot !== k) {
+      [rows[pivot], rows[k]] = [rows[k], rows[pivot]];
+      det = MOD - det;
+    }
+    const row = rows[k];
+    det = mul(det, row[kc]);
+    const inv = power(row[kc], MOD - 2);
+    for (let r = k + 1; r <= lastRow; r++) {
+      const other = rows[r];
+      if (other[kc] === 0) continue;
+      const f = MOD - mul(other[kc], inv);
+      other[kc] = 0;
+      for (let c = k + 1; c <= lastCol; c++) {
+        const v = row[c % L];
+        if (v !== 0) other[c % L] = (other[c % L] + mul(v, f)) % MOD;
+      }
+    }
+  }
+  return det % MOD;
+}
+
+const out = [];
+let pos = 0;
+while (data[pos] !== '0') {
+  const h = Number(data[pos]), w = Number(data[pos + 1]);
+  const trees = spanningTrees(h, w, data.slice(pos + 2, pos + 2 + h));
+  out.push(`Case ${out.length + 1}: ${trees}`);
+  pos += 2 + h;
+}
+console.log(out.join('\n'));

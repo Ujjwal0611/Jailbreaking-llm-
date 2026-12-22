@@ -1,0 +1,75 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const k = data[0];
+const a = [0, ...data.slice(1, k + 1)]; // remaining uses of every value
+const total = a.reduce((s, x) => s + x, 0);
+const ascending = (x, y) => x - y;
+
+function compareLists(p, q) {
+  for (let i = 0; i < p.length && i < q.length; i++) {
+    if (p[i] !== q[i]) return p[i] - q[i];
+  }
+  return p.length - q.length;
+}
+
+// Smallest arrangement of the block behind the kept terms that can still be completed, or null.
+// The uses of the block are already subtracted from a.
+function arrange(block, kept) {
+  let lo = Infinity, hi = -Infinity;
+  for (let x = 1; x <= k; x++) {
+    lo = Math.min(lo, a[x]);
+    hi = Math.max(hi, a[x]);
+  }
+  if (lo < 0 || hi > 2 * lo + 1) return null;
+  if (hi <= 2 * lo) return block.slice().sort(ascending);
+  // every maximum must come before every minimum in the window
+  const mins = block.filter((x) => a[x] === lo).sort(ascending);
+  const rest = block.filter((x) => a[x] !== lo).sort(ascending);
+  let highs = rest.filter((x) => a[x] === hi).length;
+  let seenMin = false;
+  for (const x of kept) {
+    if (a[x] === lo) seenMin = true;
+    else if (a[x] === hi && seenMin) return null;
+  }
+  if (highs > 0 && seenMin) return null;
+  const res = [];
+  let i = 0, j = 0;
+  while (i < rest.length || j < mins.length) {
+    if (i === rest.length || (highs === 0 && j < mins.length && mins[j] < rest[i])) {
+      res.push(mins[j++]);
+    } else {
+      if (a[rest[i]] === hi) highs--;
+      res.push(rest[i++]);
+    }
+  }
+  return res;
+}
+
+// Smallest valid extension of p by `size` terms, or null.
+function extend(p, size) {
+  const last = p.length > 0 ? p.slice(-k) : Array.from({ length: k }, (_, i) => i + 1);
+  const block = last.slice(0, size);
+  const kept = last.slice(size);
+  for (const x of block) a[x]--;
+  const res = arrange(block, kept);
+  for (const x of block) a[x]++;
+  return res;
+}
+
+function main() {
+  const p = [];
+  while (p.length < total) {
+    let best = null;
+    for (let size = p.length > 0 ? 1 : k; size <= k; size++) {
+      const option = extend(p, size);
+      if (option !== null && (best === null || compareLists(option, best) < 0)) best = option;
+    }
+    if (best === null) return '-1';
+    for (const x of best) {
+      a[x]--;
+      p.push(x);
+    }
+  }
+  return p.join(' ');
+}
+
+console.log(main());

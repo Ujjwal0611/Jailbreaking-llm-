@@ -1,0 +1,113 @@
+import java.util.Scanner;
+
+public class Main {
+    static final long D = 10_000_000;   // direction (D, 1) of the test ray: it misses every intersection point
+
+    static int[] parent;
+    static int[] parity;   // parity of the ray crossings on the way to the parent
+
+    static long cross(long ax, long ay, long bx, long by) {
+        return ax * by - ay * bx;
+    }
+
+    static boolean solve(long[][] segs) {
+        int n = segs.length;
+        parent = new int[n];
+        parity = new int[n];
+        long[][] ray = new long[n][];   // parameter {num, den} at which the ray cuts the segment, or null
+        for (int i = 0; i < n; i++) {
+            parent[i] = i;
+            long[] s = segs[i];
+            long dx = s[2] - s[0];
+            long dy = s[3] - s[1];
+            long den = cross(dx, dy, D, 1);
+            long num = -cross(s[0], s[1], D, 1);
+            if (den < 0) {
+                num = -num;
+                den = -den;
+            }
+            // the point must lie on the positive side of the line
+            if (den != 0 && 0 < num && num < den && s[0] * den + dx * num > 0) {
+                ray[i] = new long[]{num, den};
+            }
+        }
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < i; j++) {
+                long[] a = segs[i];
+                long[] b = segs[j];
+                long dx = a[2] - a[0];
+                long dy = a[3] - a[1];
+                long fx = b[2] - b[0];
+                long fy = b[3] - b[1];
+                long den = cross(dx, dy, fx, fy);
+                long s = -1;
+                long t = -1;
+                if (den == 0) {
+                    // parallel walls can only share an end point
+                    for (int e = 0; e < 2; e++) {
+                        for (int f = 0; f < 2; f++) {
+                            if (a[2 * e] == b[2 * f] && a[2 * e + 1] == b[2 * f + 1]) {
+                                s = e;
+                                t = f;
+                            }
+                        }
+                    }
+                    den = 1;
+                } else {
+                    s = cross(b[0] - a[0], b[1] - a[1], fx, fy);
+                    t = cross(b[0] - a[0], b[1] - a[1], dx, dy);
+                    if (den < 0) {
+                        s = -s;
+                        t = -t;
+                        den = -den;
+                    }
+                }
+                if (s < 0 || s > den || t < 0 || t > den) {
+                    continue;
+                }
+                // does the ray cut the part between the first end and the meeting point?
+                int bit = 0;
+                if (ray[i] != null && ray[i][0] * den < s * ray[i][1]) {
+                    bit ^= 1;
+                }
+                if (ray[j] != null && ray[j][0] * den < t * ray[j][1]) {
+                    bit ^= 1;
+                }
+                int u = i;
+                while (parent[u] != u) {
+                    bit ^= parity[u];
+                    u = parent[u];
+                }
+                int v = j;
+                while (parent[v] != v) {
+                    bit ^= parity[v];
+                    v = parent[v];
+                }
+                if (u != v) {
+                    parent[u] = v;
+                    parity[u] = bit;
+                } else if (bit == 1) {
+                    return true;   // a closed curve around the origin
+                }
+            }
+        }
+        return false;
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        while (true) {
+            int n = in.nextInt();
+            if (n == 0) {
+                break;
+            }
+            long[][] segs = new long[n][4];
+            for (long[] s : segs) {
+                for (int k = 0; k < 4; k++) {
+                    s[k] = in.nextInt();
+                }
+            }
+            System.out.println(solve(segs) ? "yes" : "no");
+        }
+    }
+}

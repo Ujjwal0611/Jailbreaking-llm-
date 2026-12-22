@@ -1,0 +1,14 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const [x1, y1, x2, y2, q] = data;
+const dx = x2 - x1, dy = y2 - y1;
+const norm = dx * dx + dy * dy;
+const out = [];
+for (let i = 0; i < q; i++) {
+  const x = data[5 + 2 * i], y = data[6 + 2 * i];
+  const dot = dx * (x - x1) + dy * (y - y1);
+  // twice the projection minus the point, over the common denominator norm
+  const rx = (2 * (x1 * norm + dx * dot) - x * norm) / norm;
+  const ry = (2 * (y1 * norm + dy * dot) - y * norm) / norm;
+  out.push(`${rx.toFixed(10)} ${ry.toFixed(10)}`);
+}
+console.log(out.join('\n'));

@@ -1,0 +1,25 @@
+n, W = map(int, input().split())
+groups = [[], [], [], []]
+base = None
+for _ in range(n):
+    w, v = map(int, input().split())
+    if base is None:
+        base = w
+    groups[w - base].append(v)
+pre = []
+for g in groups:
+    g.sort(reverse=True)
+    p = [0]
+    for v in g:
+        p.append(p[-1] + v)
+    pre.append(p)
+best = 0
+for i in range(len(pre[0])):
+    for j in range(len(pre[1])):
+        for k in range(len(pre[2])):
+            left = W - base * i - (base + 1) * j - (base + 2) * k
+            if left < 0:
+                break
+            l = min(left // (base + 3), len(pre[3]) - 1)
+            best = max(best, pre[0][i] + pre[1][j] + pre[2][k] + pre[3][l])
+print(best)

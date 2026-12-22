@@ -1,0 +1,15 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+let n = data[0];
+const m = data[1];
+const cards = [];
+for (let i = 0; i < n; i++) cards.push([data[2 + i], 1]);
+for (let i = 0; i < m; i++) cards.push([data[3 + n + 2 * i], data[2 + n + 2 * i]]);
+cards.sort((x, y) => y[0] - x[0]);
+let ans = 0;
+for (const [value, count] of cards) {
+  const take = Math.min(n, count);
+  ans += value * take;
+  n -= take;
+  if (n === 0) break;
+}
+console.log(ans);

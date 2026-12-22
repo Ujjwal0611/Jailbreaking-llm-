@@ -1,0 +1,47 @@
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt();
+        long[][] g = new long[n][2];
+        for (long[] p : g) {
+            p[0] = in.nextInt();
+            p[1] = in.nextInt();
+        }
+        int queries = in.nextInt();
+        StringBuilder out = new StringBuilder();
+        while (queries-- > 0) {
+            long ax = in.nextInt();
+            long ay = in.nextInt();
+            long dx = in.nextInt() - ax;
+            long dy = in.nextInt() - ay;
+            // the part of the polygon on the left side of the line
+            List<double[]> poly = new ArrayList<>();
+            for (int i = 0; i < n; i++) {
+                long[] p = g[i];
+                long[] q = g[(i + 1) % n];
+                long sp = dx * (p[1] - ay) - dy * (p[0] - ax);
+                long sq = dx * (q[1] - ay) - dy * (q[0] - ax);
+                if (sp >= 0) {
+                    poly.add(new double[]{p[0], p[1]});
+                }
+                if (sp > 0 && sq < 0 || sp < 0 && sq > 0) {
+                    double t = (double) sp / (sp - sq);
+                    poly.add(new double[]{p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t});
+                }
+            }
+            double area = 0;
+            for (int i = 0; i < poly.size(); i++) {
+                double[] p = poly.get(i);
+                double[] q = poly.get((i + 1) % poly.size());
+                area += p[0] * q[1] - p[1] * q[0];
+            }
+            out.append(new BigDecimal(Math.abs(area) / 2).setScale(8, RoundingMode.HALF_EVEN).toPlainString());
+            out.append('\n');
+        }
+        System.out.print(out);
+    }
+}

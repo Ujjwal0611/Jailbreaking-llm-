@@ -1,0 +1,15 @@
+#include <iostream>
+using namespace std;
+
+int main() {
+    int n;
+    cin >> n;
+    bool ok = true;
+    while (n--) {
+        int x;
+        cin >> x;
+        if (x % 2 == 0 && x % 3 != 0 && x % 5 != 0) ok = false;
+    }
+    cout << (ok ? "APPROVED" : "DENIED") << '\n';
+    return 0;
+}

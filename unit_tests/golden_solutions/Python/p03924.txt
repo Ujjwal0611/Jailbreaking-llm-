@@ -1,0 +1,24 @@
+def main():
+    n, m = map(int, input().split())
+    MOD = 10 ** 9 + 7
+    # dp[j][k]: j visited towns outside the component of town 1, k towns inside it
+    dp = [[0] * (n + 1) for _ in range(n + 1)]
+    dp[0][1] = 1
+    for day in range(m):
+        new = [[0] * (n + 1) for _ in range(n + 1)]
+        for j in range(min(day, n - 1) + 1):
+            row = dp[j]
+            stay = new[j]
+            up = new[j + 1] if j < n else None
+            for k in range(1, min(day + 1, n - j) + 1):
+                v = row[k]
+                if v:
+                    stay[k] = (stay[k] + v * j) % MOD
+                    if n - j - k:
+                        up[k] = (up[k] + v * (n - j - k)) % MOD
+                    new[0][j + k] = (new[0][j + k] + v * k) % MOD
+        dp = new
+    print(dp[0][n])
+
+
+main()

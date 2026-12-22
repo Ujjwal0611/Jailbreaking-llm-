@@ -1,0 +1,35 @@
+import sys
+
+
+def main():
+    data = sys.stdin.read().split()
+    h, w, k = map(int, data[:3])
+    grid = data[3:]
+    W = w + 2
+    blocked = bytearray([1]) * (W * (h + 2))
+    start = 0
+    for i in range(h):
+        for j, c in enumerate(grid[i]):
+            if c != '#':
+                blocked[(i + 1) * W + j + 1] = 0
+            if c == 'S':
+                start = (i + 1) * W + j + 1
+    blocked[start] = 1
+    frontier = [start]
+    cells = [start]
+    for _ in range(k):
+        nxt = []
+        for p in frontier:
+            for q in (p - 1, p + 1, p - W, p + W):
+                if not blocked[q]:
+                    blocked[q] = 1
+                    nxt.append(q)
+        if not nxt:
+            break
+        cells += nxt
+        frontier = nxt
+    d = min(min(p // W - 1, h - p // W, p % W - 1, w - p % W) for p in cells)
+    print(1 + (d + k - 1) // k)
+
+
+main()

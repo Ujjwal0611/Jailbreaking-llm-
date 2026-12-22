@@ -1,0 +1,30 @@
+#include <algorithm>
+#include <iostream>
+#include <vector>
+using namespace std;
+
+vector<int> a, merged;
+
+// sorts a[l, r) and returns the number of comparisons with sentinels: one per merged element
+long long mergeSort(int l, int r) {
+    if (r - l <= 1) return 0;
+    int mid = l + (r - l) / 2;
+    long long count = mergeSort(l, mid) + mergeSort(mid, r);
+    merge(a.begin() + l, a.begin() + mid, a.begin() + mid, a.begin() + r, merged.begin() + l);
+    copy(merged.begin() + l, merged.begin() + r, a.begin() + l);
+    return count + (r - l);
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n;
+    cin >> n;
+    a.resize(n);
+    merged.resize(n);
+    for (int &x : a) cin >> x;
+    long long count = mergeSort(0, n);
+    for (int i = 0; i < n; i++) cout << (i ? " " : "") << a[i];
+    cout << '\n' << count << '\n';
+    return 0;
+}

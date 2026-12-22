@@ -42,3 +42,6 @@ results/
 logs/
 *.log
 *.err
+
+# Mac-only helpers for grading_local_v3.py
+mac_support/

@@ -1,0 +1,12 @@
+n = int(input())
+arms = []
+for _ in range(n):
+    x, l = map(int, input().split())
+    arms.append((x + l, x - l))
+end = -10 ** 18
+count = 0
+for r, l in sorted(arms):
+    if l >= end:
+        count += 1
+        end = r
+print(count)

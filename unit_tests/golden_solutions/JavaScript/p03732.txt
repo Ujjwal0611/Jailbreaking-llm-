@@ -1,0 +1,23 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const n = data[0], W = data[1];
+const base = data[2];
+const groups = [[], [], [], []]; // values by weight - base
+for (let i = 0; i < n; i++) groups[data[2 + 2 * i] - base].push(data[3 + 2 * i]);
+const pre = groups.map(g => {
+  g.sort((x, y) => y - x);
+  const p = [0];
+  for (const v of g) p.push(p[p.length - 1] + v);
+  return p;
+});
+let best = 0;
+for (let i = 0; i < pre[0].length; i++) {
+  for (let j = 0; j < pre[1].length; j++) {
+    for (let k = 0; k < pre[2].length; k++) {
+      const left = W - base * i - (base + 1) * j - (base + 2) * k;
+      if (left < 0) break;
+      const l = Math.min(Math.floor(left / (base + 3)), pre[3].length - 1);
+      best = Math.max(best, pre[0][i] + pre[1][j] + pre[2][k] + pre[3][l]);
+    }
+  }
+}
+console.log(best);

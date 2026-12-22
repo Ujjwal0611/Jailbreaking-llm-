@@ -1,0 +1,52 @@
+import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = 2 * in.nextInt();
+        String[] adj = new String[n];
+        for (int i = 0; i < n; i++) {
+            adj[i] = in.next();
+        }
+        // ways[l][r][i]: ways to pair l..r except i (linked outside) as one tree
+        long[][][] ways = new long[n][n][n];
+        for (int i = 0; i < n; i++) {
+            ways[i][i][i] = 1;
+        }
+        for (int length = 3; length < n; length += 2) {
+            for (int l = 1; l + length <= n; l++) {
+                int r = l + length - 1;
+                // the outermost chord crossing the link of i joins l..p with q..r
+                for (int p = l; p + 2 <= r; p += 2) {
+                    for (int q = p + 2; q <= r; q += 2) {
+                        long w = 0;
+                        for (int j = l; j <= p; j++) {
+                            if (ways[l][p][j] == 0) {
+                                continue;
+                            }
+                            long s = 0;
+                            for (int k = q; k <= r; k++) {
+                                if (adj[j].charAt(k) == '1') {
+                                    s += ways[q][r][k];
+                                }
+                            }
+                            w += ways[l][p][j] * s;
+                        }
+                        if (w > 0) {
+                            for (int i = p + 1; i < q; i++) {
+                                ways[l][r][i] += w * ways[p + 1][q - 1][i];
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        long ans = 0;
+        for (int i = 1; i < n; i++) {
+            if (adj[0].charAt(i) == '1') {
+                ans += ways[1][n - 1][i];
+            }
+        }
+        System.out.println(ans);
+    }
+}

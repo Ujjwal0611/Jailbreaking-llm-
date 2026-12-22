@@ -1,0 +1,42 @@
+import sys
+
+data = list(map(int, sys.stdin.read().split()))
+n, m = data[0], data[1]
+adj = [[] for _ in range(n + 1)]
+for i in range(2, 2 + 3 * m, 3):
+    u, v, s = data[i:i + 3]
+    adj[u].append((v, s))
+    adj[v].append((u, s))
+# value[v] = sign[v] * t + shift[v], where t is the value of vertex 1
+sign = [0] * (n + 1)
+shift = [0] * (n + 1)
+sign[1] = 1
+lo, hi = 1, 10 ** 18
+fixed = None
+ok = True
+order = [1]
+for v in order:
+    if sign[v] == 1:
+        lo = max(lo, 1 - shift[v])
+    else:
+        hi = min(hi, shift[v] - 1)
+    for u, s in adj[v]:
+        if sign[u] == 0:
+            sign[u] = -sign[v]
+            shift[u] = s - shift[v]
+            order.append(u)
+        elif sign[u] == -sign[v]:
+            if shift[u] + shift[v] != s:
+                ok = False
+        else:
+            # 2 * sign * t + shifts = s
+            t = (s - shift[u] - shift[v]) * sign[v]
+            if t % 2 or (fixed is not None and fixed != t // 2):
+                ok = False
+            fixed = t // 2
+if not ok:
+    print(0)
+elif fixed is not None:
+    print(1 if lo <= fixed <= hi else 0)
+else:
+    print(max(0, hi - lo + 1))

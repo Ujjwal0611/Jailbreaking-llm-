@@ -1,0 +1,24 @@
+#include <algorithm>
+#include <iostream>
+#include <vector>
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    long long n, L, T;
+    cin >> n >> L >> T;
+    // collisions only swap identities: the final multiset is simple and the cyclic order is kept
+    long long shift = 0;
+    vector<long long> last(n);
+    for (auto &p : last) {
+        long long x, w;
+        cin >> x >> w;
+        long long q = w == 1 ? x + T : x - T;
+        p = (q % L + L) % L;
+        shift += (q - p) / L;  // signed number of crossings of the origin
+    }
+    sort(last.begin(), last.end());
+    shift = (shift % n + n) % n;
+    for (long long i = 0; i < n; i++) cout << last[(i + shift) % n] << '\n';
+}

@@ -1,0 +1,72 @@
+import java.io.*;
+
+public class Main {
+    static int[] parent;
+    static long[] weight;   // value[x] - value[parent[x]]
+    static int[] path;
+
+    static int find(int x) {
+        int length = 0;
+        while (parent[x] != x) {
+            path[length++] = x;
+            x = parent[x];
+        }
+        long total = 0;
+        while (length > 0) {
+            int v = path[--length];
+            total += weight[v];
+            weight[v] = total;
+            parent[v] = x;
+        }
+        return x;
+    }
+
+    static StreamTokenizer in;
+
+    static int nextInt() throws IOException {
+        in.nextToken();
+        return (int) in.nval;
+    }
+
+    public static void main(String[] args) throws IOException {
+        in = new StreamTokenizer(new BufferedReader(new InputStreamReader(System.in)));
+        int n = nextInt();
+        int q = nextInt();
+        parent = new int[n];
+        weight = new long[n];
+        path = new int[n];
+        int[] size = new int[n];
+        for (int i = 0; i < n; i++) {
+            parent[i] = i;
+            size[i] = 1;
+        }
+        StringBuilder out = new StringBuilder();
+        while (q-- > 0) {
+            int type = nextInt();
+            int x = nextInt();
+            int y = nextInt();
+            int rx = find(x);
+            int ry = find(y);
+            if (type == 0) {
+                int z = nextInt();
+                if (rx != ry) {
+                    long d = weight[x] + z - weight[y];   // value[ry] - value[rx]
+                    if (size[rx] < size[ry]) {
+                        parent[rx] = ry;
+                        weight[rx] = -d;
+                        size[ry] += size[rx];
+                    } else {
+                        parent[ry] = rx;
+                        weight[ry] = d;
+                        size[rx] += size[ry];
+                    }
+                }
+            } else if (rx == ry) {
+                out.append(weight[y] - weight[x]).append('\n');
+            } else {
+                out.append("?\n");
+            }
+        }
+        System.out.print(out);
+    }
+}

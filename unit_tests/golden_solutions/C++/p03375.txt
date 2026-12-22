@@ -1,0 +1,39 @@
+#include <iostream>
+#include <vector>
+using namespace std;
+
+long long power(long long b, long long e, long long mod) {
+    long long r = 1 % mod;
+    b %= mod;
+    while (e > 0) {
+        if (e & 1) r = r * b % mod;
+        b = b * b % mod;
+        e >>= 1;
+    }
+    return r;
+}
+
+int main() {
+    long long n, mod;
+    cin >> n >> mod;
+    // inclusion-exclusion over the i toppings used at most once
+    // stir[j]: ways to spread i toppings (each used at most once) over j unlabelled bowls
+    vector<long long> stir(n + 2, 0), inv(n + 2, 1);
+    stir[0] = 1;
+    for (int i = 2; i <= n; i++) inv[i] = (mod - mod / i) * inv[mod % i] % mod;
+    long long ans = 0, binom = 1;
+    for (int i = 0; i <= n; i++) {
+        if (i > 0) {
+            for (int j = i; j >= 0; j--) stir[j] = (stir[j] * (j + 1) + (j > 0 ? stir[j - 1] : 0)) % mod;
+            binom = binom * (n - i + 1) % mod * inv[i] % mod;
+        }
+        long long base = power(2, n - i, mod);
+        long long total = 0;
+        for (int j = i; j >= 0; j--) total = (total * base + stir[j]) % mod;
+        // bowls without any of the i toppings: every subset of them may be present
+        long long other = power(2, power(2, n - i, mod - 1), mod);
+        long long term = binom * other % mod * total % mod;
+        ans = (ans + (i % 2 ? mod - term : term)) % mod;
+    }
+    cout << ans << '\n';
+}

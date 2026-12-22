@@ -1,0 +1,44 @@
+#include <algorithm>
+#include <iostream>
+#include <vector>
+using namespace std;
+
+int main() {
+    const long long MOD = 1000000007;
+    int n, k;
+    cin >> n >> k;
+    int m = 2 * n;
+    vector<int> partner(m, -1);
+    for (int i = 0; i < k; i++) {
+        int a, b;
+        cin >> a >> b;
+        partner[a - 1] = b - 1;
+        partner[b - 1] = a - 1;
+    }
+    vector<long long> pairings(m + 1, 0);  // perfect matchings of x free points
+    pairings[0] = 1;
+    for (int x = 2; x <= m; x += 2) pairings[x] = pairings[x - 2] * (x - 1) % MOD;
+    vector<int> pre(m + 1, 0);
+    for (int i = 0; i < m; i++) pre[i + 1] = pre[i] + (partner[i] == -1);
+    int free_points = m - 2 * k;
+    long long ans = 0;
+    for (int i = 0; i < m; i++) {
+        // comp[j]: matchings of [i, j] in which i and j are the ends of one component
+        vector<long long> comp(m, 0);
+        int lo = i, hi = i;
+        for (int j = i; j < m; j++) {
+            if (partner[j] != -1) {
+                lo = min(lo, partner[j]);
+                hi = max(hi, partner[j]);
+            }
+            if (lo < i) break;
+            if ((j - i) % 2 == 0 || hi > j) continue;
+            long long total = pairings[pre[j + 1] - pre[i]];
+            for (int t = i; t < j; t++)
+                if (comp[t]) total = (total + (MOD - comp[t]) * pairings[pre[j + 1] - pre[t + 1]]) % MOD;
+            comp[j] = total;
+            ans = (ans + total * pairings[free_points - (pre[j + 1] - pre[i])]) % MOD;
+        }
+    }
+    cout << ans << '\n';
+}

@@ -1,0 +1,17 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const n = data[0], L = data[1], T = data[2];
+// collisions only swap identities: the final multiset is simple and the cyclic order is kept
+let shift = 0;
+const final = [];
+for (let i = 0; i < n; i++) {
+  const x = data[3 + 2 * i], w = data[4 + 2 * i];
+  const p = w === 1 ? x + T : x - T;
+  const laps = Math.floor(p / L);
+  shift += laps;
+  final.push(p - laps * L);
+}
+final.sort((x, y) => x - y);
+shift = ((shift % n) + n) % n;
+const out = [];
+for (let i = 0; i < n; i++) out.push(final[(i + shift) % n]);
+console.log(out.join('\n'));

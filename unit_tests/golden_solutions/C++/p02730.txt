@@ -1,0 +1,14 @@
+#include <iostream>
+#include <string>
+using namespace std;
+
+bool palindrome(const string &t) { return t == string(t.rbegin(), t.rend()); }
+
+int main() {
+    string s;
+    cin >> s;
+    size_t h = s.size() / 2;
+    bool ok = palindrome(s) && palindrome(s.substr(0, h)) && palindrome(s.substr(h + 1));
+    cout << (ok ? "Yes" : "No") << '\n';
+    return 0;
+}

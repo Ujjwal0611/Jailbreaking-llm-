@@ -1,0 +1,13 @@
+#include <iostream>
+using namespace std;
+
+int main() {
+    long long n, a, b, c, d;
+    cin >> n >> a >> b >> c >> d;
+    bool ok = false;
+    for (long long up = 0; up < n; up++) {  // number of increasing steps
+        long long down = n - 1 - up;
+        if (up * c - down * d <= b - a && b - a <= up * d - down * c) ok = true;
+    }
+    cout << (ok ? "YES" : "NO") << '\n';
+}

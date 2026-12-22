@@ -1,0 +1,2 @@
+const d = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+console.log(d.sort((x, y) => x - y).join(' ') === '5 5 7' ? 'YES' : 'NO');

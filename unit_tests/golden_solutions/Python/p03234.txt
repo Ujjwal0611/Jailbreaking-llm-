@@ -1,0 +1,41 @@
+from operator import mul
+
+
+def main():
+    n, k = map(int, input().split())
+    MOD = 10 ** 9 + 7
+    m = 2 * n
+    partner = [-1] * m
+    for _ in range(k):
+        a, b = map(int, input().split())
+        partner[a - 1] = b - 1
+        partner[b - 1] = a - 1
+    pairings = [0] * (m + 1)  # perfect matchings of x free points
+    pairings[0] = 1
+    for x in range(2, m + 1, 2):
+        pairings[x] = pairings[x - 2] * (x - 1) % MOD
+    pre = [0]
+    for p in partner:
+        pre.append(pre[-1] + (p == -1))
+    free = m - 2 * k
+    ways = [[pairings[pre[j] - pre[i]] if j >= i else 0 for i in range(m + 1)] for j in range(m + 1)]
+    ans = 0
+    for i in range(m):
+        # comp[j]: matchings of [i, j] in which i and j are the ends of one component
+        comp = [0] * m
+        lo, hi = i, i
+        for j in range(i, m):
+            if partner[j] != -1:
+                lo = min(lo, partner[j])
+                hi = max(hi, partner[j])
+            if lo < i:
+                break
+            if (j - i) % 2 == 0 or hi > j:
+                continue
+            total = ways[j + 1][i] - sum(map(mul, comp[i:j], ways[j + 1][i + 1:j + 1]))
+            comp[j] = total % MOD
+            ans += comp[j] * pairings[free - (pre[j + 1] - pre[i])]
+    print(ans % MOD)
+
+
+main()

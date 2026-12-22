@@ -1,0 +1,30 @@
+import java.io.*;
+
+public class Main {
+    /** Full groups are discounted, the remaining bags are not. */
+    static int cost(int bags, int price, int group, int percent) {
+        int full = bags / group * group;
+        return full * price * percent / 100 + (bags - full) * price;
+    }
+
+    public static void main(String[] args) throws IOException {
+        BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+        while (true) {
+            int a = Integer.parseInt(in.readLine().trim()) / 100;
+            if (a == 0) {
+                break;
+            }
+            int best = Integer.MAX_VALUE;
+            for (int c = 0; 5 * c <= a; c++) {
+                for (int b = 0; 5 * c + 3 * b <= a; b++) {
+                    int rest = a - 5 * c - 3 * b;
+                    if (rest % 2 == 0) {
+                        int total = cost(rest / 2, 380, 5, 80) + cost(b, 550, 4, 85) + cost(c, 850, 3, 88);
+                        best = Math.min(best, total);
+                    }
+                }
+            }
+            System.out.println(best);
+        }
+    }
+}

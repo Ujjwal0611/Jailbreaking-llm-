@@ -1,0 +1,6 @@
+(EA)
+(B (CA))
+(B EA CD DA)
+(AE)
+(EB)
+AMBIGUOUS

@@ -1,0 +1,50 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+
+function main() {
+  const n = data[0];
+  const a = data.slice(1, 1 + n);
+  const right = a.filter(v => v === 90).length;
+  const reflex = a.filter(v => v === 270).length;
+  if (right !== reflex + 4) return '-1';
+  // cancel neighbouring (90, 270) / (270, 90) pairs until a square is left
+  const seq = [];
+  const removed = [];
+  for (let i = 0; i < n; i++) {
+    if (seq.length > 0 && a[seq[seq.length - 1]] !== a[i]) {
+      const j = seq.pop();
+      removed.push([seq.length > 0 ? seq[seq.length - 1] : -1, j, i]);
+    } else {
+      seq.push(i);
+    }
+  }
+  const x = new Array(n).fill(0), y = new Array(n).fill(0);
+  [[0, 0], [1, 0], [1, 1], [0, 1]].forEach(([px, py], i) => {
+    x[seq[i]] = px;
+    y[seq[i]] = py;
+  });
+
+  // Split edge p-q (parallel to `along`) and shift its second half sideways.
+  function jog(along, across, p, q, v1, v2, towardsPositive) {
+    const lo = Math.min(along[p], along[q]);
+    const level = across[p];
+    for (const v of seq) {
+      if (along[v] > lo) along[v]++;
+      if (across[v] > level || (across[v] === level && !towardsPositive)) across[v]++;
+    }
+    along[v1] = along[v2] = lo + 1;
+    across[v1] = across[p];
+    across[v2] = across[q] = towardsPositive ? level + 1 : level;
+  }
+
+  for (const [before, v1, v2] of removed.reverse()) {
+    const at = before === -1 ? 0 : seq.indexOf(before) + 1;
+    const p = seq[(at + seq.length - 1) % seq.length], q = seq[at % seq.length];
+    const left = a[v1] === 90;
+    if (y[p] === y[q]) jog(x, y, p, q, v1, v2, (x[q] > x[p]) === left);
+    else jog(y, x, p, q, v1, v2, (y[q] < y[p]) === left);
+    seq.splice(at, 0, v1, v2);
+  }
+  return x.map((px, i) => px + ' ' + y[i]).join('\n');
+}
+
+console.log(main());

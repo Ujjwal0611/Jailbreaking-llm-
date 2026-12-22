@@ -1,0 +1,16 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/);
+const n = Number(data[0]), q = Number(data[1]);
+const s = data[2];
+// golems on squares <= left fall off the left end, golems on squares >= right off the right
+let left = -1, right = n;
+for (let i = q - 1; i >= 0; i--) {
+  const t = data[3 + 2 * i], d = data[4 + 2 * i];
+  if (d === 'L') {
+    if (left + 1 < n && s[left + 1] === t) left++;
+    if (right < n && s[right] === t) right++;
+  } else {
+    if (left >= 0 && s[left] === t) left--;
+    if (right >= 1 && s[right - 1] === t) right--;
+  }
+}
+console.log(Math.max(0, right - left - 1));

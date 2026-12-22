@@ -1,0 +1,68 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    static StreamTokenizer in;
+
+    static int nextInt() throws IOException {
+        in.nextToken();
+        return (int) in.nval;
+    }
+
+    public static void main(String[] args) throws IOException {
+        in = new StreamTokenizer(new BufferedReader(new InputStreamReader(System.in)));
+        int n = nextInt();
+        int m = nextInt();
+        if (m % 2 == 1) {
+            System.out.println(-1);
+            return;
+        }
+        List<List<Integer>> adj = new ArrayList<>();
+        for (int i = 0; i <= n; i++) {
+            adj.add(new ArrayList<>());
+        }
+        int[] a = new int[m];
+        int[] b = new int[m];
+        for (int i = 0; i < m; i++) {
+            a[i] = nextInt();
+            b[i] = nextInt();
+            adj.get(a[i]).add(b[i]);
+            adj.get(b[i]).add(a[i]);
+        }
+        // spanning tree in breadth-first order
+        int[] parent = new int[n + 1];
+        parent[1] = -1;
+        int[] order = new int[n];
+        int size = 0;
+        order[size++] = 1;
+        for (int i = 0; i < size; i++) {
+            int v = order[i];
+            for (int u : adj.get(v)) {
+                if (parent[u] == 0) {
+                    parent[u] = v;
+                    order[size++] = u;
+                }
+            }
+        }
+        // the other edges are directed arbitrarily, the tree edges repair the parity from the leaves upwards
+        boolean[] odd = new boolean[n + 1];
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < m; i++) {
+            if (parent[a[i]] != b[i] && parent[b[i]] != a[i]) {
+                out.append(a[i]).append(' ').append(b[i]).append('\n');
+                odd[a[i]] = !odd[a[i]];
+            }
+        }
+        for (int i = size - 1; i > 0; i--) {
+            int v = order[i];
+            int p = parent[v];
+            if (odd[v]) {
+                out.append(v).append(' ').append(p).append('\n');
+            } else {
+                out.append(p).append(' ').append(v).append('\n');
+                odd[p] = !odd[p];
+            }
+        }
+        System.out.print(out);
+    }
+}

@@ -1,0 +1,9 @@
+#include <iostream>
+using namespace std;
+
+int main() {
+    long long n, m;
+    cin >> n >> m;
+    if (m <= 2 * n) cout << m / 2 << '\n';
+    else cout << n + (m - 2 * n) / 4 << '\n';
+}

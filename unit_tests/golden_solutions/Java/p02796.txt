@@ -1,0 +1,29 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) throws IOException {
+        StreamTokenizer in = new StreamTokenizer(new BufferedReader(new InputStreamReader(System.in)));
+        in.nextToken();
+        int n = (int) in.nval;
+        long[][] arms = new long[n][];
+        for (int i = 0; i < n; i++) {
+            in.nextToken();
+            long x = (long) in.nval;
+            in.nextToken();
+            long l = (long) in.nval;
+            arms[i] = new long[]{x - l, x + l};
+        }
+        // interval scheduling: always keep the arm that ends first
+        Arrays.sort(arms, Comparator.comparingLong((long[] a) -> a[1]));
+        long end = Long.MIN_VALUE;
+        int count = 0;
+        for (long[] arm : arms) {
+            if (arm[0] >= end) {
+                count++;
+                end = arm[1];
+            }
+        }
+        System.out.println(count);
+    }
+}

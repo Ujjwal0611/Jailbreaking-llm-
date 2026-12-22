@@ -1,0 +1,41 @@
+#include <algorithm>
+#include <iostream>
+#include <string>
+#include <utility>
+#include <vector>
+using namespace std;
+
+// final height after all parts (height required, gain), or -1 if it is impossible
+int total(vector<pair<int, int>> &parts) {
+    sort(parts.begin(), parts.end());
+    int h = 0;
+    for (auto &p : parts) {
+        if (h < p.first) return -1;
+        h += p.second;
+    }
+    return h;
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n;
+    cin >> n;
+    vector<pair<int, int>> up, down;
+    while (n--) {
+        string s;
+        cin >> s;
+        int h = 0, low = 0;
+        for (char c : s) {
+            h += c == '(' ? 1 : -1;
+            low = min(low, h);
+        }
+        if (h >= 0)
+            up.push_back({-low, h});
+        else
+            down.push_back({h - low, -h});   // the same, read from the right
+    }
+    int x = total(up), y = total(down);
+    cout << (x != -1 && x == y ? "Yes" : "No") << '\n';
+    return 0;
+}

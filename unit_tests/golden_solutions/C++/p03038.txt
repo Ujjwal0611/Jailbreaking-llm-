@@ -1,0 +1,34 @@
+#include <algorithm>
+#include <functional>
+#include <iostream>
+#include <utility>
+#include <vector>
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    long long n;
+    int m;
+    cin >> n >> m;
+    vector<pair<long long, long long>> cards;  // (value, count)
+    for (int i = 0; i < n; i++) {
+        long long a;
+        cin >> a;
+        cards.push_back({a, 1});
+    }
+    for (int i = 0; i < m; i++) {
+        long long b, c;
+        cin >> b >> c;
+        cards.push_back({c, b});
+    }
+    sort(cards.begin(), cards.end(), greater<>());
+    long long ans = 0;
+    for (auto [value, cnt] : cards) {
+        long long take = min(n, cnt);
+        ans += value * take;
+        n -= take;
+        if (n == 0) break;
+    }
+    cout << ans << '\n';
+}

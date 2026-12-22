@@ -1,0 +1,60 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const n = data[0], m = data[1];
+const W = (n + 31) >> 5;
+const bits = new Int32Array(n * W); // adjacency matrix as bitsets
+const from = new Int32Array(m), to = new Int32Array(m);
+const out = Array.from({ length: n }, () => []);
+for (let i = 0; i < m; i++) {
+  const a = data[2 + 2 * i] - 1, b = data[3 + 2 * i] - 1;
+  from[i] = a;
+  to[i] = b;
+  out[a].push(i);
+  bits[a * W + (b >> 5)] |= 1 << (b & 31);
+}
+const other = new Uint8Array(m); // another path a -> b exists
+const reach = new Uint8Array(n * n);
+const todo = new Int32Array(W);  // unvisited vertices
+const stack = new Int32Array(n);
+
+// visit everything reachable from b inside `todo`
+function search(b) {
+  todo[b >> 5] &= ~(1 << (b & 31));
+  let top = 0;
+  stack[top++] = b;
+  while (top > 0) {
+    const row = stack[--top] * W;
+    for (let w = 0; w < W; w++) {
+      let fresh = bits[row + w] & todo[w];
+      if (fresh === 0) continue;
+      todo[w] ^= fresh;
+      while (fresh !== 0) {
+        const low = fresh & -fresh;
+        stack[top++] = w * 32 + 31 - Math.clz32(low);
+        fresh ^= low;
+      }
+    }
+  }
+}
+
+for (let a = 0; a < n; a++) {
+  // an edge a -> b is replaceable if b is reached through an edge tried earlier,
+  // either in the given order or in the reversed order
+  for (let pass = 0; pass < 2; pass++) {
+    todo.fill(-1);
+    todo[a >> 5] &= ~(1 << (a & 31));
+    for (const i of out[a]) {
+      const b = to[i];
+      if ((todo[b >> 5] >>> (b & 31)) & 1) search(b);
+      else other[i] = 1;
+    }
+    out[a].reverse();
+  }
+  for (let v = 0; v < n; v++) {
+    if (!((todo[v >> 5] >>> (v & 31)) & 1)) reach[a * n + v] = 1;
+  }
+}
+const res = [];
+for (let i = 0; i < m; i++) {
+  res.push(reach[to[i] * n + from[i]] !== other[i] ? 'diff' : 'same');
+}
+console.log(res.join('\n'));

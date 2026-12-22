@@ -1,0 +1,5 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const [a, b, , k] = data;
+if (k <= a) console.log(k);
+else if (k <= a + b) console.log(a);
+else console.log(a - (k - a - b));

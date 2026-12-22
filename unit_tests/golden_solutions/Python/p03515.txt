@@ -1,0 +1,23 @@
+import sys
+
+data = list(map(int, sys.stdin.read().split()))
+n = data[0]
+edges = sorted(zip(data[3::3], data[1::3], data[2::3]), reverse=True)
+members = [[i] for i in range(n + 1)]
+comp = list(range(n + 1))
+offset = [0] * (n + 1)   # added to every vertex of the component
+value = [0] * (n + 1)
+for c, a, b in edges:
+    a, b = comp[a], comp[b]
+    if len(members[a]) < len(members[b]):
+        a, b = b, a
+    offset_a = offset[a] + c * len(members[b])
+    offset_b = offset[b] + c * len(members[a])
+    for v in members[b]:
+        value[v] += offset_b - offset_a
+        comp[v] = a
+    members[a] += members[b]
+    members[b] = []
+    offset[a] = offset_a
+for v in range(1, n + 1):
+    print(value[v] + offset[comp[v]])

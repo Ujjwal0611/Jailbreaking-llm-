@@ -1,0 +1,109 @@
+import java.io.*;
+import java.util.Arrays;
+
+public class Main {
+    static int n;
+    static int m;
+    static int[] xs;
+    static int[] ys;
+
+    /** Smallest final wire that can be forced from every starting wire, or -1. */
+    static int commonTarget() {
+        // 64 final wires at a time: reach[i] is the set of them that can be forced from wire i
+        long[] reach = new long[n];
+        for (int base = 0; base < n; base += 64) {
+            Arrays.fill(reach, 0);
+            for (int i = base; i < n && i < base + 64; i++) {
+                reach[i] = 1L << (i - base);
+            }
+            for (int i = m - 1; i >= 0; i--) {
+                long union = reach[xs[i]] | reach[ys[i]];
+                reach[xs[i]] = union;
+                reach[ys[i]] = union;
+            }
+            long common = -1;
+            for (long r : reach) {
+                common &= r;
+            }
+            if (common != 0) {
+                return base + Long.numberOfTrailingZeros(common);
+            }
+        }
+        return -1;
+    }
+
+    /** All starting wires have to end at the same final wire. */
+    static String same() {
+        int target = commonTarget();
+        if (target < 0) {
+            return "-1";
+        }
+        char[] ans = new char[m];
+        Arrays.fill(ans, '^');
+        boolean[] good = new boolean[n];
+        good[target] = true;
+        for (int i = m - 1; i >= 0; i--) {
+            if (good[xs[i]]) {
+                good[ys[i]] = true;
+            } else if (good[ys[i]]) {
+                ans[i] = 'v';
+                good[xs[i]] = true;
+            }
+        }
+        return new String(ans);
+    }
+
+    /** At least two different final wires have to be reached. */
+    static String different() {
+        if (n == 2) {
+            return "-1";
+        }
+        char[] ans = new char[m];
+        Arrays.fill(ans, '^');
+        int[] last = new int[n];    // final wire reached from each wire
+        int[] count = new int[n];   // number of wires that lead to each final wire
+        for (int i = 0; i < n; i++) {
+            last[i] = i;
+            count[i] = 1;
+        }
+        for (int i = m - 1; i >= 0; i--) {
+            int x = xs[i];
+            int y = ys[i];
+            if (last[x] == last[y]) {
+                continue;
+            }
+            if (count[last[x]] + 1 < n) {
+                count[last[y]]--;
+                count[last[x]]++;
+                last[y] = last[x];
+            } else {
+                ans[i] = 'v';
+                count[last[x]]--;
+                count[last[y]]++;
+                last[x] = last[y];
+            }
+        }
+        return new String(ans);
+    }
+
+    static StreamTokenizer in;
+
+    static int nextInt() throws IOException {
+        in.nextToken();
+        return (int) in.nval;
+    }
+
+    public static void main(String[] args) throws IOException {
+        in = new StreamTokenizer(new BufferedReader(new InputStreamReader(System.in)));
+        n = nextInt();
+        m = nextInt();
+        int t = nextInt();
+        xs = new int[m];
+        ys = new int[m];
+        for (int i = 0; i < m; i++) {
+            xs[i] = nextInt() - 1;
+            ys[i] = nextInt() - 1;
+        }
+        System.out.println(t == 1 ? same() : different());
+    }
+}

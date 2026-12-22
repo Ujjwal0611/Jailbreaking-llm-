@@ -1,0 +1,90 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+
+// a cell (x, y) is stored as x * B + y
+const B = 2 ** 22;
+const HALF = B / 2;
+const STEPS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, -1], [-1, 1]].map(([dx, dy]) => dx * B + dy);
+
+function adjacent(p, q) {
+  const d = Math.abs(p - q);
+  return d === 1 || d === B || d === B - 1;
+}
+
+function distance(p, q) {
+  const d = p - q + HALF * B + HALF;
+  const dx = Math.floor(d / B) - HALF, dy = d % B - HALF;
+  return Math.max(Math.abs(dx), Math.abs(dy), Math.abs(dx + dy));
+}
+
+// All bodies reachable in one step.
+function successors(s, rocks) {
+  const n = s.length;
+  // partial bodies, each with a flag telling whether its last section moved:
+  // two consecutive sections never move in the same step
+  let res = [[[], false]];
+  for (let i = 0; i < n; i++) {
+    const choices = [s[i]];
+    for (const d of STEPS) {
+      const q = s[i] + d;
+      if (rocks.has(q)) continue;
+      if (i > 0 && !adjacent(q, s[i - 1])) continue;
+      if (i < n - 1 && !adjacent(q, s[i + 1])) continue;
+      if (s.includes(q)) continue;
+      choices.push(q);
+    }
+    const next = [];
+    for (const [t, moved] of res) {
+      const count = moved ? 1 : choices.length;
+      for (let k = 0; k < count; k++) {
+        const q = choices[k];
+        // sections that are not neighbours in the body must not touch
+        let ok = true;
+        for (let j = 0; j + 1 < t.length && ok; j++) {
+          if (q === t[j] || adjacent(q, t[j])) ok = false;
+        }
+        if (ok) next.push([[...t, q], k > 0]);
+      }
+    }
+    res = next;
+  }
+  return res.map(([t]) => t);
+}
+
+function solve(body, rocks, goal) {
+  const seen = new Set([body.join()]);
+  let layer = [body];
+  for (let step = 1; step <= 20; step++) {
+    const next = [];
+    for (const s of layer) {
+      for (const t of successors(s, rocks)) {
+        const key = t.join();
+        if (seen.has(key)) continue;
+        if (t[0] === goal) return step;
+        if (distance(t[0], goal) <= 20 - step) {
+          seen.add(key);
+          next.push(t);
+        }
+      }
+    }
+    layer = next;
+  }
+  return -1;
+}
+
+let pos = 0;
+function cell() {
+  pos += 2;
+  return data[pos - 2] * B + data[pos - 1];
+}
+
+const out = [];
+while (data[pos]) {
+  const n = data[pos++];
+  const body = [];
+  for (let i = 0; i < n; i++) body.push(cell());
+  const k = data[pos++];
+  const rocks = new Set();
+  for (let i = 0; i < k; i++) rocks.add(cell());
+  out.push(solve(body, rocks, cell()));
+}
+console.log(out.join('\n'));

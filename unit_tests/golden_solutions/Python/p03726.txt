@@ -1,0 +1,25 @@
+import sys
+
+data = list(map(int, sys.stdin.read().split()))
+n = data[0]
+adj = [[] for _ in range(n + 1)]
+for a, b in zip(data[1::2], data[2::2]):
+    adj[a].append(b)
+    adj[b].append(a)
+parent = [0] * (n + 1)
+order = [1]
+for v in order:
+    for u in adj[v]:
+        if u != parent[v]:
+            parent[u] = v
+            order.append(u)
+matched = [False] * (n + 1)
+perfect = True
+for v in reversed(order):
+    if not matched[v]:
+        p = parent[v]
+        if p == 0 or matched[p]:
+            perfect = False
+            break
+        matched[v] = matched[p] = True
+print('Second' if perfect else 'First')

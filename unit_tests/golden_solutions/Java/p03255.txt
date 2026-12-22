@@ -1,0 +1,44 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    static final BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+    static StringTokenizer tokens = new StringTokenizer("");
+
+    static String next() throws IOException {
+        while (!tokens.hasMoreTokens()) {
+            tokens = new StringTokenizer(in.readLine());
+        }
+        return tokens.nextToken();
+    }
+
+    static int nextInt() throws IOException {
+        return Integer.parseInt(next());
+    }
+
+    public static void main(String[] args) throws IOException {
+        int n = nextInt();
+        long x = nextInt();
+        long[] pre = new long[n + 1];
+        for (int i = 0; i < n; i++) {
+            pre[i + 1] = pre[i] + nextInt();
+        }
+        long best = Long.MAX_VALUE;
+        // Number of trips, from many to few: the first totals are small, and stopping as soon as
+        // the best is reached keeps every later total far below the 64-bit limit.
+        for (int k = n; k >= 1; k--) {
+            long cost = (n + k) * x;
+            long coef = 5; // the two farthest pieces of a trip both cost 5
+            for (int r = n; r > 0 && cost < best; r -= k) {
+                cost += (pre[r] - pre[Math.max(0, r - k)]) * coef;
+                if (r < n) {
+                    coef += 2;
+                } else {
+                    coef = 5;
+                }
+            }
+            best = Math.min(best, cost);
+        }
+        System.out.println(best);
+    }
+}

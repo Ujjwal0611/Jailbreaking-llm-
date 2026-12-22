@@ -1,0 +1,10 @@
+n, k = map(int, input().split())
+p = sorted(tuple(map(int, input().split())) for _ in range(n))
+best = 10 ** 30
+for i in range(n):
+    for j in range(i + k - 1, n):
+        ys = sorted(y for _, y in p[i:j + 1])
+        width = p[j][0] - p[i][0]
+        for t in range(len(ys) - k + 1):
+            best = min(best, width * (ys[t + k - 1] - ys[t]))
+print(best)

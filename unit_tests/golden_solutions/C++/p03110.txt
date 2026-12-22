@@ -1,0 +1,23 @@
+#include <algorithm>
+#include <iostream>
+#include <string>
+using namespace std;
+
+int main() {
+    int n;
+    cin >> n;
+    long long total = 0;  // in units of 0.0001 yen, so the arithmetic is exact
+    while (n--) {
+        string x, u;
+        cin >> x >> u;
+        if (u == "JPY") {
+            total += stoll(x) * 10000;
+        } else {
+            x.erase(remove(x.begin(), x.end(), '.'), x.end());
+            total += stoll(x) * 38;
+        }
+    }
+    string frac = to_string(10000 + total % 10000).substr(1);
+    while (frac.size() > 1 && frac.back() == '0') frac.pop_back();
+    cout << total / 10000 << '.' << frac << '\n';
+}

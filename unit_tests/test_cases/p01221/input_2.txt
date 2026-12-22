@@ -1,0 +1,15 @@
+5
+{
+12 + 12;
+}
+VAR va;
+12;
+4
+VAR va;
+VAR vb;
+VAR vc;
+vc;
+2
+VAR va;
+VAR vb;
+0

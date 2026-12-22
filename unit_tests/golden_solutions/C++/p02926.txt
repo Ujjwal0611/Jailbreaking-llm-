@@ -1,0 +1,34 @@
+#include <algorithm>
+#include <cmath>
+#include <cstdio>
+#include <utility>
+#include <vector>
+using namespace std;
+
+int main() {
+    int n;
+    if (scanf("%d", &n) != 1) return 1;
+    vector<pair<long long, long long>> v;
+    for (int i = 0; i < n; i++) {
+        long long x, y;
+        if (scanf("%lld %lld", &x, &y) != 2) return 1;
+        if (x || y) v.push_back({x, y});
+    }
+    // the best subset is a contiguous range in the order of the angles
+    stable_sort(v.begin(), v.end(), [](const pair<long long, long long> &a, const pair<long long, long long> &b) {
+        return atan2(static_cast<double>(a.second), static_cast<double>(a.first)) <
+               atan2(static_cast<double>(b.second), static_cast<double>(b.first));
+    });
+    long long best = 0;
+    for (size_t i = 0; i < v.size(); i++) {
+        long long sx = 0, sy = 0;
+        for (size_t j = 0; j < v.size(); j++) {
+            const auto &p = v[(i + j) % v.size()];
+            sx += p.first;
+            sy += p.second;
+            best = max(best, sx * sx + sy * sy);
+        }
+    }
+    printf("%.12f\n", sqrt(static_cast<double>(best)));
+    return 0;
+}

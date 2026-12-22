@@ -1,0 +1,66 @@
+const lines = require('fs').readFileSync(0, 'utf8').split(/\r?\n/);
+
+// table: end -> [number of readings capped at 2, one reading]
+function add(table, end, count, tree) {
+  table.set(end, [table.has(end) ? 2 : Math.min(2, count), tree]);
+}
+
+// A tree is a word or a linked list { prev, last } of the elements of a list.
+function show(tree) {
+  const pieces = [];
+  const stack = [tree];
+  while (stack.length > 0) {
+    let t = stack.pop();
+    if (typeof t === 'string') {
+      pieces.push(t);
+      continue;
+    }
+    stack.push(')');
+    while (t !== null) {
+      stack.push(t.last);
+      if (t.prev !== null) stack.push(' ');
+      t = t.prev;
+    }
+    stack.push('(');
+  }
+  return pieces.join('');
+}
+
+function solve(line) {
+  const words = line.split(',').join(' , ').split('a list of').join('(')
+    .split(/\s+/).filter((w) => w !== '');
+  const n = words.length;
+  // parses[i]: readings of a single element starting at word i, by end position
+  const parses = new Array(n + 1).fill(null);
+  for (let i = n - 1; i >= 0; i--) {
+    const w = words[i];
+    const result = new Map();
+    parses[i] = result;
+    if (w === ',' || w === 'and') continue;
+    if (w !== '(') {
+      result.set(i + 1, [1, w]);
+      continue;
+    }
+    const partial = new Map(); // end -> readings of the elements so far
+    if (i + 1 < n) {
+      for (const [e, [c, t]] of parses[i + 1]) {
+        add(partial, e, c, { prev: null, last: t });
+        add(result, e, c, { prev: null, last: t });
+      }
+    }
+    for (let e = i + 2; e + 1 < n; e++) {
+      if (!partial.has(e) || (words[e] !== ',' && words[e] !== 'and')) continue;
+      const [count, elems] = partial.get(e);
+      const target = words[e] === ',' ? partial : result;
+      for (const [e2, [c, t]] of parses[e + 1]) {
+        add(target, e2, count * c, { prev: elems, last: t });
+      }
+    }
+  }
+  const [count, tree] = parses[0].get(n);
+  return count > 1 ? 'AMBIGUOUS' : show(tree);
+}
+
+const out = [];
+for (let i = 1; i <= Number(lines[0]); i++) out.push(solve(lines[i]));
+console.log(out.join('\n'));

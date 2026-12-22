@@ -1,0 +1,58 @@
+import java.util.*;
+
+public class Main {
+    /** Removes all current matches, lets the stones fall and returns the points gained. */
+    static int play(List<List<Integer>> cols, int h) {
+        boolean[][] gone = new boolean[5][h];
+        for (int i = 0; i < h; i++) {
+            for (int j = 0; j < 3; j++) {
+                if (cols.get(j).size() > i && cols.get(j + 1).size() > i && cols.get(j + 2).size() > i) {
+                    int v = cols.get(j).get(i);
+                    if (cols.get(j + 1).get(i) == v && cols.get(j + 2).get(i) == v) {
+                        gone[j][i] = gone[j + 1][i] = gone[j + 2][i] = true;
+                    }
+                }
+            }
+        }
+        int score = 0;
+        for (int j = 0; j < 5; j++) {
+            List<Integer> rest = new ArrayList<>();
+            for (int i = 0; i < cols.get(j).size(); i++) {
+                int v = cols.get(j).get(i);
+                if (gone[j][i]) {
+                    score += v;
+                } else {
+                    rest.add(v);
+                }
+            }
+            cols.set(j, rest);
+        }
+        return score;
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        while (true) {
+            int h = in.nextInt();
+            if (h == 0) {
+                break;
+            }
+            // columns from bottom to top
+            List<List<Integer>> cols = new ArrayList<>();
+            for (int j = 0; j < 5; j++) {
+                cols.add(new ArrayList<>());
+            }
+            for (int i = 0; i < h; i++) {
+                for (int j = 0; j < 5; j++) {
+                    cols.get(j).add(0, in.nextInt());
+                }
+            }
+            int score = 0;
+            int gain;
+            while ((gain = play(cols, h)) > 0) {
+                score += gain;
+            }
+            System.out.println(score);
+        }
+    }
+}

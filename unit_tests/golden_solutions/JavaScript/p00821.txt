@@ -1,0 +1,39 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const out = [];
+let pos = 0;
+while (data[pos]) {
+  const m = data[pos++];
+  const p = [];
+  for (let i = 0; i < m; i++) {
+    p.push([data[pos], data[pos + 1]]);
+    pos += 2;
+  }
+  const strips = new Map(); // x -> edges over [x, x + 1] as [2 * middle height, low, high]
+  for (let i = 0; i < m; i++) {
+    let a = p[i], b = p[(i + 1) % m];
+    if (a[0] > b[0]) [a, b] = [b, a];
+    const [x1, y1] = a, [x2, y2] = b;
+    const dx = x2 - x1, dy = y2 - y1;
+    for (let x = x1; x < x2; x++) {
+      const s = y1 * dx + dy * (x - x1); // height at x, times dx
+      const t = s + dy;
+      if (!strips.has(x)) strips.set(x, []);
+      strips.get(x).push([(s + t) / dx, Math.floor(Math.min(s, t) / dx), Math.ceil(Math.max(s, t) / dx)]);
+    }
+  }
+  let total = 0;
+  for (const edges of strips.values()) {
+    edges.sort((e, f) => e[0] - f[0] || e[1] - f[1] || e[2] - f[2]);
+    let top = -1e9;
+    for (let i = 0; i + 1 < edges.length; i += 2) {
+      const start = Math.max(top, edges[i][1]);
+      const high = edges[i + 1][2];
+      if (high > start) {
+        total += high - start;
+        top = high;
+      }
+    }
+  }
+  out.push(total);
+}
+console.log(out.join('\n'));

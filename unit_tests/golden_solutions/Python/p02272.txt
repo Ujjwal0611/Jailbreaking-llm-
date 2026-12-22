@@ -1,0 +1,19 @@
+import sys
+
+sys.setrecursionlimit(10000)
+
+
+def merge_sort(a):
+    if len(a) <= 1:
+        return a, 0
+    mid = len(a) // 2
+    left, c1 = merge_sort(a[:mid])
+    right, c2 = merge_sort(a[mid:])
+    # every merge performs exactly one comparison per output element
+    return sorted(left + right), c1 + c2 + len(a)
+
+
+n = int(input())
+a, count = merge_sort(list(map(int, input().split())))
+print(*a)
+print(count)

@@ -1,0 +1,40 @@
+3
+,. C , ba.
+14
+forward word
+backward word
+delete word
+backward char
+delete char
+delete word
+delete char
+backward word
+delete word
+delete char
+delete char
+backward word
+delete word
+delete char
+,
+11
+delete word
+backward word
+delete word
+delete word
+backward char
+forward word
+delete word
+delete char
+forward char
+backward char
+forward char
+ba.
+8
+delete word
+delete char
+delete char
+delete word
+insert "  "
+backward char
+delete char
+delete char

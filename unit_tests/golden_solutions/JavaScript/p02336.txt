@@ -1,0 +1,9 @@
+const [n, k] = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const MOD = 1000000007;
+// the answer is C(n - 1, k - 1), read from Pascal's triangle
+const row = new Array(Math.max(n, k)).fill(0);
+row[0] = 1;
+for (let i = 1; i < n; i++) {
+  for (let j = i; j > 0; j--) row[j] = (row[j] + row[j - 1]) % MOD;
+}
+console.log(row[k - 1]);

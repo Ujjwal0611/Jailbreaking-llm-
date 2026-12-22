@@ -1,0 +1,36 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const n = data[0], k = data[1];
+const adj = Array.from({ length: n + 1 }, () => []);
+const edges = [];
+for (let i = 0; i < n - 1; i++) {
+  const a = data[2 + 2 * i], b = data[3 + 2 * i];
+  edges.push([a, b]);
+  adj[a].push(b);
+  adj[b].push(a);
+}
+
+// Number of vertices at distance at most depth from the centre given by starts.
+function within(starts, depth) {
+  const seen = new Uint8Array(n + 1);
+  for (const v of starts) seen[v] = 1;
+  const queue = starts.slice();
+  let begin = 0;
+  for (let step = 0; step < depth && begin < queue.length; step++) {
+    const end = queue.length;
+    for (; begin < end; begin++) {
+      for (const u of adj[queue[begin]]) {
+        if (!seen[u]) {
+          seen[u] = 1;
+          queue.push(u);
+        }
+      }
+    }
+  }
+  return queue.length;
+}
+
+// the centre of the remaining tree is a vertex for even k and an edge for odd k
+const centres = k % 2 === 0 ? Array.from({ length: n }, (_, i) => [i + 1]) : edges;
+let best = 0;
+for (const c of centres) best = Math.max(best, within(c, Math.floor(k / 2)));
+console.log(n - best);

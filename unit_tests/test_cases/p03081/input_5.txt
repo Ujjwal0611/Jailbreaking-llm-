@@ -1,0 +1,9 @@
+6 7
+CBAABA
+A R
+A L
+C R
+C L
+A R
+B R
+A L

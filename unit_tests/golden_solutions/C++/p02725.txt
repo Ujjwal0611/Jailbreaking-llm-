@@ -1,0 +1,16 @@
+#include <algorithm>
+#include <iostream>
+#include <vector>
+using namespace std;
+
+int main() {
+    int k, n;
+    cin >> k >> n;
+    vector<int> a(n);
+    for (int &x : a) cin >> x;
+    // go around the circle except for the largest gap
+    int gap = k - a[n - 1] + a[0];
+    for (int i = 0; i + 1 < n; i++) gap = max(gap, a[i + 1] - a[i]);
+    cout << k - gap << '\n';
+    return 0;
+}

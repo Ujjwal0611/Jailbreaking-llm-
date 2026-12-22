@@ -1,0 +1,37 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const MOD = 1000000007;
+const n = data[0], m = data[1], k = data[2];
+const force = Array.from({ length: m }, () => new Array(n).fill(-1));
+for (let i = 0; i < k; i++) {
+  force[data[3 + 3 * i] - 1][data[4 + 3 * i] - 1] = data[5 + 3 * i];
+}
+const size = 1 << (n - 1);
+// dp[mask]: mask holds the moves of the current line before step j, the pending bound after it
+let dp = new Int32Array(size);
+dp[0] = 1;
+for (let i = 0; i < m; i++) {
+  for (let j = 0; j < n - 1; j++) {
+    const c = force[i][j];
+    const bit = 1 << j;
+    const next = new Int32Array(size);
+    for (let mask = 0; mask < size; mask++) {
+      const ways = dp[mask];
+      if (ways === 0) continue;
+      if (mask & bit) {
+        if (c !== 0) next[mask] = (next[mask] + ways) % MOD;
+      } else {
+        if (c !== 1) next[mask] = (next[mask] + ways) % MOD;
+        if (c !== 0) {
+          // going right earlier than the previous line uses up its next right move
+          const above = (mask >> (j + 1)) << (j + 1);
+          const target = (mask ^ (above & -above)) | bit;
+          next[target] = (next[target] + ways) % MOD;
+        }
+      }
+    }
+    dp = next;
+  }
+}
+let ans = 0;
+for (const ways of dp) ans = (ans + ways) % MOD;
+console.log(ans);

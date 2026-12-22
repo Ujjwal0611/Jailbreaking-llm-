@@ -1,0 +1,14 @@
+import java.util.Scanner;
+
+public class Main {
+    static boolean palindrome(String t) {
+        return new StringBuilder(t).reverse().toString().equals(t);
+    }
+
+    public static void main(String[] args) {
+        String s = new Scanner(System.in).next();
+        int h = s.length() / 2;
+        boolean ok = palindrome(s) && palindrome(s.substring(0, h)) && palindrome(s.substring(h + 1));
+        System.out.println(ok ? "Yes" : "No");
+    }
+}

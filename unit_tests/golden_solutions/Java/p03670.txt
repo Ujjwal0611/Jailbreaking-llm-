@@ -1,0 +1,67 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    static final BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+    static StringTokenizer tokens = new StringTokenizer("");
+
+    static String next() throws IOException {
+        while (!tokens.hasMoreTokens()) {
+            tokens = new StringTokenizer(in.readLine());
+        }
+        return tokens.nextToken();
+    }
+
+    static int nextInt() throws IOException {
+        return Integer.parseInt(next());
+    }
+
+    static final long MOD = 1_000_000_007L;
+
+    public static void main(String[] args) throws IOException {
+        int n = nextInt();
+        int m = nextInt();
+        int k = nextInt();
+        int[][] force = new int[m][n];
+        for (int[] row : force) {
+            Arrays.fill(row, -1);
+        }
+        for (int i = 0; i < k; i++) {
+            int a = nextInt() - 1;
+            int b = nextInt() - 1;
+            force[a][b] = nextInt();
+        }
+        int size = 1 << (n - 1);
+        // dp[mask]: mask holds the moves of the current line before step j, the pending bound after it
+        long[] dp = new long[size];
+        dp[0] = 1;
+        for (int i = 0; i < m; i++) {
+            for (int j = 0; j < n - 1; j++) {
+                long[] next = new long[size];
+                int bit = 1 << j;
+                for (int mask = 0; mask < size; mask++) {
+                    if ((mask & bit) != 0) {
+                        if (force[i][j] != 0) {
+                            next[mask] += dp[mask];
+                        }
+                        continue;
+                    }
+                    if (force[i][j] != 1) {
+                        next[mask] += dp[mask];
+                    }
+                    if (force[i][j] != 0) {
+                        // going right earlier than the previous line uses up its next right move
+                        int above = mask >> (j + 1) << (j + 1);
+                        int low = above & -above;
+                        next[mask ^ low | bit] += dp[mask];
+                    }
+                }
+                for (int mask = 0; mask < size; mask++) {
+                    next[mask] %= MOD;
+                }
+                dp = next;
+            }
+        }
+        System.out.println(Arrays.stream(dp).sum() % MOD);
+    }
+}

@@ -1,0 +1,53 @@
+import sys
+
+
+def main():
+    data = list(map(int, sys.stdin.read().split()))
+    n = data[0]
+    trees = [data[1:n + 1], data[n + 1:]]
+    parity = []
+    links = []
+    for parent in trees:
+        children = [[] for _ in range(n)]
+        root = -1
+        for v, p in enumerate(parent):
+            if p == -1:
+                root = v
+            else:
+                children[p - 1].append(v)
+        odd = [len(c) % 2 == 0 for c in children]
+        parity.append(odd)
+        # every subtree is a contiguous range of the preorder
+        order = []
+        stack = [root]
+        while stack:
+            v = stack.pop()
+            if odd[v]:
+                order.append(v)
+            stack.extend(children[v])
+        link = [-1] * n
+        for i in range(0, len(order) - 1, 2):
+            link[order[i]] = order[i + 1]
+            link[order[i + 1]] = order[i]
+        links.append(link)
+    if parity[0] != parity[1]:
+        print('IMPOSSIBLE')
+        return
+    x = [0] * n
+    for s in range(n):
+        if not parity[0][s] or x[s]:
+            continue
+        x[s] = 1
+        stack = [s]
+        while stack:
+            v = stack.pop()
+            for link in links:
+                u = link[v]
+                if u != -1 and x[u] == 0:
+                    x[u] = -x[v]
+                    stack.append(u)
+    print('POSSIBLE')
+    print(*x)
+
+
+main()

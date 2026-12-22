@@ -1,0 +1,42 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    static final BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+    static StringTokenizer tokens = new StringTokenizer("");
+
+    static String next() throws IOException {
+        while (!tokens.hasMoreTokens()) {
+            tokens = new StringTokenizer(in.readLine());
+        }
+        return tokens.nextToken();
+    }
+
+    static int nextInt() throws IOException {
+        return Integer.parseInt(next());
+    }
+
+    static int[] readInts(int n) throws IOException {
+        int[] a = new int[n];
+        for (int i = 0; i < n; i++) {
+            a[i] = nextInt();
+        }
+        return a;
+    }
+
+    public static void main(String[] args) throws IOException {
+        int n = nextInt();
+        int[] a = readInts(n);
+        int[] expected = new int[n];
+        long ways = 1;
+        for (int i = 0; i < n; i++) {
+            expected[i] = Math.abs(n - 1 - 2 * i);
+            if (i < n / 2) {
+                ways = ways * 2 % 1_000_000_007L;
+            }
+        }
+        Arrays.sort(a);
+        Arrays.sort(expected);
+        System.out.println(Arrays.equals(a, expected) ? ways : 0);
+    }
+}

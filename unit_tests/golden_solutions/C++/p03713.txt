@@ -1,0 +1,23 @@
+#include <algorithm>
+#include <iostream>
+using namespace std;
+
+// The first cut is across the side h.
+long long solve(long long h, long long w) {
+    long long best = h * w;
+    auto consider = [&](long long a, long long b, long long c) {
+        best = min(best, max({a, b, c}) - min({a, b, c}));
+    };
+    for (long long x = 1; x < h; x++) {
+        long long first = x * w, rest = h - x;
+        consider(first, rest * (w / 2), rest * (w - w / 2));
+        if (rest > 1) consider(first, rest / 2 * w, (rest - rest / 2) * w);
+    }
+    return best;
+}
+
+int main() {
+    long long h, w;
+    cin >> h >> w;
+    cout << min(solve(h, w), solve(w, h)) << '\n';
+}

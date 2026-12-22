@@ -1,0 +1,52 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const n = data[0];
+
+// Parity of every vertex value, and a pairing of the odd vertices adjacent in preorder.
+function analyse(parent) {
+  const children = Array.from({ length: n }, () => []);
+  let root = -1;
+  parent.forEach((p, v) => {
+    if (p === -1) root = v;
+    else children[p - 1].push(v);
+  });
+  const odd = children.map(c => c.length % 2 === 0);
+  // every subtree is a contiguous range of the preorder
+  const order = [];
+  const stack = [root];
+  while (stack.length > 0) {
+    const v = stack.pop();
+    if (odd[v]) order.push(v);
+    for (const u of children[v]) stack.push(u);
+  }
+  const link = new Int32Array(n).fill(-1);
+  for (let i = 0; i + 1 < order.length; i += 2) {
+    link[order[i]] = order[i + 1];
+    link[order[i + 1]] = order[i];
+  }
+  return { odd, link };
+}
+
+const first = analyse(data.slice(1, n + 1));
+const second = analyse(data.slice(n + 1, 2 * n + 1));
+if (first.odd.some((o, v) => o !== second.odd[v])) {
+  console.log('IMPOSSIBLE');
+} else {
+  // linked vertices get opposite signs; the two pairings form a bipartite graph
+  const x = new Array(n).fill(0);
+  for (let s = 0; s < n; s++) {
+    if (!first.odd[s] || x[s] !== 0) continue;
+    x[s] = 1;
+    const stack = [s];
+    while (stack.length > 0) {
+      const v = stack.pop();
+      for (const link of [first.link, second.link]) {
+        const u = link[v];
+        if (u !== -1 && x[u] === 0) {
+          x[u] = -x[v];
+          stack.push(u);
+        }
+      }
+    }
+  }
+  console.log('POSSIBLE\n' + x.join(' '));
+}

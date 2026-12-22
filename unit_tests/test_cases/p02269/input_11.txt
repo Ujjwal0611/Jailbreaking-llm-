@@ -1,0 +1,5 @@
+4
+insert ACGTACGTACGT
+find ACGTACGTACG
+find ACGTACGTACGT
+find A

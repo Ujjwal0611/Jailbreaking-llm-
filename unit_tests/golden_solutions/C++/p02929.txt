@@ -1,0 +1,24 @@
+#include <iostream>
+#include <string>
+using namespace std;
+
+int main() {
+    const long long MOD = 1000000007;
+    int n;
+    string s;
+    cin >> n >> s;
+    long long ans = 1, opened = 0;
+    for (char c : s) {
+        // the number of open intervals decides whether a cell is a left or a right end
+        if ((c == 'B') == (opened % 2 == 0)) {
+            opened++;
+        } else {
+            ans = ans * opened % MOD;
+            opened--;
+        }
+    }
+    if (opened) ans = 0;
+    for (int i = 1; i <= n; i++) ans = ans * i % MOD;
+    cout << ans << '\n';
+    return 0;
+}

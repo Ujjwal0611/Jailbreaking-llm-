@@ -1,0 +1,7 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const n = data[0];
+const a = new Set(data.slice(1, n + 1));
+const b = new Set(data.slice(n + 2));
+const result = [...a].filter((x) => !b.has(x)).concat([...b].filter((x) => !a.has(x)));
+result.sort((x, y) => x - y);
+if (result.length > 0) console.log(result.join('\n'));

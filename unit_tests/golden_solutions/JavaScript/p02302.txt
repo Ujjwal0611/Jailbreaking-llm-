@@ -1,0 +1,40 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+
+// toFixed, but an exact tie is rounded to the even digit
+function format(x, digits) {
+  const long = x.toFixed(digits + 40);
+  const kept = long.slice(0, -40);
+  const isTie = /^50*$/.test(long.slice(-40));
+  return isTie && Number(kept[kept.length - 1]) % 2 === 0 ? kept : x.toFixed(digits);
+}
+
+let pos = 0;
+const n = data[pos++];
+const g = [];
+for (let i = 0; i < n; i++) {
+  g.push([data[pos], data[pos + 1]]);
+  pos += 2;
+}
+const out = [];
+for (let q = data[pos++]; q > 0; q--) {
+  const [ax, ay, bx, by] = data.slice(pos, pos + 4);
+  pos += 4;
+  const side = (p) => (bx - ax) * (p[1] - ay) - (by - ay) * (p[0] - ax);
+  const poly = []; // the part of the polygon on the left of the line
+  for (let i = 0; i < n; i++) {
+    const p = g[i], r = g[(i + 1) % n];
+    const sp = side(p), sr = side(r);
+    if (sp >= 0) poly.push(p);
+    if ((sp > 0 && sr < 0) || (sp < 0 && sr > 0)) {
+      const t = sp / (sp - sr);
+      poly.push([p[0] + (r[0] - p[0]) * t, p[1] + (r[1] - p[1]) * t]);
+    }
+  }
+  let area = 0;
+  for (let i = 0; i < poly.length; i++) {
+    const p = poly[i], r = poly[(i + 1) % poly.length];
+    area += p[0] * r[1] - p[1] * r[0];
+  }
+  out.push(format(Math.abs(area) / 2, 8));
+}
+console.log(out.join('\n'));

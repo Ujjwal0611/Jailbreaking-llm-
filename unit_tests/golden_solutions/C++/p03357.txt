@@ -1,0 +1,44 @@
+#include <algorithm>
+#include <iostream>
+#include <vector>
+using namespace std;
+
+// cost[i][j]: balls left of own[i] among own > i and other >= j
+vector<vector<int>> costs(const vector<int> &own, const vector<int> &other) {
+    int n = own.size();
+    vector<vector<int>> cost(n, vector<int>(n + 1, 0));
+    for (int i = 0; i < n; i++) {
+        int c = 0;
+        for (int k = i + 1; k < n; k++) c += own[k] < own[i];
+        cost[i][n] = c;
+        for (int j = n - 1; j >= 0; j--) {
+            c += other[j] < own[i];
+            cost[i][j] = c;
+        }
+    }
+    return cost;
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n;
+    cin >> n;
+    vector<int> white(n), black(n);
+    for (int i = 0; i < 2 * n; i++) {
+        char c;
+        int a;
+        cin >> c >> a;
+        (c == 'W' ? white : black)[a - 1] = i;
+    }
+    auto cw = costs(white, black);
+    auto cb = costs(black, white);
+    // dp[j]: i white and j black balls already placed
+    vector<int> dp(n + 1, 0);
+    for (int j = 0; j < n; j++) dp[j + 1] = dp[j] + cb[j][0];
+    for (int i = 1; i <= n; i++) {
+        dp[0] += cw[i - 1][0];
+        for (int j = 1; j <= n; j++) dp[j] = min(dp[j] + cw[i - 1][j], dp[j - 1] + cb[j - 1][i]);
+    }
+    cout << dp[n] << '\n';
+}

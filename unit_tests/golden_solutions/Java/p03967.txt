@@ -1,0 +1,20 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    static final BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+    static StringTokenizer tokens = new StringTokenizer("");
+
+    static String next() throws IOException {
+        while (!tokens.hasMoreTokens()) {
+            tokens = new StringTokenizer(in.readLine());
+        }
+        return tokens.nextToken();
+    }
+
+    public static void main(String[] args) throws IOException {
+        String s = next();
+        int papers = (int) s.chars().filter(c -> c == 'p').count();
+        System.out.println(s.length() / 2 - papers);
+    }
+}

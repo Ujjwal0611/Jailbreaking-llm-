@@ -1,0 +1,48 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const n = data[0], q = data[1];
+const parent = Array.from({ length: n }, (_, i) => i);
+const weight = new Array(n).fill(0); // value[x] - value[parent[x]]
+const size = new Array(n).fill(1);
+
+function find(x) {
+  const path = [];
+  while (parent[x] !== x) {
+    path.push(x);
+    x = parent[x];
+  }
+  let total = 0;
+  for (let i = path.length - 1; i >= 0; i--) {
+    const v = path[i];
+    total += weight[v];
+    weight[v] = total;
+    parent[v] = x;
+  }
+  return x;
+}
+
+const out = [];
+let pos = 2;
+for (let i = 0; i < q; i++) {
+  const type = data[pos], x = data[pos + 1], y = data[pos + 2];
+  const rx = find(x), ry = find(y);
+  if (type === 0) {
+    const z = data[pos + 3];
+    pos += 4;
+    if (rx !== ry) {
+      const d = weight[x] + z - weight[y]; // value[ry] - value[rx]
+      if (size[rx] < size[ry]) {
+        parent[rx] = ry;
+        weight[rx] = -d;
+        size[ry] += size[rx];
+      } else {
+        parent[ry] = rx;
+        weight[ry] = d;
+        size[rx] += size[ry];
+      }
+    }
+  } else {
+    pos += 3;
+    out.push(rx === ry ? weight[y] - weight[x] : '?');
+  }
+}
+console.log(out.join('\n'));

@@ -1,0 +1,57 @@
+import sys
+
+MOD = 10 ** 9 + 7
+
+
+def spanning_trees(h, w, grid):
+    """Determinant of the reduced Laplacian by elimination inside the band."""
+    cells = [(i, j) for i in range(h) for j in range(w) if grid[i][j] == '.']
+    index = {c: k for k, c in enumerate(cells)}
+    n = len(cells) - 1       # the last cell is left out
+    rows = []
+    for i, j in cells[:n]:
+        row = {}
+        deg = 0
+        for c in ((i - 1, j), (i + 1, j), (i, j - 1), (i, j + 1)):
+            if c in index:
+                deg += 1
+                if index[c] < n:
+                    row[index[c]] = MOD - 1
+        row[index[(i, j)]] = deg
+        rows.append(row)
+    det = 1
+    for k in range(n):
+        # entries of column k can only be found in the next w rows
+        pivot = -1
+        for r in range(k, min(n, k + w + 1)):
+            if rows[r].get(k, 0):
+                pivot = r
+                break
+        if pivot == -1:
+            return 0
+        if pivot != k:
+            rows[pivot], rows[k] = rows[k], rows[pivot]
+            det = -det
+        row = rows[k]
+        p = row.pop(k)
+        det = det * p % MOD
+        inv = pow(p, MOD - 2, MOD)
+        items = list(row.items())
+        for r in range(k + 1, min(n, k + w + 1)):
+            other = rows[r]
+            f = other.pop(k, 0)
+            if f:
+                f = MOD - f * inv % MOD
+                for c, v in items:
+                    other[c] = (other.get(c, 0) + v * f) % MOD
+    return det % MOD
+
+
+data = sys.stdin.read().split()
+pos = 0
+case = 0
+while data[pos] != '0':
+    h, w = int(data[pos]), int(data[pos + 1])
+    case += 1
+    print('Case %d: %d' % (case, spanning_trees(h, w, data[pos + 2:pos + 2 + h])))
+    pos += 2 + h

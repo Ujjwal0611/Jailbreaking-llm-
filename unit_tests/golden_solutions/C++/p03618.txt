@@ -1,0 +1,18 @@
+#include <iostream>
+#include <string>
+#include <vector>
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    string s;
+    cin >> s;
+    long long n = s.size();
+    vector<long long> cnt(26, 0);
+    for (char c : s) cnt[c - 'a']++;
+    // reversals differ from each other unless the two end letters are equal
+    long long ans = 1 + n * (n - 1) / 2;
+    for (long long c : cnt) ans -= c * (c - 1) / 2;
+    cout << ans << '\n';
+}

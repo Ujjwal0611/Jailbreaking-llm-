@@ -1,0 +1,27 @@
+#include <iostream>
+#include <vector>
+using namespace std;
+
+int main() {
+    int n, m;
+    cin >> n >> m;
+    vector<int> masks(m, 0), p(m);
+    for (int i = 0; i < m; i++) {
+        int k;
+        cin >> k;
+        while (k--) {
+            int s;
+            cin >> s;
+            masks[i] |= 1 << (s - 1);
+        }
+    }
+    for (auto &x : p) cin >> x;
+    int ans = 0;
+    for (int x = 0; x < (1 << n); x++) {
+        bool ok = true;
+        for (int i = 0; i < m; i++)
+            if (__builtin_popcount(x & masks[i]) % 2 != p[i]) ok = false;
+        ans += ok;
+    }
+    cout << ans << '\n';
+}

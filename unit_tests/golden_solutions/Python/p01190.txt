@@ -1,0 +1,55 @@
+import sys
+
+sys.setrecursionlimit(10000)
+
+
+def solve(line):
+    words = line.replace(',', ' , ').replace('a list of', '(').split()
+    n = len(words)
+    # parses[i]: end -> (number of readings capped at 2, one reading) of an element at i
+    parses = [None] * (n + 1)
+
+    def add(table, end, count, tree):
+        if end in table:
+            table[end] = (2, tree)
+        else:
+            table[end] = (min(2, count), tree)
+
+    for i in range(n - 1, -1, -1):
+        w = words[i]
+        if w in (',', 'and'):
+            parses[i] = {}
+        elif w != '(':
+            parses[i] = {i + 1: (1, w)}
+        else:
+            result = {}
+            partial = {}  # end -> readings of the elements so far (linked list)
+            for e, (c, t) in (parses[i + 1] if i + 1 < n else {}).items():
+                add(partial, e, c, (None, t))
+                add(result, e, c, (None, t))
+            for e in range(i + 2, n):
+                if e not in partial or words[e] not in (',', 'and') or e + 1 >= n:
+                    continue
+                c0, elems = partial[e]
+                target = partial if words[e] == ',' else result
+                for e2, (c, t) in parses[e + 1].items():
+                    add(target, e2, c0 * c, (elems, t))
+            parses[i] = result
+    count, tree = parses[0][n]
+    if count > 1:
+        return 'AMBIGUOUS'
+
+    def show(t):
+        if isinstance(t, str):
+            return t
+        items = []
+        while t is not None:
+            t, last = t
+            items.append(show(last))
+        return '(' + ' '.join(reversed(items)) + ')'
+
+    return show(tree)
+
+
+for _ in range(int(input())):
+    print(solve(input()))

@@ -1,0 +1,16 @@
+from math import sqrt
+
+while True:
+    r, n = map(int, input().split())
+    if r == 0:
+        break
+    height = [0] * 40  # height[x + 20] over [x, x + 1]
+    for _ in range(n):
+        a, b, h = map(int, input().split())
+        for x in range(a, b):
+            height[x + 20] = max(height[x + 20], h)
+    best = float('inf')
+    for x in range(-r, r):
+        near = min(abs(x), abs(x + 1))  # the sun is highest there within the strip
+        best = min(best, height[x + 20] + r - sqrt(r * r - near * near))
+    print('%.4f' % best)

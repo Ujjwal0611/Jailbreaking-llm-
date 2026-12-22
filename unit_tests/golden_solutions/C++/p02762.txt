@@ -1,0 +1,48 @@
+#include <iostream>
+#include <numeric>
+#include <utility>
+#include <vector>
+using namespace std;
+
+vector<int> parent;
+
+int findRoot(int x) {
+    while (parent[x] != x) {
+        parent[x] = parent[parent[x]];
+        x = parent[x];
+    }
+    return x;
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n, m, k;
+    cin >> n >> m >> k;
+    parent.resize(n + 1);
+    iota(parent.begin(), parent.end(), 0);
+    vector<int> size(n + 1, 1);
+    vector<int> excluded(n + 1, 1);   // the user itself, direct friends and blocked users
+    while (m--) {
+        int a, b;
+        cin >> a >> b;
+        excluded[a]++;
+        excluded[b]++;
+        a = findRoot(a);
+        b = findRoot(b);
+        if (a == b) continue;
+        if (size[a] < size[b]) swap(a, b);
+        parent[b] = a;
+        size[a] += size[b];
+    }
+    while (k--) {
+        int a, b;
+        cin >> a >> b;
+        if (findRoot(a) == findRoot(b)) {
+            excluded[a]++;
+            excluded[b]++;
+        }
+    }
+    for (int i = 1; i <= n; i++) cout << size[findRoot(i)] - excluded[i] << (i < n ? ' ' : '\n');
+    return 0;
+}

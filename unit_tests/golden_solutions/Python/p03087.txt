@@ -1,0 +1,11 @@
+import sys
+
+data = sys.stdin.read().split()
+n, q = int(data[0]), int(data[1])
+s = data[2]
+pre = [0, 0]  # pre[i]: occurrences of AC ending at position <= i (1-based)
+for i in range(1, n):
+    pre.append(pre[-1] + (s[i - 1] == 'A' and s[i] == 'C'))
+for i in range(q):
+    l, r = int(data[3 + 2 * i]), int(data[4 + 2 * i])
+    print(pre[r] - pre[l])

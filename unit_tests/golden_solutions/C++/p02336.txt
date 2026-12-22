@@ -1,0 +1,16 @@
+#include <iostream>
+#include <vector>
+using namespace std;
+
+int main() {
+    const int MOD = 1000000007;
+    int n, k;
+    cin >> n >> k;
+    // C(n - 1, k - 1) with Pascal's triangle
+    vector<int> c(k, 0);
+    c[0] = 1;
+    for (int i = 1; i < n; i++)
+        for (int j = k - 1; j > 0; j--) c[j] = (c[j] + c[j - 1]) % MOD;
+    cout << c[k - 1] << '\n';
+    return 0;
+}

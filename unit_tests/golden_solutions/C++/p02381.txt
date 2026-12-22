@@ -1,0 +1,18 @@
+#include <cmath>
+#include <cstdio>
+
+int main() {
+    int n;
+    while (scanf("%d", &n) == 1 && n != 0) {
+        long long sum = 0, squares = 0;
+        for (int i = 0; i < n; i++) {
+            long long x;
+            if (scanf("%lld", &x) != 1) return 1;
+            sum += x;
+            squares += x * x;
+        }
+        // n^2 * variance is an integer, so only the last steps are floating point
+        printf("%.8f\n", std::sqrt(static_cast<double>(n * squares - sum * sum)) / n);
+    }
+    return 0;
+}

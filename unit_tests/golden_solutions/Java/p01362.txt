@@ -1,0 +1,85 @@
+import java.util.*;
+
+public class Main {
+    static int code(int x, int y, int z) {
+        return (x + 2) * 25 + (y + 2) * 5 + z + 2;
+    }
+
+    /** Position of a hole; x to the right, y up, z towards the back. */
+    static int hole(int face, int a, int b) {
+        switch (face) {
+            case 0: return code(a, b, -2);
+            case 1: return code(2, b, a);
+            case 2: return code(-a, b, 2);
+            case 3: return code(-2, b, -a);
+            case 4: return code(a, 2, b);
+            default: return code(a, -2, -b);
+        }
+    }
+
+    static Set<Integer> turn(Set<Integer> holes, int direction) {
+        Set<Integer> res = new HashSet<>();
+        for (int h : holes) {
+            int x = h / 25 - 2;
+            int y = h / 5 % 5 - 2;
+            int z = h % 5 - 2;
+            switch (direction) {
+                case 0: res.add(code(y, -x, z)); break;
+                case 1: res.add(code(-y, x, z)); break;
+                case 2: res.add(code(x, z, -y)); break;
+                default: res.add(code(x, -z, y));
+            }
+        }
+        return res;
+    }
+
+    /** Is there a hole in the lowest row of both the front and the back face? */
+    static boolean open(Set<Integer> holes) {
+        boolean front = false;
+        boolean back = false;
+        for (int x = -1; x <= 1; x++) {
+            front |= holes.contains(code(x, -1, -2));
+            back |= holes.contains(code(x, -1, 2));
+        }
+        return front && back;
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        while (true) {
+            String line = in.next();
+            if (line.equals("#")) {
+                break;
+            }
+            Set<Integer> start = new HashSet<>();
+            for (int i = 0; i < 18; i++) {
+                if (i > 0) {
+                    line = in.next();
+                }
+                for (int c = 0; c < 3; c++) {
+                    if (line.charAt(c) == '*') {
+                        start.add(hole(i / 3, c - 1, 1 - i % 3));
+                    }
+                }
+            }
+            Map<Set<Integer>, Integer> dist = new HashMap<>();
+            Deque<Set<Integer>> queue = new ArrayDeque<>();
+            dist.put(start, 0);
+            queue.add(start);
+            while (!queue.isEmpty()) {
+                Set<Integer> s = queue.poll();
+                int d = dist.get(s);
+                if (open(s)) {
+                    System.out.println(d);
+                    break;
+                }
+                for (int k = 0; k < 4; k++) {
+                    Set<Integer> t = turn(s, k);
+                    if (dist.putIfAbsent(t, d + 1) == null) {
+                        queue.add(t);
+                    }
+                }
+            }
+        }
+    }
+}

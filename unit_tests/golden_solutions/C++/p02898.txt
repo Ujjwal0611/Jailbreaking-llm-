@@ -1,0 +1,14 @@
+#include <iostream>
+using namespace std;
+
+int main() {
+    int n, k, count = 0;
+    cin >> n >> k;
+    while (n--) {
+        int h;
+        cin >> h;
+        count += h >= k;
+    }
+    cout << count << '\n';
+    return 0;
+}

@@ -1,0 +1,46 @@
+def main():
+    n = int(input())
+    pos_w = [0] * n
+    pos_b = [0] * n
+    for i in range(2 * n):
+        c, a = input().split()
+        if c == 'W':
+            pos_w[int(a) - 1] = i
+        else:
+            pos_b[int(a) - 1] = i
+
+    def costs(own, other):
+        """cost[i][j]: balls left of own[i] among own > i and other >= j."""
+        res = []
+        for i in range(n):
+            p = own[i]
+            base = sum(1 for k in range(i + 1, n) if own[k] < p)
+            row = [0] * (n + 1)
+            c = base
+            row[n] = c
+            for j in range(n - 1, -1, -1):
+                if other[j] < p:
+                    c += 1
+                row[j] = c
+            res.append(row)
+        return res
+
+    cw = costs(pos_w, pos_b)
+    cb = costs(pos_b, pos_w)
+    # dp[j]: i white and j black balls already placed
+    dp = [0] * (n + 1)
+    for j in range(n):
+        dp[j + 1] = dp[j] + cb[j][0]
+    for i in range(1, n + 1):
+        row = cw[i - 1]
+        prev = dp[0] + row[0]
+        dp[0] = prev
+        for j in range(1, n + 1):
+            x = dp[j] + row[j]
+            y = prev + cb[j - 1][i]
+            prev = x if x < y else y
+            dp[j] = prev
+    print(dp[n])
+
+
+main()

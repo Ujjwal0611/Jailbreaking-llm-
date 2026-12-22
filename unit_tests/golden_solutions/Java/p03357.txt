@@ -1,0 +1,75 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    static final BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+    static StringTokenizer tokens = new StringTokenizer("");
+
+    static String next() throws IOException {
+        while (!tokens.hasMoreTokens()) {
+            tokens = new StringTokenizer(in.readLine());
+        }
+        return tokens.nextToken();
+    }
+
+    static int nextInt() throws IOException {
+        return Integer.parseInt(next());
+    }
+
+    // cost[i][j]: balls left of own[i] among own > i and other >= j
+    static int[][] costs(int[] own, int[] other) {
+        int n = own.length;
+        int[][] cost = new int[n][n + 1];
+        for (int i = 0; i < n; i++) {
+            int c = 0;
+            for (int k = i + 1; k < n; k++) {
+                if (own[k] < own[i]) {
+                    c++;
+                }
+            }
+            cost[i][n] = c;
+            for (int j = n - 1; j >= 0; j--) {
+                if (other[j] < own[i]) {
+                    c++;
+                }
+                cost[i][j] = c;
+            }
+        }
+        return cost;
+    }
+
+    public static void main(String[] args) throws IOException {
+        int n = nextInt();
+        int[] white = new int[n];
+        int[] black = new int[n];
+        for (int i = 0; i < 2 * n; i++) {
+            boolean isWhite = next().equals("W");
+            int a = nextInt() - 1;
+            if (isWhite) {
+                white[a] = i;
+            } else {
+                black[a] = i;
+            }
+        }
+        int[][] costWhite = costs(white, black);
+        int[][] costBlack = costs(black, white);
+        // dp[i][j]: i white and j black balls already placed
+        int[][] dp = new int[n + 1][n + 1];
+        for (int i = 0; i <= n; i++) {
+            for (int j = 0; j <= n; j++) {
+                if (i == 0 && j == 0) {
+                    continue;
+                }
+                int best = Integer.MAX_VALUE;
+                if (i > 0) {
+                    best = dp[i - 1][j] + costWhite[i - 1][j];
+                }
+                if (j > 0) {
+                    best = Math.min(best, dp[i][j - 1] + costBlack[j - 1][i]);
+                }
+                dp[i][j] = best;
+            }
+        }
+        System.out.println(dp[n][n]);
+    }
+}

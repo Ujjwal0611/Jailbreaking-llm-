@@ -1,0 +1,11 @@
+from math import gcd
+
+a, b, c, d = map(int, input().split())
+l = c * d // gcd(c, d)
+
+
+def f(x):
+    return x - x // c - x // d + x // l
+
+
+print(f(b) - f(a - 1))

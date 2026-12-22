@@ -1,0 +1,6 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const k = data[0], n = data[1];
+const a = data.slice(2, n + 2);
+let gap = k - a[n - 1] + a[0];
+for (let i = 0; i + 1 < n; i++) gap = Math.max(gap, a[i + 1] - a[i]);
+console.log(k - gap);

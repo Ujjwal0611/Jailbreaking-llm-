@@ -1,0 +1,51 @@
+#include <iostream>
+#include <numeric>
+#include <utility>
+#include <vector>
+using namespace std;
+
+vector<int> parent;
+vector<long long> weight;   // value[x] - value[parent[x]]
+
+// the recursion is shallow because the trees are united by size
+int findRoot(int x) {
+    if (parent[x] == x) return x;
+    int p = parent[x], root = findRoot(p);
+    if (p != root) weight[x] += weight[p];
+    parent[x] = root;
+    return root;
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n, q;
+    cin >> n >> q;
+    parent.resize(n);
+    iota(parent.begin(), parent.end(), 0);
+    weight.assign(n, 0);
+    vector<int> size(n, 1);
+    while (q--) {
+        int type, x, y;
+        cin >> type >> x >> y;
+        int rx = findRoot(x), ry = findRoot(y);
+        if (type == 0) {
+            long long z;
+            cin >> z;
+            if (rx == ry) continue;
+            long long d = weight[x] + z - weight[y];   // value[ry] - value[rx]
+            if (size[rx] < size[ry]) {
+                swap(rx, ry);
+                d = -d;
+            }
+            parent[ry] = rx;
+            weight[ry] = d;
+            size[rx] += size[ry];
+        } else if (rx == ry) {
+            cout << weight[y] - weight[x] << '\n';
+        } else {
+            cout << "?\n";
+        }
+    }
+    return 0;
+}

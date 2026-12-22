@@ -1,0 +1,68 @@
+import java.io.*;
+
+public class Main {
+    static String edit(BufferedReader in) throws IOException {
+        StringBuilder text = new StringBuilder(in.readLine());
+        int cur = 0;
+        int m = Integer.parseInt(in.readLine().trim());
+        for (int i = 0; i < m; i++) {
+            String line = in.readLine();
+            int space = line.indexOf(' ');
+            String cmd = line.substring(0, space);
+            String arg = line.substring(space + 1);
+            boolean single = arg.equals("char");
+            if (cmd.equals("insert")) {
+                String s = arg.substring(1, arg.length() - 1);
+                text.insert(cur, s);
+                cur += s.length();
+            } else if (cmd.equals("forward")) {
+                if (single) {
+                    cur = Math.min(text.length(), cur + 1);
+                } else {
+                    cur = endOfWord(text, cur);
+                }
+            } else if (cmd.equals("backward")) {
+                if (single) {
+                    cur = Math.max(0, cur - 1);
+                } else {
+                    while (cur > 0 && text.charAt(cur - 1) == ' ') {
+                        cur--;
+                    }
+                    while (cur > 0 && text.charAt(cur - 1) != ' ') {
+                        cur--;
+                    }
+                }
+            } else if (single) {
+                if (cur < text.length()) {
+                    text.deleteCharAt(cur);
+                }
+            } else {
+                int end = endOfWord(text, cur);
+                // nothing is deleted when only blanks follow
+                if (end > cur && text.charAt(end - 1) != ' ') {
+                    text.delete(cur, end);
+                }
+            }
+        }
+        return text.insert(cur, '^').toString();
+    }
+
+    /** Skips blanks and then one word, starting at position k. */
+    static int endOfWord(CharSequence text, int k) {
+        while (k < text.length() && text.charAt(k) == ' ') {
+            k++;
+        }
+        while (k < text.length() && text.charAt(k) != ' ') {
+            k++;
+        }
+        return k;
+    }
+
+    public static void main(String[] args) throws IOException {
+        BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+        int t = Integer.parseInt(in.readLine().trim());
+        while (t-- > 0) {
+            System.out.println(edit(in));
+        }
+    }
+}

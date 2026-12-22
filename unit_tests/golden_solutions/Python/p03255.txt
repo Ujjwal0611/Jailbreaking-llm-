@@ -1,0 +1,22 @@
+n, x = map(int, input().split())
+p = list(map(int, input().split()))
+pre = [0]
+for v in p:
+    pre.append(pre[-1] + v)
+best = None
+for k in range(1, n + 1):  # number of trips
+    cost = (n + k) * x
+    coef = 5
+    r = n
+    first = True
+    while r > 0:
+        l = max(0, r - k)
+        cost += (pre[r] - pre[l]) * coef
+        if first:
+            first = False  # the two farthest pieces of a trip both cost 5
+        else:
+            coef += 2
+        r = l
+    if best is None or cost < best:
+        best = cost
+print(best)

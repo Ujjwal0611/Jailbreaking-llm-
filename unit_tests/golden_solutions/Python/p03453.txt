@@ -1,0 +1,49 @@
+import sys
+import heapq
+
+
+def main():
+    data = list(map(int, sys.stdin.buffer.read().split()))
+    n, m, s, t = data[:4]
+    MOD = 10 ** 9 + 7
+    adj = [[] for _ in range(n + 1)]
+    for i in range(4, 4 + 3 * m, 3):
+        u, v, d = data[i], data[i + 1], data[i + 2]
+        adj[u].append((v, d))
+        adj[v].append((u, d))
+
+    def dijkstra(src):
+        dist = [float('inf')] * (n + 1)
+        ways = [0] * (n + 1)
+        dist[src] = 0
+        ways[src] = 1
+        heap = [(0, src)]
+        while heap:
+            d, u = heapq.heappop(heap)
+            if d > dist[u]:
+                continue
+            for v, c in adj[u]:
+                if d + c < dist[v]:
+                    dist[v] = d + c
+                    ways[v] = ways[u]
+                    heapq.heappush(heap, (d + c, v))
+                elif d + c == dist[v]:
+                    ways[v] = (ways[v] + ways[u]) % MOD
+        return dist, ways
+
+    ds, ws = dijkstra(s)
+    dt, wt = dijkstra(t)
+    D = ds[t]
+    ans = ws[t] * ws[t]
+    for v in range(1, n + 1):
+        if 2 * ds[v] == D and 2 * dt[v] == D:
+            ans -= (ws[v] * wt[v]) ** 2
+    for u in range(1, n + 1):
+        for v, c in adj[u]:
+            # the midpoint of a shortest path lies strictly inside edge u -> v
+            if ds[u] + c + dt[v] == D and 2 * ds[u] < D and 2 * dt[v] < D:
+                ans -= (ws[u] * wt[v]) ** 2
+    print(ans % MOD)
+
+
+main()

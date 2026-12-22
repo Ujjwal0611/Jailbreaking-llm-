@@ -1,0 +1,21 @@
+#include <algorithm>
+#include <cstdlib>
+#include <iostream>
+#include <vector>
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    const long long MOD = 1000000007;
+    int n;
+    cin >> n;
+    vector<int> a(n), expected(n);
+    for (auto &x : a) cin >> x;
+    for (int i = 0; i < n; i++) expected[i] = abs(n - 1 - 2 * i);
+    sort(a.begin(), a.end());
+    sort(expected.begin(), expected.end());
+    long long ans = a == expected ? 1 : 0;
+    for (int i = 0; i < n / 2; i++) ans = ans * 2 % MOD;
+    cout << ans << '\n';
+}

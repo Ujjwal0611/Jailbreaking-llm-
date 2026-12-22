@@ -1,0 +1,38 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const n = data[0], m = data[1];
+const adj = Array.from({ length: n + 1 }, () => []);
+for (let i = 0; i < m; i++) {
+  const u = data[2 + 3 * i], v = data[3 + 3 * i], s = data[4 + 3 * i];
+  adj[u].push([v, s]);
+  adj[v].push([u, s]);
+}
+// value[v] = sign[v] * t + shift[v], where t is the value of vertex 1
+const sign = new Array(n + 1).fill(0);
+const shift = new Array(n + 1).fill(0);
+sign[1] = 1;
+let lo = 1, hi = Infinity;
+let fixed = null;
+let ok = true;
+const order = [1];
+for (let i = 0; i < order.length; i++) {
+  const v = order[i];
+  if (sign[v] === 1) lo = Math.max(lo, 1 - shift[v]);
+  else hi = Math.min(hi, shift[v] - 1);
+  for (const [u, s] of adj[v]) {
+    if (sign[u] === 0) {
+      sign[u] = -sign[v];
+      shift[u] = s - shift[v];
+      order.push(u);
+    } else if (sign[u] === -sign[v]) {
+      if (shift[u] + shift[v] !== s) ok = false;
+    } else {
+      // 2 * sign * t + shifts = s
+      const t = (s - shift[u] - shift[v]) * sign[v];
+      if (t % 2 !== 0 || (fixed !== null && fixed !== t / 2)) ok = false;
+      fixed = t / 2;
+    }
+  }
+}
+if (!ok) console.log(0);
+else if (fixed !== null) console.log(lo <= fixed && fixed <= hi ? 1 : 0);
+else console.log(Math.max(0, hi - lo + 1));

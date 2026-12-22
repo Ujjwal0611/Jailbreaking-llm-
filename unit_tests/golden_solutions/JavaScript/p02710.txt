@@ -1,0 +1,46 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const n = data[0];
+const color = [0, ...data.slice(1, n + 1)];
+const adj = Array.from({ length: n + 1 }, () => []);
+for (let i = n + 1; i < 3 * n - 1; i += 2) {
+  const a = data[i], b = data[i + 1];
+  adj[a].push(b);
+  adj[b].push(a);
+}
+const pathsInside = (vertices) => vertices * (vertices + 1) / 2;
+
+const parent = new Int32Array(n + 1);
+const size = new Int32Array(n + 1).fill(1);
+// cut[c]: vertices visited so far that lie in the subtree of a vertex of colour c
+const cut = new Int32Array(n + 1);
+const own = new Int32Array(n + 1); // cut[color[v]] when v was entered
+const above = new Int32Array(n + 1); // cut[color[parent]] when v was entered
+// all paths minus the paths that avoid the colour
+const ans = new Array(n + 1).fill(pathsInside(n));
+const stack = [1]; // v: enter the vertex, -v: leave it
+while (stack.length > 0) {
+  const v = stack.pop();
+  if (v > 0) {
+    const p = parent[v];
+    own[v] = cut[color[v]];
+    above[v] = cut[color[p]];
+    stack.push(-v);
+    for (const u of adj[v]) {
+      if (u !== p) {
+        parent[u] = v;
+        stack.push(u);
+      }
+    }
+  } else {
+    const x = -v, p = parent[x];
+    cut[color[x]] = own[x] + size[x];
+    if (p > 0) {
+      size[p] += size[x];
+      const c = color[p];
+      // region just below p that contains no vertex of colour c
+      ans[c] -= pathsInside(size[x] - (cut[c] - above[x]));
+    }
+  }
+}
+for (let c = 1; c <= n; c++) ans[c] -= pathsInside(n - cut[c]);
+console.log(ans.slice(1).join('\n'));

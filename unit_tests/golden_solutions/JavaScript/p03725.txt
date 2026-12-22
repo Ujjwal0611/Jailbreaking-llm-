@@ -1,0 +1,35 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/);
+const h = Number(data[0]), w = Number(data[1]), k = Number(data[2]);
+const W = w + 2;
+const blocked = new Uint8Array(W * (h + 2)).fill(1); // grid with a blocked border
+let start = 0;
+for (let i = 0; i < h; i++) {
+  for (let j = 0; j < w; j++) {
+    const c = data[3 + i][j];
+    const p = (i + 1) * W + j + 1;
+    if (c !== '#') blocked[p] = 0;
+    if (c === 'S') start = p;
+  }
+}
+// cells reachable with the first k moves; afterwards every turn gains k cells in a straight line
+blocked[start] = 1;
+const cells = [start];
+let begin = 0;
+for (let step = 0; step < k && begin < cells.length; step++) {
+  const end = cells.length;
+  for (; begin < end; begin++) {
+    const p = cells[begin];
+    for (const q of [p - 1, p + 1, p - W, p + W]) {
+      if (!blocked[q]) {
+        blocked[q] = 1;
+        cells.push(q);
+      }
+    }
+  }
+}
+let d = Infinity;
+for (const p of cells) {
+  const y = Math.floor(p / W), x = p % W;
+  d = Math.min(d, y - 1, h - y, x - 1, w - x);
+}
+console.log(1 + Math.ceil(d / k));

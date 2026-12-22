@@ -1,0 +1,42 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    static final BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+    static StringTokenizer tokens = new StringTokenizer("");
+
+    static String next() throws IOException {
+        while (!tokens.hasMoreTokens()) {
+            tokens = new StringTokenizer(in.readLine());
+        }
+        return tokens.nextToken();
+    }
+
+    static int nextInt() throws IOException {
+        return Integer.parseInt(next());
+    }
+
+    static long spread(long a, long b, long c) {
+        return Math.max(a, Math.max(b, c)) - Math.min(a, Math.min(b, c));
+    }
+
+    // First cut is horizontal, the second one has either direction.
+    static long solve(long h, long w) {
+        long best = h * w;
+        for (long x = 1; x < h; x++) {
+            long first = x * w;
+            long rest = h - x;
+            best = Math.min(best, spread(first, rest * (w / 2), rest * (w - w / 2)));
+            if (rest > 1) {
+                best = Math.min(best, spread(first, rest / 2 * w, (rest - rest / 2) * w));
+            }
+        }
+        return best;
+    }
+
+    public static void main(String[] args) throws IOException {
+        long h = nextInt();
+        long w = nextInt();
+        System.out.println(Math.min(solve(h, w), solve(w, h)));
+    }
+}

@@ -1,0 +1,8 @@
+n, k = map(int, input().split())
+h = list(map(int, input().split()))
+dp = [0] * n
+for i in range(1, n):
+    hi = h[i]
+    j = max(0, i - k)
+    dp[i] = min([c + abs(hi - x) for c, x in zip(dp[j:i], h[j:i])])
+print(dp[-1])

@@ -1,0 +1,49 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const n = data[0];
+
+const heap = []; // binary min-heap
+
+function push(x) {
+  let i = heap.length;
+  heap.push(x);
+  while (i > 0) {
+    const p = (i - 1) >> 1;
+    if (heap[p] <= x) break;
+    heap[i] = heap[p];
+    i = p;
+  }
+  heap[i] = x;
+}
+
+function pop() {
+  const x = heap.pop();
+  const len = heap.length;
+  if (len === 0) return;
+  let i = 0;
+  while (true) {
+    let c = 2 * i + 1;
+    if (c >= len) break;
+    if (c + 1 < len && heap[c + 1] < heap[c]) c++;
+    if (heap[c] >= x) break;
+    heap[i] = heap[c];
+    i = c;
+  }
+  heap[i] = x;
+}
+
+// f(y): cheapest cost when y materials are carried on to the next point (convex in y).
+// It is stored by its breakpoints (shifted by `shift`), valid for y <= shift.
+// Single values stay below 10^13, but the cost can reach 10^17 and is a BigInt.
+let shift = 0;
+let cost = 0n;
+for (let i = 0; i < n; i++) {
+  shift += data[1 + i] - data[1 + n + i];
+  if (i === n - 1) break;
+  push(-shift);
+  push(-shift);
+  const lowest = heap[0] + shift;
+  cost -= BigInt(Math.min(lowest, shift));
+  if (lowest <= shift) pop();
+}
+for (const q of heap) cost += BigInt(Math.max(0, -(q + shift)));
+console.log(String(cost));

@@ -1,0 +1,11 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+let [a, b, c, k] = data;
+while (b <= a) {
+  b *= 2;
+  k--;
+}
+while (c <= b) {
+  c *= 2;
+  k--;
+}
+console.log(k >= 0 ? 'Yes' : 'No');

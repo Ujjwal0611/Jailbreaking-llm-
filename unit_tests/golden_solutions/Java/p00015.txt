@@ -1,0 +1,16 @@
+import java.io.*;
+import java.math.BigInteger;
+
+public class Main {
+    public static void main(String[] args) throws IOException {
+        BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+        BigInteger limit = BigInteger.TEN.pow(80);
+        int n = Integer.parseInt(in.readLine().trim());
+        for (int i = 0; i < n; i++) {
+            BigInteger a = new BigInteger(in.readLine().trim());
+            BigInteger b = new BigInteger(in.readLine().trim());
+            BigInteger total = a.add(b);
+            System.out.println(total.compareTo(limit) < 0 ? total.toString() : "overflow");
+        }
+    }
+}

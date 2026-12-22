@@ -1,0 +1,119 @@
+import java.util.*;
+
+public class Main {
+    static final int MOD = 12345678;
+
+    static class Cell {
+        int value;
+        Cell parent;
+        List<Cell> children = new ArrayList<>();
+        boolean candidate;
+
+        Cell(int value, Cell parent) {
+            this.value = value;
+            this.parent = parent;
+        }
+    }
+
+    static List<Cell> cells(Cell root) {
+        List<Cell> res = new ArrayList<>();
+        res.add(root);
+        for (int i = 0; i < res.size(); i++) {
+            res.addAll(res.get(i).children);
+        }
+        return res;
+    }
+
+    static String simulate(int seed) {
+        Cell root = new Cell(seed, null);
+        int clock = 0;
+        int largest = 1;
+        while (true) {
+            clock++;
+            for (Cell c : cells(root)) {
+                int n = 3 * c.value + 1;
+                while (n % 2 == 0) {
+                    n /= 2;
+                }
+                if (n > MOD) {
+                    n -= MOD;
+                }
+                c.candidate = c.children.isEmpty() && n > c.value;
+                c.value = n;
+            }
+            if (root.value == 1) {
+                return clock + " " + largest;
+            }
+            // deaths are examined from the root downwards
+            Deque<Cell> stack = new ArrayDeque<>();
+            stack.push(root);
+            while (!stack.isEmpty()) {
+                Cell c = stack.pop();
+                List<Cell> alive = new ArrayList<>();
+                for (Cell d : c.children) {
+                    while (d != null && d.value == 1) {
+                        d = d.children.size() == 1 ? d.children.get(0) : null;
+                    }
+                    if (d != null) {
+                        d.parent = c;
+                        alive.add(d);
+                        stack.push(d);
+                    }
+                }
+                c.children = alive;
+            }
+            for (Cell c : cells(root)) {
+                if (c.candidate) {
+                    int v = (c.value + 1) / 2;
+                    c.children.add(new Cell(v % 2 == 1 ? v : v + 1, c));
+                }
+            }
+            List<Cell> everyone = cells(root);
+            int count = everyone.size();
+            int top = 0;
+            int leaders = 0;
+            Cell leader = null;
+            for (Cell c : everyone) {
+                if (c.value > top) {
+                    top = c.value;
+                    leaders = 0;
+                    leader = c;
+                }
+                if (c.value == top) {
+                    leaders++;
+                }
+            }
+            if (leaders == 1) {
+                root = leader;
+                // reverse the parent links on the way to the old leader
+                Cell prev = null;
+                Cell c = root;
+                while (c != null) {
+                    Cell up = c.parent;
+                    if (up != null) {
+                        up.children.remove(c);
+                        c.children.add(up);
+                    }
+                    c.parent = prev;
+                    prev = c;
+                    c = up;
+                }
+                int v = (top + 1) / 2;
+                root.children.add(new Cell(v % 2 == 1 ? v : v - 1, root));
+                count++;
+            }
+            largest = Math.max(largest, count);
+        }
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        while (true) {
+            int k = in.nextInt();
+            if (k == 0) {
+                break;
+            }
+            System.out.println(simulate(k));
+        }
+    }
+}

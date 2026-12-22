@@ -1,0 +1,43 @@
+import java.io.*;
+
+public class Main {
+    static StreamTokenizer in;
+
+    static int nextInt() throws IOException {
+        in.nextToken();
+        return (int) in.nval;
+    }
+
+    static int[] readArray(int n) throws IOException {
+        int[] a = new int[n];
+        for (int i = 0; i < n; i++) {
+            a[i] = nextInt();
+        }
+        return a;
+    }
+
+    static int min(int[] a) {
+        int best = Integer.MAX_VALUE;
+        for (int x : a) {
+            best = Math.min(best, x);
+        }
+        return best;
+    }
+
+    public static void main(String[] args) throws IOException {
+        in = new StreamTokenizer(new BufferedReader(new InputStreamReader(System.in)));
+        int na = nextInt();
+        int nb = nextInt();
+        int m = nextInt();
+        int[] a = readArray(na);
+        int[] b = readArray(nb);
+        int ans = min(a) + min(b);
+        while (m-- > 0) {
+            int x = nextInt();
+            int y = nextInt();
+            int c = nextInt();
+            ans = Math.min(ans, a[x - 1] + b[y - 1] - c);
+        }
+        System.out.println(ans);
+    }
+}

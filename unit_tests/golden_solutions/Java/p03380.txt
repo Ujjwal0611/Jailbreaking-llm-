@@ -1,0 +1,41 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    static final BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+    static StringTokenizer tokens = new StringTokenizer("");
+
+    static String next() throws IOException {
+        while (!tokens.hasMoreTokens()) {
+            tokens = new StringTokenizer(in.readLine());
+        }
+        return tokens.nextToken();
+    }
+
+    static int nextInt() throws IOException {
+        return Integer.parseInt(next());
+    }
+
+    static int[] readInts(int n) throws IOException {
+        int[] a = new int[n];
+        for (int i = 0; i < n; i++) {
+            a[i] = nextInt();
+        }
+        return a;
+    }
+
+    public static void main(String[] args) throws IOException {
+        int n = nextInt();
+        int[] a = readInts(n);
+        Arrays.sort(a);
+        int max = a[n - 1];
+        int best = a[0];
+        for (int i = 1; i < n - 1; i++) {
+            // closest to max / 2, the smaller one on ties
+            if (Math.abs(2L * a[i] - max) < Math.abs(2L * best - max)) {
+                best = a[i];
+            }
+        }
+        System.out.println(max + " " + best);
+    }
+}

@@ -1,0 +1,54 @@
+#include <iostream>
+#include <vector>
+using namespace std;
+
+struct Frame {
+    int v, p;
+    bool done;
+};
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n;
+    cin >> n;
+    vector<int> color(n + 1, 0);
+    for (int i = 1; i <= n; i++) cin >> color[i];
+    vector<vector<int>> adj(n + 1);
+    for (int i = 0; i + 1 < n; i++) {
+        int a, b;
+        cin >> a >> b;
+        adj[a].push_back(b);
+        adj[b].push_back(a);
+    }
+    auto paths = [](long long k) { return k * (k + 1) / 2; };
+    vector<int> size(n + 1, 1);
+    // cut[c]: vertices visited so far that lie in the subtree of a vertex of colour c
+    vector<int> cut(n + 1, 0);
+    vector<int> own(n + 1, 0);     // cut[color[v]] when v was entered
+    vector<int> above(n + 1, 0);   // cut[color[parent]] when v was entered
+    vector<long long> ans(n + 1, paths(n));
+    vector<Frame> todo = {{1, 0, false}};
+    while (!todo.empty()) {
+        Frame f = todo.back();
+        todo.pop_back();
+        int v = f.v, p = f.p;
+        if (!f.done) {
+            own[v] = cut[color[v]];
+            above[v] = cut[color[p]];
+            todo.push_back({v, p, true});
+            for (int u : adj[v])
+                if (u != p) todo.push_back({u, v, false});
+        } else {
+            cut[color[v]] = own[v] + size[v];
+            if (p) {
+                size[p] += size[v];
+                int c = color[p];
+                // region just below p that contains no vertex of colour c
+                ans[c] -= paths(size[v] - (cut[c] - above[v]));
+            }
+        }
+    }
+    for (int c = 1; c <= n; c++) cout << ans[c] - paths(n - cut[c]) << '\n';
+    return 0;
+}

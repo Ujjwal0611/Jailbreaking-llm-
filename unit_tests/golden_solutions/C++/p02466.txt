@@ -1,0 +1,28 @@
+#include <algorithm>
+#include <iostream>
+#include <iterator>
+#include <set>
+#include <vector>
+using namespace std;
+
+set<int> readSet() {
+    int n;
+    cin >> n;
+    set<int> s;
+    while (n--) {
+        int x;
+        cin >> x;
+        s.insert(s.end(), x);
+    }
+    return s;
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    set<int> a = readSet(), b = readSet();
+    vector<int> res;
+    set_symmetric_difference(a.begin(), a.end(), b.begin(), b.end(), back_inserter(res));
+    for (int x : res) cout << x << '\n';
+    return 0;
+}

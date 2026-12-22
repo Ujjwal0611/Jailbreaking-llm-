@@ -1,0 +1,47 @@
+import java.util.*;
+
+public class Main {
+    static int n;
+    static List<List<int[]>> adj = new ArrayList<>();
+    static long[] rootMask;   // edges on the path from vertex 1
+    static long[] paths;
+
+    static void walk(int v, int parent) {
+        for (int[] e : adj.get(v)) {
+            if (e[0] != parent) {
+                rootMask[e[0]] = rootMask[v] | 1L << e[1];
+                walk(e[0], v);
+            }
+        }
+    }
+
+    /** Inclusion-exclusion over the sets of paths that stay completely white. */
+    static long count(int i, long white) {
+        if (i == paths.length) {
+            return 1L << (n - 1 - Long.bitCount(white));
+        }
+        return count(i + 1, white) - count(i + 1, white | paths[i]);
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        n = in.nextInt();
+        for (int i = 0; i <= n; i++) {
+            adj.add(new ArrayList<>());
+        }
+        for (int i = 0; i < n - 1; i++) {
+            int a = in.nextInt();
+            int b = in.nextInt();
+            adj.get(a).add(new int[]{b, i});
+            adj.get(b).add(new int[]{a, i});
+        }
+        rootMask = new long[n + 1];
+        walk(1, 0);
+        int m = in.nextInt();
+        paths = new long[m];
+        for (int i = 0; i < m; i++) {
+            paths[i] = rootMask[in.nextInt()] ^ rootMask[in.nextInt()];
+        }
+        System.out.println(count(0, 0));
+    }
+}

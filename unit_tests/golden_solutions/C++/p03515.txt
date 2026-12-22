@@ -1,0 +1,40 @@
+#include <algorithm>
+#include <functional>
+#include <iostream>
+#include <tuple>
+#include <utility>
+#include <vector>
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n;
+    cin >> n;
+    vector<tuple<long long, int, int>> edges(n - 1);
+    for (auto &[c, a, b] : edges) cin >> a >> b >> c;
+    sort(edges.begin(), edges.end(), greater<>());
+    // join components by decreasing weight, always moving the smaller one
+    vector<vector<int>> members(n + 1);
+    vector<int> comp(n + 1);
+    for (int v = 1; v <= n; v++) {
+        members[v] = {v};
+        comp[v] = v;
+    }
+    vector<long long> offset(n + 1, 0);  // added to every vertex of the component
+    vector<long long> value(n + 1, 0);
+    for (auto [c, u, w] : edges) {
+        int a = comp[u], b = comp[w];
+        if (members[a].size() < members[b].size()) swap(a, b);
+        long long offset_a = offset[a] + c * (long long)members[b].size();
+        long long offset_b = offset[b] + c * (long long)members[a].size();
+        for (int v : members[b]) {
+            value[v] += offset_b - offset_a;
+            comp[v] = a;
+        }
+        members[a].insert(members[a].end(), members[b].begin(), members[b].end());
+        vector<int>().swap(members[b]);
+        offset[a] = offset_a;
+    }
+    for (int v = 1; v <= n; v++) cout << value[v] + offset[comp[v]] << '\n';
+}

@@ -1,0 +1,26 @@
+#include <iostream>
+using namespace std;
+
+// full groups are discounted, the remaining bags are not
+int cost(int bags, int price, int group, int percent) {
+    int full = bags / group * group;
+    return full * price * percent / 100 + (bags - full) * price;
+}
+
+int main() {
+    int a;
+    while (cin >> a && a / 100 != 0) {
+        a /= 100;
+        int best = -1;
+        for (int c = 0; 5 * c <= a; c++) {
+            for (int b = 0; 5 * c + 3 * b <= a; b++) {
+                int rest = a - 5 * c - 3 * b;
+                if (rest % 2) continue;
+                int total = cost(rest / 2, 380, 5, 80) + cost(b, 550, 4, 85) + cost(c, 850, 3, 88);
+                if (best < 0 || total < best) best = total;
+            }
+        }
+        cout << best << '\n';
+    }
+    return 0;
+}

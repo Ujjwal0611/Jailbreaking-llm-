@@ -1,0 +1,12 @@
+input()
+s = input()
+east = s.count('E')
+west = 0
+best = len(s)
+for c in s:
+    if c == 'E':
+        east -= 1
+    best = min(best, west + east)
+    if c == 'W':
+        west += 1
+print(best)

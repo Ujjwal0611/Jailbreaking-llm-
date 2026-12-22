@@ -1,0 +1,5 @@
+const a = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const sum = a[0] + a[1] + a[2];
+let target = Math.max(a[0], a[1], a[2]);
+if ((3 * target - sum) % 2 !== 0) target++;
+console.log((3 * target - sum) / 2);

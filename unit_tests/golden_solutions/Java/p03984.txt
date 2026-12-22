@@ -1,0 +1,203 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    static final BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+    static StringTokenizer tokens = new StringTokenizer("");
+
+    static String next() throws IOException {
+        while (!tokens.hasMoreTokens()) {
+            tokens = new StringTokenizer(in.readLine());
+        }
+        return tokens.nextToken();
+    }
+
+    static int nextInt() throws IOException {
+        return Integer.parseInt(next());
+    }
+
+    static final long MOD = 1_000_000_007L;
+
+    static long power(long base, long exp) {
+        long result = 1;
+        for (base %= MOD; exp > 0; exp >>= 1) {
+            if ((exp & 1) == 1) {
+                result = result * base % MOD;
+            }
+            base = base * base % MOD;
+        }
+        return result;
+    }
+
+    static int gcd(int a, int b) {
+        return b == 0 ? a : gcd(b, a % b);
+    }
+
+    static int k;
+    static long[] inverse;
+    static List<List<Integer>> childShapes = new ArrayList<>();
+    static Map<List<Integer>, Integer> ids = new HashMap<>();
+    static long[] ways; // by shape: colourings of the rooted tree up to isomorphism
+
+    // Isomorphism class of the hanging subtree of v; its colourings are counted once per class.
+    static int finish(int v) {
+        List<Integer> key = childShapes.get(v);
+        Collections.sort(key);
+        Integer known = ids.get(key);
+        if (known != null) {
+            return known;
+        }
+        int id = ids.size();
+        ids.put(key, id);
+        // equal children: multisets of size c out of x colourings
+        long w = k;
+        int repeat = 0;
+        for (int i = 0; i < key.size(); i++) {
+            repeat = i > 0 && key.get(i).equals(key.get(i - 1)) ? repeat + 1 : 0;
+            w = w * ((ways[key.get(i)] + repeat) % MOD) % MOD * inverse[repeat + 1] % MOD;
+        }
+        ways[id] = w;
+        return id;
+    }
+
+    // Start positions (below the pattern length) at which pattern occurs in text.
+    static List<Integer> matches(int[] pattern, int[] text) {
+        int n = pattern.length;
+        int[] fail = new int[n];
+        int j = 0;
+        for (int i = 1; i < n; i++) {
+            while (j > 0 && pattern[i] != pattern[j]) {
+                j = fail[j - 1];
+            }
+            if (pattern[i] == pattern[j]) {
+                j++;
+            }
+            fail[i] = j;
+        }
+        List<Integer> result = new ArrayList<>();
+        j = 0;
+        for (int i = 0; i < text.length; i++) {
+            while (j > 0 && (j == n || text[i] != pattern[j])) {
+                j = fail[j - 1];
+            }
+            if (text[i] == pattern[j]) {
+                j++;
+            }
+            if (j == n && i - n + 1 < n) {
+                result.add(i - n + 1);
+            }
+        }
+        return result;
+    }
+
+    static long[] prod; // prefix products with the zero factors counted separately
+    static int[] zeros;
+
+    static long span(int l, int r) {
+        if (zeros[r] != zeros[l]) {
+            return 0;
+        }
+        return prod[r] * power(prod[l], MOD - 2) % MOD;
+    }
+
+    public static void main(String[] args) throws IOException {
+        int n = nextInt();
+        k = nextInt();
+        List<List<Integer>> adj = new ArrayList<>();
+        for (int i = 0; i < n; i++) {
+            adj.add(new ArrayList<>());
+            childShapes.add(new ArrayList<>());
+        }
+        for (int i = 0; i < n; i++) {
+            int a = nextInt() - 1;
+            adj.get(i).add(a);
+            adj.get(a).add(i);
+        }
+        inverse = new long[n + 2];
+        inverse[1] = 1;
+        for (int i = 2; i <= n + 1; i++) {
+            inverse[i] = (MOD - MOD / i) * inverse[(int) (MOD % i)] % MOD;
+        }
+        ways = new long[n + 1];
+        // peel the trees hanging from the cycle, leaves first
+        int[] degree = new int[n];
+        int[] order = new int[n];
+        int size = 0;
+        for (int v = 0; v < n; v++) {
+            degree[v] = adj.get(v).size();
+            if (degree[v] == 1) {
+                order[size++] = v;
+            }
+        }
+        boolean[] removed = new boolean[n];
+        for (int i = 0; i < size; i++) {
+            int v = order[i];
+            removed[v] = true;
+            int shape = finish(v);
+            for (int u : adj.get(v)) {
+                if (!removed[u]) {
+                    childShapes.get(u).add(shape);
+                    if (--degree[u] == 1) {
+                        order[size++] = u;
+                    }
+                }
+            }
+        }
+        int length = n - size;
+        int[] cycle = new int[length];
+        while (removed[cycle[0]]) {
+            cycle[0]++;
+        }
+        for (int i = 1; i < length; i++) {
+            for (int u : adj.get(cycle[i - 1])) {
+                if (!removed[u] && (i == 1 || u != cycle[i - 2])) {
+                    cycle[i] = u;
+                    break;
+                }
+            }
+        }
+        int[] s = new int[length];
+        int[] reversed = new int[length];
+        int[] twice = new int[2 * length];
+        for (int i = 0; i < length; i++) {
+            s[i] = finish(cycle[i]);
+            reversed[length - 1 - i] = s[i];
+            twice[i] = s[i];
+            twice[i + length] = s[i];
+        }
+        prod = new long[2 * length + 1];
+        zeros = new int[2 * length + 1];
+        prod[0] = 1;
+        for (int i = 0; i < 2 * length; i++) {
+            long w = ways[twice[i]];
+            prod[i + 1] = w == 0 ? prod[i] : prod[i] * w % MOD;
+            zeros[i + 1] = zeros[i] + (w == 0 ? 1 : 0);
+        }
+        // Burnside's lemma over the symmetries of the cycle
+        long total = 0;
+        long count = 0;
+        for (int r : matches(s, twice)) { // rotations by r
+            count++;
+            total += span(0, gcd(r, length));
+        }
+        for (int r : matches(reversed, twice)) { // reflections i -> c - i
+            int c = (r + length - 1) % length;
+            count++;
+            // the orbits are represented by an arc starting at an axis point
+            int start;
+            int arc;
+            if (c % 2 == 0) {
+                start = c / 2;
+                arc = length / 2 + 1;
+            } else if (length % 2 == 0) {
+                start = (c + 1) / 2;
+                arc = length / 2;
+            } else {
+                start = (c + length) / 2 % length;
+                arc = length / 2 + 1;
+            }
+            total += span(start, start + arc);
+        }
+        System.out.println(total % MOD * power(count, MOD - 2) % MOD);
+    }
+}

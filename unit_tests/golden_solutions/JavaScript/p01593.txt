@@ -1,0 +1,9 @@
+const [n, m] = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+// p[i]: probability that a random permutation of i elements has no cycle longer than m
+const p = [1];
+for (let i = 1; i <= n; i++) {
+  let s = 0;
+  for (let j = Math.max(0, i - m); j < i; j++) s += p[j];
+  p.push(s / i);
+}
+console.log(p[n].toFixed(8));

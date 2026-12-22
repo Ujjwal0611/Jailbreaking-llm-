@@ -1,0 +1,15 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const n = data[0], W = data[1];
+const dp = new Array(W + 1).fill(0);
+for (let i = 0; i < n; i++) {
+  const v = data[2 + 3 * i], w = data[3 + 3 * i];
+  let m = Math.min(data[4 + 3 * i], Math.floor(W / w));
+  // split the m copies into bundles of 1, 2, 4, ... and the rest
+  for (let k = 1; m > 0; k *= 2) {
+    const t = Math.min(k, m);
+    m -= t;
+    const wt = w * t, vt = v * t;
+    for (let j = W; j >= wt; j--) dp[j] = Math.max(dp[j], dp[j - wt] + vt);
+  }
+}
+console.log(dp[W]);

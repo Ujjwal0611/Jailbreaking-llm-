@@ -1,0 +1,35 @@
+n = int(input())
+a = list(map(int, input().split()))
+
+
+def possible(k):
+    """Keep the smallest string over k letters; only non-zero digits are stored."""
+    stack = []  # (position, digit)
+    for i in range(1, n):
+        if a[i] > a[i - 1]:
+            continue
+        pos = a[i]
+        while stack and stack[-1][0] > pos:
+            stack.pop()
+        while True:
+            if pos == 0:
+                return False
+            digit = stack.pop()[1] if stack and stack[-1][0] == pos else 0
+            if digit + 1 < k:
+                stack.append((pos, digit + 1))
+                break
+            pos -= 1  # carry
+    return True
+
+
+if all(a[i] < a[i + 1] for i in range(n - 1)):
+    print(1)
+else:
+    lo, hi = 1, n
+    while hi - lo > 1:
+        mid = (lo + hi) // 2
+        if possible(mid):
+            hi = mid
+        else:
+            lo = mid
+    print(hi)

@@ -1,0 +1,19 @@
+#include <algorithm>
+#include <cstdio>
+#include <vector>
+using namespace std;
+
+int main() {
+    int n, m;
+    if (scanf("%d %d", &n, &m) != 2) return 1;
+    // p[i]: probability that a random permutation of i elements has no cycle longer than m
+    vector<double> p(n + 1, 0.0);
+    p[0] = 1.0;
+    for (int i = 1; i <= n; i++) {
+        double sum = 0;
+        for (int j = max(0, i - m); j < i; j++) sum += p[j];
+        p[i] = sum / i;
+    }
+    printf("%.8f\n", p[n]);
+    return 0;
+}

@@ -1,0 +1,53 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    static final BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+    static StringTokenizer tokens = new StringTokenizer("");
+
+    static String next() throws IOException {
+        while (!tokens.hasMoreTokens()) {
+            tokens = new StringTokenizer(in.readLine());
+        }
+        return tokens.nextToken();
+    }
+
+    static int nextInt() throws IOException {
+        return Integer.parseInt(next());
+    }
+
+    public static void main(String[] args) throws IOException {
+        int n = nextInt();
+        int x = nextInt();
+        if (x == 1 || x == 2 * n - 1) {
+            System.out.println("No");
+            return;
+        }
+        // a middle block that keeps x in two adjacent centre cells all the way up
+        int[] middle;
+        if (n == 2) {
+            middle = new int[]{1, 2, 3};
+        } else if (x == 2) {
+            middle = new int[]{x + 1, x, x - 1, x + 2};
+        } else {
+            middle = new int[]{x - 1, x, x + 1, x - 2};
+        }
+        boolean[] used = new boolean[2 * n];
+        for (int v : middle) {
+            used[v] = true;
+        }
+        StringBuilder before = new StringBuilder("Yes\n");
+        StringBuilder after = new StringBuilder();
+        for (int v : middle) {
+            after.append(v).append('\n');
+        }
+        int placed = 0;
+        for (int v = 1; v < 2 * n; v++) {
+            if (!used[v]) {
+                (placed < n - 2 ? before : after).append(v).append('\n');
+                placed++;
+            }
+        }
+        System.out.print(before.append(after));
+    }
+}

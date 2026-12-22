@@ -1,0 +1,13 @@
+import sys
+
+data = list(map(int, sys.stdin.read().split()))
+t = data[1:]
+m = max(t)
+# the shortest common interval is max(t); every interval becomes a divisor of it
+up = [0] * (m + 1)
+d = m
+for x in range(m, 0, -1):
+    if m % x == 0:
+        d = x
+    up[x] = d
+print(sum(up[x] - x for x in t))

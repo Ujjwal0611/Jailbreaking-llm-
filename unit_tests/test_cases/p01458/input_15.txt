@@ -1,0 +1,13 @@
+12 400 123456789012345678
+aabcc
+abacaaaaacbaabccb
+acaa
+acbaaabac
+bcccacabaaa
+c
+cbacccabaccaa
+cbb
+cc
+cca
+ccacca
+ccbaabb

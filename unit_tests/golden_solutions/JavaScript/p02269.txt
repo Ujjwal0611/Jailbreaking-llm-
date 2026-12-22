@@ -1,0 +1,10 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/);
+const n = Number(data[0]);
+const words = new Set();
+const out = [];
+for (let i = 0; i < n; i++) {
+  const cmd = data[1 + 2 * i], word = data[2 + 2 * i];
+  if (cmd === 'insert') words.add(word);
+  else out.push(words.has(word) ? 'yes' : 'no');
+}
+console.log(out.join('\n'));

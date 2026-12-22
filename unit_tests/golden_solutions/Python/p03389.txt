@@ -1,0 +1,5 @@
+a = list(map(int, input().split()))
+target = max(a)
+if (3 * target - sum(a)) % 2:
+    target += 1
+print((3 * target - sum(a)) // 2)

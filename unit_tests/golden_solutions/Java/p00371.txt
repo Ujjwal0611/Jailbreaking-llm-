@@ -1,0 +1,74 @@
+import java.io.*;
+import java.util.Arrays;
+
+public class Main {
+    static int t;
+
+    /** Largest sums per remainder when one selection is taken from f and one from g (-1: impossible). */
+    static long[] combine(long[] f, long[] g) {
+        long[] res = new long[t];
+        Arrays.fill(res, -1);
+        for (int i = 0; i < t; i++) {
+            if (f[i] < 0) {
+                continue;
+            }
+            for (int j = 0; j < t; j++) {
+                if (g[j] >= 0) {
+                    int r = i + j < t ? i + j : i + j - t;
+                    res[r] = Math.max(res[r], f[i] + g[j]);
+                }
+            }
+        }
+        return res;
+    }
+
+    static StreamTokenizer in;
+
+    static int nextInt() throws IOException {
+        in.nextToken();
+        return (int) in.nval;
+    }
+
+    public static void main(String[] args) throws IOException {
+        in = new StreamTokenizer(new BufferedReader(new InputStreamReader(System.in)));
+        int n = nextInt();
+        int m = nextInt();
+        t = nextInt();
+        // best[r]: largest sum congruent to r using at most one ball
+        long[] best = new long[t];
+        Arrays.fill(best, -1);
+        best[0] = 0;
+        for (int i = 0; i < n; i++) {
+            int a = nextInt();
+            best[a % t] = Math.max(best[a % t], a);
+        }
+        long[] total = new long[t];
+        Arrays.fill(total, -1);
+        total[0] = 0;
+        while (m > 0) {
+            if ((m & 1) == 1) {
+                total = combine(total, best);
+            }
+            m >>= 1;
+            if (m > 0) {
+                best = combine(best, best);
+            }
+        }
+        // quotient[r]: largest quotient among sums with remainder at least r
+        long[] quotient = new long[t];
+        for (int r = t - 1; r >= 0; r--) {
+            quotient[r] = total[r] >= 0 ? total[r] / t : -1;
+            if (r + 1 < t) {
+                quotient[r] = Math.max(quotient[r], quotient[r + 1]);
+            }
+        }
+        StringBuilder out = new StringBuilder();
+        int q = nextInt();
+        for (int i = 0; i < q; i++) {
+            int a = nextInt();
+            int b = nextInt();
+            out.append(quotient[a] >= b ? "yes\n" : "no\n");
+        }
+        System.out.print(out);
+    }
+}

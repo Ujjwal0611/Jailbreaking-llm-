@@ -1,0 +1,26 @@
+n = int(input())
+adj = [[] for _ in range(n + 1)]
+for i in range(n - 1):
+    a, b = map(int, input().split())
+    adj[a].append((b, i))
+    adj[b].append((a, i))
+root_mask = [0] * (n + 1)  # edges on the path from vertex 1
+stack = [(1, 0)]
+while stack:
+    v, p = stack.pop()
+    for u, i in adj[v]:
+        if u != p:
+            root_mask[u] = root_mask[v] | 1 << i
+            stack.append((u, v))
+m = int(input())
+even, odd = [0], []  # unions of paths for even / odd sized subsets
+for _ in range(m):
+    u, v = map(int, input().split())
+    path = root_mask[u] ^ root_mask[v]
+    even, odd = even + [x | path for x in odd], odd + [x | path for x in even]
+ans = 0
+for x in even:
+    ans += 1 << (n - 1 - bin(x).count('1'))
+for x in odd:
+    ans -= 1 << (n - 1 - bin(x).count('1'))
+print(ans)

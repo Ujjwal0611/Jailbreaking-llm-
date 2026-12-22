@@ -1,0 +1,11 @@
+from math import atan2, pi
+
+n = int(input())
+p = [tuple(map(int, input().split())) for _ in range(n)]
+for i in range(n):
+    angles = sorted(atan2(y - p[i][1], x - p[i][0]) for j, (x, y) in enumerate(p) if j != i)
+    gap = angles[0] + 2 * pi - angles[-1]
+    for u, v in zip(angles, angles[1:]):
+        gap = max(gap, v - u)
+    # only a hull vertex sees all other holes within an angle below pi
+    print('%.8f' % max(0.0, (gap - pi) / (2 * pi)))

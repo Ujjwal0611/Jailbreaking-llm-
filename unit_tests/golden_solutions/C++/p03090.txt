@@ -1,0 +1,17 @@
+#include <iostream>
+#include <utility>
+#include <vector>
+using namespace std;
+
+int main() {
+    int n;
+    cin >> n;
+    // join everything except pairs with a fixed sum, so all neighbour sums are equal
+    int skip = n % 2 == 0 ? n + 1 : n;
+    vector<pair<int, int>> edges;
+    for (int i = 1; i <= n; i++)
+        for (int j = i + 1; j <= n; j++)
+            if (i + j != skip) edges.push_back({i, j});
+    cout << edges.size() << '\n';
+    for (auto [a, b] : edges) cout << a << ' ' << b << '\n';
+}

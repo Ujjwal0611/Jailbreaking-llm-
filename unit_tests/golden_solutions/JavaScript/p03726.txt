@@ -1,0 +1,33 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const n = data[0];
+const adj = Array.from({ length: n + 1 }, () => []);
+for (let i = 0; i < n - 1; i++) {
+  const a = data[1 + 2 * i], b = data[2 + 2 * i];
+  adj[a].push(b);
+  adj[b].push(a);
+}
+const parent = new Int32Array(n + 1);
+const order = [1];
+for (let i = 0; i < order.length; i++) {
+  const v = order[i];
+  for (const u of adj[v]) {
+    if (u !== parent[v]) {
+      parent[u] = v;
+      order.push(u);
+    }
+  }
+}
+// the second player wins exactly when the tree has a perfect matching
+const matched = new Uint8Array(n + 1);
+let perfect = true;
+for (let i = n - 1; i >= 0; i--) {
+  const v = order[i];
+  if (matched[v]) continue;
+  const p = parent[v];
+  if (p === 0 || matched[p]) {
+    perfect = false;
+    break;
+  }
+  matched[v] = matched[p] = 1;
+}
+console.log(perfect ? 'Second' : 'First');

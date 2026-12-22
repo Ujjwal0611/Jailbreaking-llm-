@@ -1,0 +1,33 @@
+import sys
+
+
+def solve(cards):
+    best = len(cards)
+    seen = {cards}
+    stack = [cards]
+    while stack:
+        s = stack.pop()
+        n = len(s)
+        best = min(best, n)
+        if n == 0:
+            break
+        for i in range(n):
+            c = i % 4
+            near = []
+            if c < 3:
+                near += [i + 1, i + 5]
+            if c > 0:
+                near.append(i + 3)
+            near.append(i + 4)
+            for j in near:
+                if j < n and s[i] == s[j]:
+                    t = s[:i] + s[i + 1:j] + s[j + 1:]
+                    if t not in seen:
+                        seen.add(t)
+                        stack.append(t)
+    return best
+
+
+data = sys.stdin.read().split()
+for k in range(int(data[0])):
+    print(solve(''.join(data[1 + 20 * k:21 + 20 * k])))

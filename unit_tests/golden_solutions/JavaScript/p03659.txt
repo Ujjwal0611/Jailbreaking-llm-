@@ -1,0 +1,11 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const n = data[0];
+let total = 0;
+for (let i = 1; i <= n; i++) total += data[i];
+let left = 0;
+let best = Infinity;
+for (let i = 1; i < n; i++) {
+  left += data[i];
+  best = Math.min(best, Math.abs(total - 2 * left));
+}
+console.log(best);

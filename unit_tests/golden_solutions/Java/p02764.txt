@@ -1,0 +1,84 @@
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.*;
+
+public class Main {
+    static int n;
+    static int k;
+    static double[][] pts;
+
+    /** Is some point within distance t/c of at least k pieces? */
+    static boolean feasible(double t) {
+        for (int i = 0; i < n; i++) {
+            // walk along the circle around piece i and count the discs that cover the current point
+            double r = t / pts[i][2];
+            int cur = 1;
+            List<double[]> events = new ArrayList<>();   // {angle, 0 = enter / 1 = leave}
+            for (int j = 0; j < n; j++) {
+                if (j == i) {
+                    continue;
+                }
+                double s = t / pts[j][2];
+                double dx = pts[j][0] - pts[i][0];
+                double dy = pts[j][1] - pts[i][1];
+                double d = Math.hypot(dx, dy);
+                if (d + r <= s) {
+                    cur++;
+                } else if (d <= r + s && d + s >= r) {
+                    double mid = Math.atan2(dy, dx);
+                    double cos = (r * r + d * d - s * s) / (2 * r * d);
+                    double half = Math.acos(Math.max(-1.0, Math.min(1.0, cos)));
+                    double lo = mid - half;
+                    double hi = mid + half;
+                    if (lo < -Math.PI) {
+                        lo += 2 * Math.PI;
+                    }
+                    if (hi > Math.PI) {
+                        hi -= 2 * Math.PI;
+                    }
+                    events.add(new double[]{lo, 0});
+                    events.add(new double[]{hi, 1});
+                    if (lo > hi) {
+                        cur++;
+                    }
+                }
+            }
+            events.sort((a, b) -> a[0] != b[0] ? Double.compare(a[0], b[0]) : Double.compare(a[1], b[1]));
+            int best = cur;
+            for (double[] e : events) {
+                cur += e[1] == 0 ? 1 : -1;
+                best = Math.max(best, cur);
+            }
+            if (best >= k) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        n = in.nextInt();
+        k = in.nextInt();
+        pts = new double[n][3];
+        for (double[] p : pts) {
+            for (int j = 0; j < 3; j++) {
+                p[j] = in.nextInt();
+            }
+        }
+        double hi = 0;
+        if (k > 1) {
+            double lo = 0;
+            hi = 300000;
+            for (int step = 0; step < 70; step++) {
+                double mid = (lo + hi) / 2;
+                if (feasible(mid)) {
+                    hi = mid;
+                } else {
+                    lo = mid;
+                }
+            }
+        }
+        System.out.println(new BigDecimal(hi).setScale(6, RoundingMode.HALF_EVEN).toPlainString());
+    }
+}

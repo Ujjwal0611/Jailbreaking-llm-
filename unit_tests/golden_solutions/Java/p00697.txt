@@ -1,0 +1,49 @@
+import java.util.Scanner;
+
+public class Main {
+    static String[] pieces;
+    static char[] rights = new char[9];
+    static char[] bottoms = new char[9];
+
+    static char swapCase(char c) {
+        return Character.isUpperCase(c) ? Character.toLowerCase(c) : Character.toUpperCase(c);
+    }
+
+    /** Number of ways to fill the cells i, i+1, ..., 8 with the unused pieces. */
+    static int place(int i, int used) {
+        if (i == 9) {
+            return 1;
+        }
+        char top = i >= 3 ? swapCase(bottoms[i - 3]) : 0;
+        char left = i % 3 > 0 ? swapCase(rights[i - 1]) : 0;
+        int total = 0;
+        for (int k = 0; k < 9; k++) {
+            if ((used >> k & 1) == 1) {
+                continue;
+            }
+            String p = pieces[k];
+            for (int r = 0; r < 4; r++) {
+                // edges in the order top, right, bottom, left
+                if (top != 0 && p.charAt(r) != top || left != 0 && p.charAt((r + 3) % 4) != left) {
+                    continue;
+                }
+                rights[i] = p.charAt((r + 1) % 4);
+                bottoms[i] = p.charAt((r + 2) % 4);
+                total += place(i + 1, used | 1 << k);
+            }
+        }
+        return total;
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int t = in.nextInt();
+        while (t-- > 0) {
+            pieces = new String[9];
+            for (int i = 0; i < 9; i++) {
+                pieces[i] = in.next();
+            }
+            System.out.println(place(0, 0));
+        }
+    }
+}

@@ -1,0 +1,35 @@
+for _ in range(int(input())):
+    left, right = input(), ''
+    left, right = '', left
+    for _ in range(int(input())):
+        cmd, arg = input().split(' ', 1)
+        if cmd == 'insert':
+            left += arg[1:-1]
+        elif cmd == 'forward':
+            if arg == 'char':
+                k = 1
+            else:
+                k = 0
+                while k < len(right) and right[k] == ' ':
+                    k += 1
+                while k < len(right) and right[k] != ' ':
+                    k += 1
+            left, right = left + right[:k], right[k:]
+        elif cmd == 'backward':
+            k = len(left)
+            if arg == 'char':
+                k = max(0, k - 1)
+            else:
+                while k > 0 and left[k - 1] == ' ':
+                    k -= 1
+                while k > 0 and left[k - 1] != ' ':
+                    k -= 1
+            left, right = left[:k], left[k:] + right
+        elif arg == 'char':
+            right = right[1:]
+        else:
+            word = right.lstrip(' ')
+            if word:
+                k = word.find(' ')
+                right = word[k:] if k != -1 else ''
+    print(left + '^' + right)

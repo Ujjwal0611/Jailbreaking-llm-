@@ -1,0 +1,6 @@
+import sys
+
+data = list(map(int, sys.stdin.read().split()))
+a, b = data[1::2], data[2::2]
+s = sorted((x + y for x, y in zip(a, b)), reverse=True)
+print(sum(s[::2]) - sum(b))

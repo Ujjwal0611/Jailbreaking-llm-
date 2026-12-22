@@ -1,0 +1,7 @@
+6
+a list of D and EA
+a list of D and a list of a list of BD, C and A
+a list of a list of a list of EB
+a list of E, E and A
+a list of BC
+a list of C and CB

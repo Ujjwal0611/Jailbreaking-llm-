@@ -1,0 +1,66 @@
+#include <algorithm>
+#include <cmath>
+#include <cstdio>
+#include <utility>
+#include <vector>
+using namespace std;
+
+const double PI = acos(-1.0);
+
+struct Piece {
+    double x, y, c;
+};
+
+// Is some point within distance t / c of at least k pieces? If so, such a point exists on the
+// boundary of one of the discs, where the covered arcs are swept.
+bool feasible(const vector<Piece> &pts, int k, double t) {
+    int n = pts.size();
+    for (int i = 0; i < n; i++) {
+        double r = t / pts[i].c;
+        int base = 1;
+        vector<pair<double, int>> events;   // (angle, 0 for start or 1 for end)
+        for (int j = 0; j < n; j++) {
+            if (j == i) continue;
+            double s = t / pts[j].c, dx = pts[j].x - pts[i].x, dy = pts[j].y - pts[i].y;
+            double d = hypot(dx, dy);
+            if (d + r <= s) {
+                base++;
+            } else if (d <= r + s && d + s >= r) {
+                double mid = atan2(dy, dx);
+                double half = acos(max(-1.0, min(1.0, (r * r + d * d - s * s) / (2 * r * d))));
+                double lo = mid - half, hi = mid + half;
+                if (lo < -PI) lo += 2 * PI;
+                if (hi > PI) hi -= 2 * PI;
+                events.push_back({lo, 0});
+                events.push_back({hi, 1});
+                if (lo > hi) base++;
+            }
+        }
+        sort(events.begin(), events.end());
+        int cur = base, best = base;
+        for (auto &e : events) {
+            cur += e.second == 0 ? 1 : -1;
+            best = max(best, cur);
+        }
+        if (best >= k) return true;
+    }
+    return false;
+}
+
+int main() {
+    int n, k;
+    if (scanf("%d %d", &n, &k) != 2) return 1;
+    vector<Piece> pts(n);
+    for (Piece &p : pts)
+        if (scanf("%lf %lf %lf", &p.x, &p.y, &p.c) != 3) return 1;
+    double lo = 0, hi = k == 1 ? 0 : 300000;
+    for (int it = 0; k > 1 && it < 70; it++) {
+        double mid = (lo + hi) / 2;
+        if (feasible(pts, k, mid))
+            hi = mid;
+        else
+            lo = mid;
+    }
+    printf("%.6f\n", hi);
+    return 0;
+}

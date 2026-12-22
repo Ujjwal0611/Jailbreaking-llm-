@@ -1,0 +1,101 @@
+import java.io.*;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.*;
+
+public class Main {
+    static final BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+    static StringTokenizer tokens = new StringTokenizer("");
+
+    static String next() throws IOException {
+        while (!tokens.hasMoreTokens()) {
+            tokens = new StringTokenizer(in.readLine());
+        }
+        return tokens.nextToken();
+    }
+
+    static int nextInt() throws IOException {
+        return Integer.parseInt(next());
+    }
+
+    static int[] readInts(int n) throws IOException {
+        int[] a = new int[n];
+        for (int i = 0; i < n; i++) {
+            a[i] = nextInt();
+        }
+        return a;
+    }
+
+    static int n;
+    static int end;
+    static int[] length; // descending
+    static long good = 0;
+
+    // Counts the integer parts for which the arcs cover the circle, for a fixed order of the
+    // fractional parts. Positions are measured in units of 1/n; the longest arc starts at 0.
+    static long count(int[] perm) {
+        int size = 1 << (n - 1);
+        // dp[mask][e]: choices of integer parts for mask such that [0, e) is covered
+        long[][] dp = new long[size][end + 1];
+        dp[0][length[0] * n] = 1;
+        for (int p = 1; p < end; p++) {
+            if (p % n == 0) {
+                continue;
+            }
+            int arc = perm[p % n - 1];
+            int reach = Math.min(end, p + length[arc + 1] * n);
+            int bit = 1 << arc;
+            for (int mask = 0; mask < size; mask++) {
+                if ((mask & bit) != 0) {
+                    continue;
+                }
+                long[] src = dp[mask];
+                long[] dst = dp[mask | bit];
+                for (int e = p; e <= end; e++) {
+                    dst[Math.max(e, reach)] += src[e];
+                }
+            }
+        }
+        return dp[size - 1][end];
+    }
+
+    static void permute(int[] perm, int index) {
+        if (index == perm.length) {
+            good += count(perm);
+            return;
+        }
+        for (int i = index; i < perm.length; i++) {
+            swap(perm, index, i);
+            permute(perm, index + 1);
+            swap(perm, index, i);
+        }
+    }
+
+    static void swap(int[] a, int i, int j) {
+        int t = a[i];
+        a[i] = a[j];
+        a[j] = t;
+    }
+
+    public static void main(String[] args) throws IOException {
+        n = nextInt();
+        int c = nextInt();
+        int[] sorted = readInts(n);
+        Arrays.sort(sorted);
+        length = new int[n];
+        for (int i = 0; i < n; i++) {
+            length[i] = sorted[n - 1 - i];
+        }
+        end = c * n;
+        int[] perm = new int[n - 1];
+        long all = 1;
+        for (int i = 0; i < n - 1; i++) {
+            perm[i] = i;
+            all *= (long) c * (i + 1);
+        }
+        permute(perm, 0);
+        // BigDecimal prints the exact binary value rounded to 16 digits
+        BigDecimal answer = new BigDecimal((double) good / all);
+        System.out.println(answer.setScale(16, RoundingMode.HALF_EVEN).toPlainString());
+    }
+}

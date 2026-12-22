@@ -1,0 +1,52 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/);
+
+function main() {
+  const n = Number(data[0]), m = Number(data[1]);
+  let k = BigInt(data[2]);
+  const words = data.slice(3, 3 + n);
+  const CAP = 10n ** 18n + 1n;
+  const min = (a, b) => (a < b ? a : b);
+  // number of sentences of every length (capped)
+  const count = new Array(m + 1).fill(0n);
+  count[0] = 1n;
+  for (let i = 1; i <= m; i++) {
+    let s = 0n;
+    for (const w of words) if (w.length <= i) s += count[i - w.length];
+    count[i] = min(CAP, s);
+  }
+  if (count[m] < k) return '-';
+  const res = [];
+  // ways to split the chosen prefix so that a word starts here
+  const begin = new Array(m + 1).fill(0n);
+  begin[0] = 1n;
+  let active = []; // [start, word] pairs that match the chosen prefix
+  for (let p = 0; p < m; p++) {
+    if (begin[p] > 0n) {
+      for (const w of words) {
+        if (p + w.length <= m && count[m - p - w.length] > 0n) active.push([p, w]);
+      }
+    }
+    const total = new Map();
+    for (const [q, w] of active) {
+      const c = w[p - q];
+      total.set(c, (total.get(c) || 0n) + begin[q] * count[m - q - w.length]);
+    }
+    let chosen = '';
+    for (const c of [...total.keys()].sort()) {
+      chosen = c;
+      if (k <= total.get(c)) break;
+      k -= total.get(c);
+    }
+    res.push(chosen);
+    const next = [];
+    for (const [q, w] of active) {
+      if (w[p - q] !== chosen) continue;
+      if (q + w.length === p + 1) begin[p + 1] = min(CAP, begin[p + 1] + begin[q]);
+      else next.push([q, w]);
+    }
+    active = next;
+  }
+  return res.join('');
+}
+
+console.log(main());

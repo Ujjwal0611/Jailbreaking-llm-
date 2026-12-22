@@ -1,0 +1,42 @@
+#include <algorithm>
+#include <iostream>
+#include <vector>
+using namespace std;
+
+int main() {
+    int n;
+    cin >> n;
+    vector<long long> a(n);
+    for (auto &x : a) cin >> x;
+    vector<int> keep;  // elements summed up in the end; their indices share a parity
+    long long best = 0;
+    auto top = max_element(a.begin(), a.end());
+    if (*top <= 0) {
+        keep = {(int)(top - a.begin())};
+        best = *top;
+    } else {
+        for (int s = 0; s < 2; s++) {
+            vector<int> idx;
+            long long sum = 0;
+            for (int i = s; i < n; i += 2)
+                if (a[i] > 0) {
+                    idx.push_back(i);
+                    sum += a[i];
+                }
+            if (sum > best) {
+                best = sum;
+                keep = idx;
+            }
+        }
+    }
+    vector<int> ops;
+    for (int i = n; i > keep.back() + 1; i--) ops.push_back(i);  // drop everything right of the last kept element
+    for (int i = (int)keep.size() - 2; i >= 0; i--) {
+        int p = keep[i], gap = keep[i + 1] - p;
+        for (; gap > 2; gap -= 2) ops.push_back(p + 3);  // shrink the gap between two kept elements
+        ops.push_back(p + 2);                            // merge them
+    }
+    ops.insert(ops.end(), keep[0], 1);
+    cout << best << '\n' << ops.size() << '\n';
+    for (int x : ops) cout << x << '\n';
+}

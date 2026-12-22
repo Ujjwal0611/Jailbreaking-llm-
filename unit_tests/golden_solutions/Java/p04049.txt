@@ -1,0 +1,73 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    static final BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+    static StringTokenizer tokens = new StringTokenizer("");
+
+    static String next() throws IOException {
+        while (!tokens.hasMoreTokens()) {
+            tokens = new StringTokenizer(in.readLine());
+        }
+        return tokens.nextToken();
+    }
+
+    static int nextInt() throws IOException {
+        return Integer.parseInt(next());
+    }
+
+    static List<List<Integer>> adj = new ArrayList<>();
+
+    // Number of vertices at distance at most depth from the centre given by starts.
+    static int within(int depth, int... starts) {
+        int[] dist = new int[adj.size()];
+        Arrays.fill(dist, -1);
+        int[] queue = new int[adj.size()];
+        int size = 0;
+        for (int v : starts) {
+            dist[v] = 0;
+            queue[size++] = v;
+        }
+        for (int i = 0; i < size; i++) {
+            int v = queue[i];
+            if (dist[v] == depth) {
+                break;
+            }
+            for (int u : adj.get(v)) {
+                if (dist[u] == -1) {
+                    dist[u] = dist[v] + 1;
+                    queue[size++] = u;
+                }
+            }
+        }
+        return size;
+    }
+
+    public static void main(String[] args) throws IOException {
+        int n = nextInt();
+        int k = nextInt();
+        for (int i = 0; i <= n; i++) {
+            adj.add(new ArrayList<>());
+        }
+        int[][] edges = new int[n - 1][];
+        for (int i = 0; i < n - 1; i++) {
+            int a = nextInt();
+            int b = nextInt();
+            edges[i] = new int[]{a, b};
+            adj.get(a).add(b);
+            adj.get(b).add(a);
+        }
+        // the centre of the remaining tree is a vertex (even diameter) or an edge (odd diameter)
+        int best = 0;
+        if (k % 2 == 0) {
+            for (int v = 1; v <= n; v++) {
+                best = Math.max(best, within(k / 2, v));
+            }
+        } else {
+            for (int[] edge : edges) {
+                best = Math.max(best, within(k / 2, edge[0], edge[1]));
+            }
+        }
+        System.out.println(n - best);
+    }
+}

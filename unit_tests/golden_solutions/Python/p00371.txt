@@ -1,0 +1,42 @@
+import sys
+
+
+def main():
+    data = list(map(int, sys.stdin.read().split()))
+    n, m, t = data[:3]
+    NEG = -10 ** 18
+    # best[r]: largest sum congruent to r using at most one ball
+    best = [NEG] * t
+    best[0] = 0
+    for a in data[3:3 + n]:
+        if a > best[a % t]:
+            best[a % t] = a
+
+    def combine(f, g):
+        res = [NEG] * t
+        gg = g + g
+        for i, x in enumerate(f):
+            if x >= 0:
+                res = [r if r > x + y else x + y for r, y in zip(res, gg[t - i:2 * t - i])]
+        return [r if r >= 0 else NEG for r in res]
+
+    total = [NEG] * t
+    total[0] = 0
+    while m:
+        if m & 1:
+            total = combine(total, best)
+        m >>= 1
+        if m:
+            best = combine(best, best)
+    quotient = [x // t if x >= 0 else -1 for x in total]
+    for r in range(t - 2, -1, -1):
+        quotient[r] = max(quotient[r], quotient[r + 1])
+    out = []
+    pos = 4 + n
+    for _ in range(data[3 + n]):
+        out.append('yes' if quotient[data[pos]] >= data[pos + 1] else 'no')
+        pos += 2
+    print('\n'.join(out))
+
+
+main()

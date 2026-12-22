@@ -1,0 +1,25 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+
+// Full groups are discounted, the remaining bags are not.
+function cost(bags, price, group, percent) {
+  const full = bags - bags % group;
+  return full * price * percent / 100 + (bags - full) * price;
+}
+
+const out = [];
+for (const grams of data) {
+  const a = Math.floor(grams / 100);
+  if (a === 0) break;
+  let best = Infinity;
+  for (let c = 0; 5 * c <= a; c++) {
+    for (let b = 0; 5 * c + 3 * b <= a; b++) {
+      const rest = a - 5 * c - 3 * b;
+      if (rest % 2 === 0) {
+        const total = cost(rest / 2, 380, 5, 80) + cost(b, 550, 4, 85) + cost(c, 850, 3, 88);
+        best = Math.min(best, total);
+      }
+    }
+  }
+  out.push(best);
+}
+console.log(out.join('\n'));

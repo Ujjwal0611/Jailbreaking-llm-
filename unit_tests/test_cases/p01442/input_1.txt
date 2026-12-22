@@ -1,0 +1,19 @@
+2 2 5
+LLLRR
+GS
+..
+2 4 6
+RRRRLL
+G##.
+#S..
+4 2 6
+LLLLLL
+..
+S.
+.G
+..
+2 2 7
+RLLLRLR
+#S
+G.
+0 0 0

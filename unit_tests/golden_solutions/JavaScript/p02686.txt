@@ -1,0 +1,25 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/);
+const up = [], down = [];
+for (const s of data.slice(1)) {
+  let h = 0, low = 0;
+  for (const c of s) {
+    h += c === '(' ? 1 : -1;
+    if (h < low) low = h;
+  }
+  if (h >= 0) up.push([-low, h]); // height required, gain
+  else down.push([h - low, -h]); // the same, read from the right
+}
+
+// Final height, or -1 when some requirement cannot be met.
+function total(parts) {
+  parts.sort((p, q) => p[0] - q[0]);
+  let h = 0;
+  for (const [need, gain] of parts) {
+    if (h < need) return -1;
+    h += gain;
+  }
+  return h;
+}
+
+const x = total(up), y = total(down);
+console.log(x !== -1 && x === y ? 'Yes' : 'No');

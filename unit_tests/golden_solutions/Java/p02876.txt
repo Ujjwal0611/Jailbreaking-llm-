@@ -1,0 +1,82 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    static StreamTokenizer in;
+
+    static int nextInt() throws IOException {
+        in.nextToken();
+        return (int) in.nval;
+    }
+
+    static long gcd(long a, long b) {
+        return b == 0 ? a : gcd(b, a % b);
+    }
+
+    /** Largest index k with prefix[k] <= limit. */
+    static int last(long[] prefix, long limit) {
+        int lo = 0;
+        int hi = prefix.length;
+        while (hi - lo > 1) {
+            int mid = (lo + hi) / 2;
+            if (prefix[mid] <= limit) {
+                lo = mid;
+            } else {
+                hi = mid;
+            }
+        }
+        return lo;
+    }
+
+    public static void main(String[] args) throws IOException {
+        in = new StreamTokenizer(new BufferedReader(new InputStreamReader(System.in)));
+        int n = nextInt();
+        long[][] beams = new long[n][];   // {max(a, b), b}
+        long slack = 0;
+        for (int i = 0; i < n; i++) {
+            long a = nextInt();
+            long b = nextInt();
+            beams[i] = new long[]{Math.max(a, b), b};
+            slack += Math.max(0, b - a);
+        }
+        Arrays.sort(beams, Comparator.comparingLong((long[] x) -> x[0]));
+        long[] prefix = new long[n + 1];
+        for (int i = 0; i < n; i++) {
+            prefix[i + 1] = prefix[i] + beams[i][0];
+        }
+        // best expected number of beams: whole + num / den
+        long whole = 0;
+        long num = 0;
+        long den = 1;
+        for (int i = 0; i < n; i++) {
+            // beam i is where the other player starts; the smallest other beams are passed completely
+            long m = beams[i][0];
+            long b = beams[i][1];
+            long budget = slack - m + b;
+            if (budget < 0) {
+                continue;
+            }
+            int k = last(prefix, budget);
+            long used = prefix[k];
+            if (k > i) {
+                k = last(prefix, budget + m) - 1;
+                used = prefix[k + 1] - m;
+            }
+            long w = k;
+            long rest = Math.min(b, budget - used);
+            if (rest == b) {
+                w++;
+                rest = 0;
+            }
+            if (w > whole || w == whole && rest * den > num * b) {
+                whole = w;
+                num = rest;
+                den = b;
+            }
+        }
+        num += whole * den;
+        den *= n;
+        long g = gcd(num, den);
+        System.out.println(num / g + " " + den / g);
+    }
+}

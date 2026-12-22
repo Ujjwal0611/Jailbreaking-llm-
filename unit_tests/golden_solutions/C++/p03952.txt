@@ -1,0 +1,26 @@
+#include <algorithm>
+#include <iostream>
+#include <vector>
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n, x;
+    cin >> n >> x;
+    if (x == 1 || x == 2 * n - 1) {
+        cout << "No\n";
+        return 0;
+    }
+    // two equal neighbours in the middle of the second row survive up to the top
+    vector<int> middle;
+    if (n == 2) middle = {1, 2, 3};
+    else if (x == 2) middle = {x + 1, x, x - 1, x + 2};
+    else middle = {x - 1, x, x + 1, x - 2};
+    vector<int> ans;
+    for (int v = 1; v < 2 * n; v++)
+        if (find(middle.begin(), middle.end(), v) == middle.end()) ans.push_back(v);
+    ans.insert(ans.begin() + (n - 2), middle.begin(), middle.end());
+    cout << "Yes\n";
+    for (int v : ans) cout << v << '\n';
+}

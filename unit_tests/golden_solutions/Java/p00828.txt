@@ -1,0 +1,65 @@
+import java.util.Scanner;
+
+public class Main {
+    static int n;
+    static int[][][] board;   // 0 empty, 1 black, 2 white
+
+    static int run(int x, int y, int z, int dx, int dy, int dz, int color) {
+        int length = 0;
+        x += dx;
+        y += dy;
+        z += dz;
+        while (x >= 1 && x <= n && y >= 1 && y <= n && z >= 1 && z <= n && board[x][y][z] == color) {
+            length++;
+            x += dx;
+            y += dy;
+            z += dz;
+        }
+        return length;
+    }
+
+    static boolean wins(int x, int y, int z, int m) {
+        int color = board[x][y][z];
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dy = -1; dy <= 1; dy++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    if (dx == 0 && dy == 0 && dz == 0) {
+                        continue;
+                    }
+                    if (1 + run(x, y, z, dx, dy, dz, color) + run(x, y, z, -dx, -dy, -dz, color) >= m) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        while (true) {
+            n = in.nextInt();
+            int m = in.nextInt();
+            int p = in.nextInt();
+            if (n == 0) {
+                break;
+            }
+            board = new int[n + 1][n + 1][n + 1];
+            int[][] height = new int[n + 1][n + 1];
+            String result = null;
+            for (int turn = 1; turn <= p; turn++) {
+                int x = in.nextInt();
+                int y = in.nextInt();
+                if (result != null) {
+                    continue;
+                }
+                int z = ++height[x][y];
+                board[x][y][z] = turn % 2 == 1 ? 1 : 2;
+                if (wins(x, y, z, m)) {
+                    result = (turn % 2 == 1 ? "Black " : "White ") + turn;
+                }
+            }
+            System.out.println(result == null ? "Draw" : result);
+        }
+    }
+}

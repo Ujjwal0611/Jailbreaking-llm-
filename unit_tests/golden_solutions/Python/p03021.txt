@@ -1,0 +1,45 @@
+def main():
+    n = int(input())
+    s = input()
+    adj = [[] for _ in range(n)]
+    for _ in range(n - 1):
+        a, b = map(int, input().split())
+        adj[a - 1].append(b - 1)
+        adj[b - 1].append(a - 1)
+    INF = 10 ** 18
+    best = INF
+    for root in range(n):
+        parent = [-1] * n
+        order = [root]
+        for v in order:
+            for u in adj[v]:
+                if u != parent[v]:
+                    parent[u] = v
+                    order.append(u)
+        cnt = [1 if c == '1' else 0 for c in s]
+        total = [0] * n   # sum of distances of pieces in the subtree
+        biggest = [0] * n  # largest child total
+        slack = [0] * n   # unavoidable remainder inside that child
+        for v in reversed(order):
+            t = total[v]
+            # rem: smallest total that cannot be cancelled inside v's subtree
+            if biggest[v] * 2 <= t:
+                rem = t % 2
+            else:
+                rest = t - biggest[v]
+                rem = slack[v] - rest if slack[v] > rest else (slack[v] - rest) % 2
+            p = parent[v]
+            if p == -1:
+                if rem == 0:
+                    best = min(best, t // 2)
+                break
+            up = t + cnt[v]
+            cnt[p] += cnt[v]
+            total[p] += up
+            if up > biggest[p]:
+                biggest[p] = up
+                slack[p] = rem + cnt[v]
+    print(best if best < INF else -1)
+
+
+main()

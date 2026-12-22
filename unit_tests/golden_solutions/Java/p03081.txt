@@ -1,0 +1,51 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    static final BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+    static StringTokenizer tokens = new StringTokenizer("");
+
+    static String next() throws IOException {
+        while (!tokens.hasMoreTokens()) {
+            tokens = new StringTokenizer(in.readLine());
+        }
+        return tokens.nextToken();
+    }
+
+    static int nextInt() throws IOException {
+        return Integer.parseInt(next());
+    }
+
+    public static void main(String[] args) throws IOException {
+        int n = nextInt();
+        int q = nextInt();
+        String s = next();
+        char[] t = new char[q];
+        char[] d = new char[q];
+        for (int i = 0; i < q; i++) {
+            t[i] = next().charAt(0);
+            d[i] = next().charAt(0);
+        }
+        // golems on squares <= left fall off the left end, golems on squares >= right off the right
+        int left = -1;
+        int right = n;
+        for (int i = q - 1; i >= 0; i--) {
+            if (d[i] == 'L') {
+                if (left + 1 < n && s.charAt(left + 1) == t[i]) {
+                    left++;
+                }
+                if (right < n && s.charAt(right) == t[i]) {
+                    right++;
+                }
+            } else {
+                if (left >= 0 && s.charAt(left) == t[i]) {
+                    left--;
+                }
+                if (right >= 1 && s.charAt(right - 1) == t[i]) {
+                    right--;
+                }
+            }
+        }
+        System.out.println(Math.max(0, right - left - 1));
+    }
+}

@@ -1,0 +1,91 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    static final BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+    static StringTokenizer tokens = new StringTokenizer("");
+
+    static String next() throws IOException {
+        while (!tokens.hasMoreTokens()) {
+            tokens = new StringTokenizer(in.readLine());
+        }
+        return tokens.nextToken();
+    }
+
+    static int nextInt() throws IOException {
+        return Integer.parseInt(next());
+    }
+
+    public static void main(String[] args) throws IOException {
+        int n = nextInt();
+        boolean[][] odd = new boolean[2][n]; // vertices whose value must be odd
+        int[][] link = new int[2][n];
+        for (int t = 0; t < 2; t++) {
+            List<List<Integer>> children = new ArrayList<>();
+            for (int v = 0; v < n; v++) {
+                children.add(new ArrayList<>());
+            }
+            int root = -1;
+            for (int v = 0; v < n; v++) {
+                int p = nextInt();
+                if (p == -1) {
+                    root = v;
+                } else {
+                    children.get(p - 1).add(v);
+                }
+            }
+            // Every subtree is a contiguous range of the preorder, so pairing consecutive odd
+            // vertices with opposite signs leaves a sum of -1, 0 or 1 in each subtree.
+            Arrays.fill(link[t], -1);
+            int[] stack = new int[n];
+            int size = 0;
+            stack[size++] = root;
+            int pending = -1;
+            while (size > 0) {
+                int v = stack[--size];
+                odd[t][v] = children.get(v).size() % 2 == 0;
+                if (odd[t][v]) {
+                    if (pending == -1) {
+                        pending = v;
+                    } else {
+                        link[t][v] = pending;
+                        link[t][pending] = v;
+                        pending = -1;
+                    }
+                }
+                for (int u : children.get(v)) {
+                    stack[size++] = u;
+                }
+            }
+        }
+        if (!Arrays.equals(odd[0], odd[1])) {
+            System.out.println("IMPOSSIBLE");
+            return;
+        }
+        int[] x = new int[n];
+        int[] stack = new int[n];
+        for (int s = 0; s < n; s++) {
+            if (!odd[0][s] || x[s] != 0) {
+                continue;
+            }
+            x[s] = 1;
+            int size = 0;
+            stack[size++] = s;
+            while (size > 0) {
+                int v = stack[--size];
+                for (int t = 0; t < 2; t++) {
+                    int u = link[t][v];
+                    if (u != -1 && x[u] == 0) {
+                        x[u] = -x[v];
+                        stack[size++] = u;
+                    }
+                }
+            }
+        }
+        StringBuilder out = new StringBuilder("POSSIBLE\n");
+        for (int v = 0; v < n; v++) {
+            out.append(v > 0 ? " " : "").append(x[v]);
+        }
+        System.out.println(out);
+    }
+}

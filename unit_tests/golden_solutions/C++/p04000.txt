@@ -1,0 +1,31 @@
+#include <algorithm>
+#include <iostream>
+#include <vector>
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    long long h, w;
+    int n;
+    cin >> h >> w >> n;
+    // top-left corners of all 3x3 blocks that contain a black cell, once per black cell
+    vector<long long> corners;
+    for (int t = 0; t < n; t++) {
+        long long a, b;
+        cin >> a >> b;
+        for (long long i = max(1LL, a - 2); i <= min(a, h - 2); i++)
+            for (long long j = max(1LL, b - 2); j <= min(b, w - 2); j++) corners.push_back(i * (w + 1) + j);
+    }
+    sort(corners.begin(), corners.end());
+    vector<long long> ans(10, 0);
+    ans[0] = (h - 2) * (w - 2);
+    for (size_t i = 0; i < corners.size();) {
+        size_t j = i;
+        while (j < corners.size() && corners[j] == corners[i]) j++;
+        ans[j - i]++;
+        ans[0]--;
+        i = j;
+    }
+    for (long long c : ans) cout << c << '\n';
+}

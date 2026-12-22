@@ -1,0 +1,64 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    static final BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+    static StringTokenizer tokens = new StringTokenizer("");
+
+    static String next() throws IOException {
+        while (!tokens.hasMoreTokens()) {
+            tokens = new StringTokenizer(in.readLine());
+        }
+        return tokens.nextToken();
+    }
+
+    static int nextInt() throws IOException {
+        return Integer.parseInt(next());
+    }
+
+    static long power(long base, long exp, long mod) {
+        long result = 1 % mod;
+        base %= mod;
+        while (exp > 0) {
+            if ((exp & 1) == 1) {
+                result = result * base % mod;
+            }
+            base = base * base % mod;
+            exp >>= 1;
+        }
+        return result;
+    }
+
+    public static void main(String[] args) throws IOException {
+        int n = nextInt();
+        long mod = nextInt();
+        long[] inv = new long[n + 2];
+        inv[1] = 1;
+        for (int i = 2; i <= n; i++) {
+            inv[i] = (mod - mod / i) * inv[(int) (mod % i)] % mod;
+        }
+        // ways[j]: ways to spread i toppings (each used at most once) over j unlabelled bowls
+        long[] ways = new long[n + 1];
+        ways[0] = 1;
+        long binom = 1;
+        long ans = 0;
+        // inclusion-exclusion over i toppings that are used at most once
+        for (int i = 0; i <= n; i++) {
+            if (i > 0) {
+                for (int j = i; j >= 0; j--) {
+                    ways[j] = (ways[j] * (j + 1) + (j > 0 ? ways[j - 1] : 0)) % mod;
+                }
+                binom = binom * (n - i + 1) % mod * inv[i] % mod;
+            }
+            long base = power(2, n - i, mod);
+            long total = 0;
+            for (int j = i; j >= 0; j--) {
+                total = (total * base + ways[j]) % mod;
+            }
+            long free = power(2, power(2, n - i, mod - 1), mod);
+            long term = binom * free % mod * total % mod;
+            ans = (ans + (i % 2 == 0 ? term : mod - term)) % mod;
+        }
+        System.out.println(ans);
+    }
+}

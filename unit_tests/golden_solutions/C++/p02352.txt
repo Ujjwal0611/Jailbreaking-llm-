@@ -1,0 +1,49 @@
+#include <algorithm>
+#include <iostream>
+#include <limits>
+#include <vector>
+using namespace std;
+
+// segment tree without propagation: mn[v] already includes add[v], but not the adds above v
+vector<long long> mn, addAll;
+
+void add(int v, int l, int r, int s, int t, long long x) {
+    if (t < l || r < s) return;
+    if (s <= l && r <= t) {
+        mn[v] += x;
+        addAll[v] += x;
+        return;
+    }
+    int mid = (l + r) / 2;
+    add(2 * v, l, mid, s, t, x);
+    add(2 * v + 1, mid + 1, r, s, t, x);
+    mn[v] = min(mn[2 * v], mn[2 * v + 1]) + addAll[v];
+}
+
+long long query(int v, int l, int r, int s, int t) {
+    if (t < l || r < s) return numeric_limits<long long>::max() / 2;
+    if (s <= l && r <= t) return mn[v];
+    int mid = (l + r) / 2;
+    return min(query(2 * v, l, mid, s, t), query(2 * v + 1, mid + 1, r, s, t)) + addAll[v];
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n, q;
+    cin >> n >> q;
+    mn.assign(4 * n, 0);
+    addAll.assign(4 * n, 0);
+    while (q--) {
+        int type, s, t;
+        cin >> type >> s >> t;
+        if (type == 0) {
+            long long x;
+            cin >> x;
+            add(1, 0, n - 1, s, t, x);
+        } else {
+            cout << query(1, 0, n - 1, s, t) << '\n';
+        }
+    }
+    return 0;
+}

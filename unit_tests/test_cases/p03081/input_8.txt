@@ -1,0 +1,7 @@
+4 5
+ACCC
+A R
+C L
+C R
+A L
+A L

@@ -1,0 +1,9 @@
+from math import isqrt
+
+for _ in range(int(input())):
+    a, b = sorted(map(int, input().split()))
+    if b - a <= 1:
+        print(2 * a - 2)
+    else:
+        c = isqrt(a * b - 1)
+        print(2 * c - 2 if c * (c + 1) >= a * b else 2 * c - 1)

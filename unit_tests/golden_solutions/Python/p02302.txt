@@ -1,0 +1,22 @@
+n = int(input())
+g = [tuple(map(int, input().split())) for _ in range(n)]
+for _ in range(int(input())):
+    ax, ay, bx, by = map(int, input().split())
+
+    def side(p):
+        return (bx - ax) * (p[1] - ay) - (by - ay) * (p[0] - ax)
+
+    poly = []
+    for i in range(n):
+        p, q = g[i], g[(i + 1) % n]
+        sp, sq = side(p), side(q)
+        if sp >= 0:
+            poly.append(p)
+        if (sp > 0 and sq < 0) or (sp < 0 and sq > 0):
+            t = sp / (sp - sq)
+            poly.append((p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t))
+    area = 0.0
+    for i in range(len(poly)):
+        p, q = poly[i], poly[(i + 1) % len(poly)]
+        area += p[0] * q[1] - p[1] * q[0]
+    print('%.8f' % (abs(area) / 2))

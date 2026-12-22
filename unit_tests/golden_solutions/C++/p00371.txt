@@ -1,0 +1,56 @@
+#include <algorithm>
+#include <iostream>
+#include <vector>
+using namespace std;
+
+typedef vector<long long> Table;
+
+// table[r]: largest sum congruent to r, or -1 when there is none
+Table combine(const Table &f, const Table &g) {
+    int t = f.size();
+    Table res(t, -1);
+    for (int i = 0; i < t; i++) {
+        if (f[i] < 0) continue;
+        for (int j = 0; j < t; j++) {
+            if (g[j] < 0) continue;
+            int r = i + j < t ? i + j : i + j - t;
+            res[r] = max(res[r], f[i] + g[j]);
+        }
+    }
+    return res;
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n, m, t;
+    cin >> n >> m >> t;
+    Table best(t, -1);   // using at most one ball
+    best[0] = 0;
+    for (int i = 0; i < n; i++) {
+        long long a;
+        cin >> a;
+        best[a % t] = max(best[a % t], a);
+    }
+    Table total(t, -1);
+    total[0] = 0;
+    while (m) {
+        if (m & 1) total = combine(total, best);
+        m >>= 1;
+        if (m) best = combine(best, best);
+    }
+    // quotient[r]: largest quotient with a remainder of at least r
+    vector<long long> quotient(t);
+    for (int r = t - 1; r >= 0; r--) {
+        quotient[r] = total[r] >= 0 ? total[r] / t : -1;
+        if (r + 1 < t) quotient[r] = max(quotient[r], quotient[r + 1]);
+    }
+    int q;
+    cin >> q;
+    while (q--) {
+        long long a, b;
+        cin >> a >> b;
+        cout << (a < t && quotient[a] >= b ? "yes\n" : "no\n");
+    }
+    return 0;
+}

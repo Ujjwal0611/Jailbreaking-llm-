@@ -1,0 +1,51 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const n = data[0];
+const a = data.slice(1, 3 * n + 1).map((x) => x - 1);
+const NEG = -1e9;
+// dp[i * n + j]: best score (minus bonus) while holding the two cards i and j
+const dp = new Int32Array(n * n).fill(NEG);
+const rowMax = new Int32Array(n).fill(NEG);
+
+function update(i, j, v) {
+  if (v > dp[i * n + j]) {
+    dp[i * n + j] = dp[j * n + i] = v;
+    if (v > rowMax[i]) rowMax[i] = v;
+    if (v > rowMax[j]) rowMax[j] = v;
+  }
+}
+
+const maximum = (list) => list.reduce((m, x) => Math.max(m, x), NEG);
+
+update(a[0], a[1], 0);
+let bonus = 0;
+for (let t = 2; t + 2 < 3 * n; t += 3) {
+  const x = a[t], y = a[t + 1], z = a[t + 2];
+  if (x === y && y === z) {
+    bonus++;
+    continue;
+  }
+  // everything is read from the state before this step
+  const oldMax = rowMax.slice();
+  const best = maximum(oldMax);
+  const rotations = [[x, y, z], [y, z, x], [z, x, y]];
+  const same = rotations.map(([c]) => dp[c * n + c]);
+  const pairs = [];
+  for (const [p, q, r] of rotations) {
+    if (p === q) pairs.push([r, dp.slice(p * n, (p + 1) * n)]);
+  }
+  // keep one new card
+  for (const c of new Set([x, y, z])) {
+    for (let i = 0; i < n; i++) update(i, c, oldMax[i]);
+  }
+  // two equal new cards are completed by a held one
+  for (const [r, row] of pairs) {
+    for (let i = 0; i < n; i++) if (row[i] >= 0) update(i, r, row[i] + 1);
+  }
+  // keep two new cards, possibly completing a held pair with the third
+  rotations.forEach(([, q, r], k) => {
+    update(q, r, best);
+    if (same[k] >= 0) update(q, r, same[k] + 1);
+  });
+}
+const last = a[3 * n - 1];
+console.log(bonus + Math.max(maximum(rowMax), dp[last * n + last] + 1));

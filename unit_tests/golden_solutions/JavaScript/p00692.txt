@@ -1,0 +1,36 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/);
+
+// exhaustive search over the reachable card sequences
+function solve(cards) {
+  let best = cards.length;
+  const seen = new Set([cards]);
+  const stack = [cards];
+  while (stack.length > 0) {
+    const s = stack.pop();
+    const n = s.length;
+    best = Math.min(best, n);
+    if (n === 0) break;
+    for (let i = 0; i < n; i++) {
+      const c = i % 4;
+      const near = [i + 4];
+      if (c < 3) near.push(i + 1, i + 5);
+      if (c > 0) near.push(i + 3);
+      for (const j of near) {
+        if (j < n && s[i] === s[j]) {
+          const t = s.slice(0, i) + s.slice(i + 1, j) + s.slice(j + 1);
+          if (!seen.has(t)) {
+            seen.add(t);
+            stack.push(t);
+          }
+        }
+      }
+    }
+  }
+  return best;
+}
+
+const out = [];
+for (let k = 0; k < Number(data[0]); k++) {
+  out.push(solve(data.slice(1 + 20 * k, 21 + 20 * k).join('')));
+}
+console.log(out.join('\n'));

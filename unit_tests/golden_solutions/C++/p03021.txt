@@ -1,0 +1,63 @@
+#include <algorithm>
+#include <iostream>
+#include <limits>
+#include <string>
+#include <vector>
+using namespace std;
+
+int main() {
+    int n;
+    string s;
+    cin >> n >> s;
+    vector<vector<int>> adj(n);
+    for (int i = 0; i < n - 1; i++) {
+        int a, b;
+        cin >> a >> b;
+        adj[a - 1].push_back(b - 1);
+        adj[b - 1].push_back(a - 1);
+    }
+    const long long INF = numeric_limits<long long>::max();
+    long long best = INF;
+    for (int root = 0; root < n; root++) {
+        vector<int> parent(n, -1), order = {root};
+        for (size_t i = 0; i < order.size(); i++) {
+            int v = order[i];
+            for (int u : adj[v]) {
+                if (u != parent[v]) {
+                    parent[u] = v;
+                    order.push_back(u);
+                }
+            }
+        }
+        vector<long long> cnt(n);
+        for (int i = 0; i < n; i++) cnt[i] = s[i] == '1';
+        vector<long long> total(n, 0);    // sum of distances of pieces in the subtree
+        vector<long long> biggest(n, 0);  // largest child total
+        vector<long long> slack(n, 0);    // unavoidable remainder inside that child
+        for (int i = n - 1; i >= 0; i--) {
+            int v = order[i];
+            long long t = total[v];
+            // rem: smallest total that cannot be cancelled inside v's subtree
+            long long rem;
+            if (biggest[v] * 2 <= t) {
+                rem = t % 2;
+            } else {
+                long long diff = slack[v] - (t - biggest[v]);
+                rem = diff > 0 ? diff : (-diff) % 2;
+            }
+            int p = parent[v];
+            if (p == -1) {
+                if (rem == 0) best = min(best, t / 2);
+                break;
+            }
+            long long up = t + cnt[v];
+            cnt[p] += cnt[v];
+            total[p] += up;
+            if (up > biggest[p]) {
+                biggest[p] = up;
+                slack[p] = rem + cnt[v];
+            }
+        }
+    }
+    cout << (best < INF ? best : -1) << '\n';
+}

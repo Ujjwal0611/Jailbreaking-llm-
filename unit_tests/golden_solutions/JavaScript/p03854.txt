@@ -1,0 +1,10 @@
+const s = require('fs').readFileSync(0, 'utf8').trim();
+const words = ['dream', 'dreamer', 'erase', 'eraser'];
+// no word is a suffix of another one, so matching from the end is unambiguous
+let end = s.length;
+while (end > 0) {
+  const word = words.find(w => s.endsWith(w, end));
+  if (word === undefined) break;
+  end -= word.length;
+}
+console.log(end === 0 ? 'YES' : 'NO');

@@ -1,0 +1,28 @@
+3
+b,  9.a
+4
+forward char
+insert " x "
+backward char
+backward word
+9
+11
+delete char
+delete char
+forward char
+insert "a"
+delete char
+backward word
+forward word
+forward char
+forward char
+backward char
+backward word
+ab,  C.. CCa
+6
+forward word
+forward char
+delete word
+insert " "
+backward word
+forward word

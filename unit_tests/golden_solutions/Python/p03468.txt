@@ -1,0 +1,34 @@
+from itertools import permutations
+from math import factorial
+
+n, C = map(int, input().split())
+L = sorted(map(int, input().split()), reverse=True)
+end = C * n
+good = 0
+# the longest arc starts at 0; the order of the fractional parts of the others is fixed
+for perm in permutations(range(n - 1)):
+    size = 1 << (n - 1)
+    # dp[mask][e]: integer parts chosen for mask, [0, e) covered (in units of 1/n)
+    dp = [None] * size
+    dp[0] = [0] * (end + 1)
+    dp[0][L[0] * n] = 1
+    for p in range(1, end):
+        if p % n == 0:
+            continue
+        arc = perm[p % n - 1]
+        reach = min(end, p + L[arc + 1] * n)
+        bit = 1 << arc
+        for mask in range(size - 1, -1, -1):
+            src = dp[mask]
+            if src is None or mask & bit:
+                continue
+            dst = dp[mask | bit]
+            if dst is None:
+                dst = dp[mask | bit] = [0] * (end + 1)
+            dst[reach] += sum(src[p:reach + 1])
+            for e in range(reach + 1, end + 1):
+                if src[e]:
+                    dst[e] += src[e]
+    if dp[size - 1]:
+        good += dp[size - 1][end]
+print('%.16f' % (good / (C ** (n - 1) * factorial(n - 1))))

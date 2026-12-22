@@ -1,0 +1,46 @@
+#include <iostream>
+#include <vector>
+using namespace std;
+
+int main() {
+    const int MOD = 1000000007;
+    int n, m, k;
+    cin >> n >> m >> k;
+    vector<vector<int>> force(m, vector<int>(n, -1));
+    for (int i = 0; i < k; i++) {
+        int a, b, c;
+        cin >> a >> b >> c;
+        force[a - 1][b - 1] = c;
+    }
+    int size = 1 << (n - 1);
+    // dp[mask]: mask holds the moves of the current line before step j, the pending bound after it
+    vector<int> dp(size, 0);
+    dp[0] = 1;
+    auto add = [&](int &x, int y) {
+        x += y;
+        if (x >= MOD) x -= MOD;
+    };
+    for (int i = 0; i < m; i++) {
+        for (int j = 0; j < n - 1; j++) {
+            vector<int> next(size, 0);
+            for (int mask = 0; mask < size; mask++) {
+                if (dp[mask] == 0) continue;
+                if (mask >> j & 1) {
+                    if (force[i][j] != 0) add(next[mask], dp[mask]);
+                    continue;
+                }
+                if (force[i][j] != 1) add(next[mask], dp[mask]);
+                if (force[i][j] != 0) {
+                    // going right earlier than the previous line uses up its next right move
+                    int above = mask >> (j + 1) << (j + 1);
+                    int low = above & -above;
+                    add(next[(mask ^ low) | 1 << j], dp[mask]);
+                }
+            }
+            dp.swap(next);
+        }
+    }
+    int ans = 0;
+    for (int x : dp) add(ans, x);
+    cout << ans << '\n';
+}

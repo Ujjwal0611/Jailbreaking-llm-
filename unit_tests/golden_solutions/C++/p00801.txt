@@ -1,0 +1,114 @@
+#include <algorithm>
+#include <iostream>
+#include <utility>
+#include <vector>
+using namespace std;
+
+const long long MOD = 12345678;
+
+struct Cell {
+    long long value;
+    int parent;
+    vector<int> children;
+    bool candidate;
+};
+
+vector<Cell> pool;
+
+int newCell(long long value, int parent) {
+    pool.push_back({value, parent, {}, false});
+    return static_cast<int>(pool.size()) - 1;
+}
+
+vector<int> cells(int root) {
+    vector<int> res = {root};
+    for (size_t i = 0; i < res.size(); i++) {
+        const vector<int> &ch = pool[res[i]].children;
+        res.insert(res.end(), ch.begin(), ch.end());
+    }
+    return res;
+}
+
+// returns (life time, largest number of cells)
+pair<int, int> simulate(int seed) {
+    pool.clear();
+    int root = newCell(seed, -1);
+    int clock = 0, largest = 1;
+    while (true) {
+        clock++;
+        for (int id : cells(root)) {
+            Cell &c = pool[id];
+            long long n = 3 * c.value + 1;
+            while (n % 2 == 0) n /= 2;
+            if (n > MOD) n -= MOD;
+            c.candidate = c.children.empty() && n > c.value;
+            c.value = n;
+        }
+        if (pool[root].value == 1) return {clock, largest};
+        // deaths are examined from the root downwards
+        vector<int> todo = {root};
+        while (!todo.empty()) {
+            int c = todo.back();
+            todo.pop_back();
+            vector<int> alive;
+            for (int d : pool[c].children) {
+                while (d != -1 && pool[d].value == 1)
+                    d = pool[d].children.size() == 1 ? pool[d].children[0] : -1;
+                if (d != -1) {
+                    pool[d].parent = c;
+                    alive.push_back(d);
+                }
+            }
+            pool[c].children = alive;
+            todo.insert(todo.end(), alive.begin(), alive.end());
+        }
+        for (int c : cells(root)) {
+            if (!pool[c].candidate) continue;
+            long long v = (pool[c].value + 1) / 2;
+            int child = newCell(v % 2 ? v : v + 1, c);
+            pool[c].children.push_back(child);
+        }
+        vector<int> everyone = cells(root);
+        int count = everyone.size(), leaders = 0, leader = -1;
+        long long top = 0;
+        for (int c : everyone) {
+            if (pool[c].value > top) {
+                top = pool[c].value;
+                leaders = 1;
+                leader = c;
+            } else if (pool[c].value == top) {
+                leaders++;
+            }
+        }
+        if (leaders == 1) {
+            root = leader;
+            // reverse the parent links on the way to the old leader
+            int prev = -1, c = root;
+            while (c != -1) {
+                int up = pool[c].parent;
+                if (up != -1) {
+                    vector<int> &ch = pool[up].children;
+                    ch.erase(find(ch.begin(), ch.end(), c));
+                    pool[c].children.push_back(up);
+                }
+                pool[c].parent = prev;
+                prev = c;
+                c = up;
+            }
+            long long v = (top + 1) / 2;
+            int child = newCell(v % 2 ? v : v - 1, root);
+            pool[root].children.push_back(child);
+            count++;
+        }
+        largest = max(largest, count);
+    }
+}
+
+int main() {
+    int k;
+    while (cin >> k && k != 0) {
+        pair<int, int> res = simulate(k);
+        cout << res.first << ' ' << res.second << '\n';
+    }
+    return 0;
+}

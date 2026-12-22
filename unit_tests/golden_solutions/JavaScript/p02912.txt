@@ -1,0 +1,23 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const [n, m] = data;
+const heap = data.slice(2, n + 2); // binary max-heap
+
+function siftDown(i) {
+  const x = heap[i];
+  while (true) {
+    let c = 2 * i + 1;
+    if (c >= n) break;
+    if (c + 1 < n && heap[c + 1] > heap[c]) c++;
+    if (heap[c] <= x) break;
+    heap[i] = heap[c];
+    i = c;
+  }
+  heap[i] = x;
+}
+
+for (let i = (n >> 1) - 1; i >= 0; i--) siftDown(i);
+for (let i = 0; i < m; i++) {
+  heap[0] = Math.floor(heap[0] / 2);
+  siftDown(0);
+}
+console.log(heap.reduce((s, x) => s + x, 0));

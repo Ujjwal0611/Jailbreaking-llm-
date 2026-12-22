@@ -1,0 +1,75 @@
+import sys
+
+D = 10 ** 7  # direction (D, 1) of the test ray: it misses every intersection point
+
+
+def cross(ax, ay, bx, by):
+    return ax * by - ay * bx
+
+
+def solve(segs):
+    n = len(segs)
+    parent = list(range(n))
+    parity = [0] * n
+
+    def find(x):
+        p = 0
+        while parent[x] != x:
+            p ^= parity[x]
+            x = parent[x]
+        return x, p
+
+    ray = []  # parameter (num, den) at which the ray cuts the segment, or None
+    for x1, y1, x2, y2 in segs:
+        dx, dy = x2 - x1, y2 - y1
+        den = cross(dx, dy, D, 1)
+        num = -cross(x1, y1, D, 1)
+        if den < 0:
+            num, den = -num, -den
+        # the point must lie on the positive side of the line
+        ok = den and 0 < num < den and x1 * den + dx * num > 0
+        ray.append((num, den) if ok else None)
+    for i in range(n):
+        ax, ay, bx, by = segs[i]
+        for j in range(i):
+            cx, cy, ex, ey = segs[j]
+            dx, dy, fx, fy = bx - ax, by - ay, ex - cx, ey - cy
+            den = cross(dx, dy, fx, fy)
+            if den == 0:
+                # parallel walls can only share an end point
+                common = {(ax, ay), (bx, by)} & {(cx, cy), (ex, ey)}
+                if not common:
+                    continue
+                pt = common.pop()
+                s = 0 if pt == (ax, ay) else 1
+                t = 0 if pt == (cx, cy) else 1
+                den = 1
+            else:
+                s = cross(cx - ax, cy - ay, fx, fy)
+                t = cross(cx - ax, cy - ay, dx, dy)
+                if den < 0:
+                    s, t, den = -s, -t, -den
+                if not (0 <= s <= den and 0 <= t <= den):
+                    continue
+            # does the ray cut the part between the first end and the meeting point?
+            bit = 0
+            for k, u in ((i, s), (j, t)):
+                if ray[k] and ray[k][0] * den < u * ray[k][1]:
+                    bit ^= 1
+            (a, p), (b, q) = find(i), find(j)
+            if a == b:
+                if p ^ q ^ bit:
+                    return True   # a closed curve around the origin
+            else:
+                parent[a] = b
+                parity[a] = p ^ q ^ bit
+    return False
+
+
+data = list(map(int, sys.stdin.read().split()))
+pos = 0
+while data[pos]:
+    n = data[pos]
+    segs = [tuple(data[pos + 1 + 4 * i:pos + 5 + 4 * i]) for i in range(n)]
+    pos += 1 + 4 * n
+    print('yes' if solve(segs) else 'no')

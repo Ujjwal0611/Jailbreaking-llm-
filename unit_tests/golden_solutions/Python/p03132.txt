@@ -1,0 +1,15 @@
+import sys
+
+a = list(map(int, sys.stdin.read().split()))[1:]
+# phases: untouched, even visits, odd visits, even visits, untouched
+d = [0] * 5
+for x in a:
+    even = 2 if x == 0 else x % 2
+    odd = 1 - x % 2
+    m0 = d[0]
+    m1 = min(m0, d[1])
+    m2 = min(m1, d[2])
+    m3 = min(m2, d[3])
+    m4 = min(m3, d[4])
+    d = [m0 + x, m1 + even, m2 + odd, m3 + even, m4 + x]
+print(min(d))

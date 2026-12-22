@@ -1,0 +1,8 @@
+import sys
+
+data = list(map(int, sys.stdin.read().split()))
+a, b = data[1::2], data[2::2]
+if a == b:
+    print(0)
+else:
+    print(sum(a) - min(y for x, y in zip(a, b) if x > y))

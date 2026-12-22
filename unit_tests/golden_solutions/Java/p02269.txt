@@ -1,0 +1,33 @@
+import java.io.*;
+import java.util.BitSet;
+
+public class Main {
+    /** Base 4 number with a leading 1, unique for strings over A, C, G, T of different lengths as well. */
+    static int code(String line, int from) {
+        int code = 1;
+        for (int i = from; i < line.length(); i++) {
+            int digit = "ACGT".indexOf(line.charAt(i));
+            if (digit >= 0) {
+                code = code * 4 + digit;
+            }
+        }
+        return code;
+    }
+
+    public static void main(String[] args) throws IOException {
+        BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+        int n = Integer.parseInt(in.readLine().trim());
+        BitSet words = new BitSet(1 << 25);   // at most 12 letters
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < n; i++) {
+            String line = in.readLine();
+            int code = code(line, line.indexOf(' ') + 1);
+            if (line.charAt(0) == 'i') {
+                words.set(code);
+            } else {
+                out.append(words.get(code) ? "yes\n" : "no\n");
+            }
+        }
+        System.out.print(out);
+    }
+}

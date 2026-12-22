@@ -1,0 +1,14 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const h = data[0], w = data[1], n = data[2];
+const cells = [];
+for (let i = 1; i <= n; i++) {
+  for (let j = 0; j < data[2 + i]; j++) cells.push(i);
+}
+// fill the grid in a snake pattern
+const out = [];
+for (let y = 0; y < h; y++) {
+  const row = cells.slice(y * w, (y + 1) * w);
+  if (y % 2 === 1) row.reverse();
+  out.push(row.join(' '));
+}
+console.log(out.join('\n'));

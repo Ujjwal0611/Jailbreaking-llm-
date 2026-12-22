@@ -1,0 +1,34 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    static final BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+    static StringTokenizer tokens = new StringTokenizer("");
+
+    static String next() throws IOException {
+        while (!tokens.hasMoreTokens()) {
+            tokens = new StringTokenizer(in.readLine());
+        }
+        return tokens.nextToken();
+    }
+
+    static int nextInt() throws IOException {
+        return Integer.parseInt(next());
+    }
+
+    public static void main(String[] args) throws IOException {
+        Map<String, Integer> have = new HashMap<>();
+        int n = nextInt();
+        for (int i = 0; i < n; i++) {
+            have.merge(next(), 1, Integer::sum);
+        }
+        int m = nextInt();
+        boolean ok = true;
+        for (int i = 0; i < m; i++) {
+            if (have.merge(next(), -1, Integer::sum) < 0) {
+                ok = false;
+            }
+        }
+        System.out.println(ok ? "YES" : "NO");
+    }
+}

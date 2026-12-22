@@ -1,0 +1,20 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const n = data[0];
+// phases: untouched, even visits, odd visits, even visits, untouched
+let d0 = 0, d1 = 0, d2 = 0, d3 = 0, d4 = 0;
+for (let i = 1; i <= n; i++) {
+  const x = data[i];
+  const even = x === 0 ? 2 : x % 2;
+  const odd = 1 - (x % 2);
+  const m0 = d0;
+  const m1 = Math.min(m0, d1);
+  const m2 = Math.min(m1, d2);
+  const m3 = Math.min(m2, d3);
+  const m4 = Math.min(m3, d4);
+  d0 = m0 + x;
+  d1 = m1 + even;
+  d2 = m2 + odd;
+  d3 = m3 + even;
+  d4 = m4 + x;
+}
+console.log(Math.min(d0, d1, d2, d3, d4));

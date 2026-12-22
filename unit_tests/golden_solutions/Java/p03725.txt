@@ -1,0 +1,59 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    static final BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+    static StringTokenizer tokens = new StringTokenizer("");
+
+    static String next() throws IOException {
+        while (!tokens.hasMoreTokens()) {
+            tokens = new StringTokenizer(in.readLine());
+        }
+        return tokens.nextToken();
+    }
+
+    static int nextInt() throws IOException {
+        return Integer.parseInt(next());
+    }
+
+    public static void main(String[] args) throws IOException {
+        int h = nextInt();
+        int w = nextInt();
+        int k = nextInt();
+        int[][] dist = new int[h][w]; // -1: free and unvisited, -2: rock
+        int[] queue = new int[h * w];
+        int size = 0;
+        for (int i = 0; i < h; i++) {
+            String row = next();
+            for (int j = 0; j < w; j++) {
+                char c = row.charAt(j);
+                dist[i][j] = c == '#' ? -2 : -1;
+                if (c == 'S') {
+                    dist[i][j] = 0;
+                    queue[size++] = i * w + j;
+                }
+            }
+        }
+        // cells reachable in the first turn; afterwards K cells per turn in a straight line
+        int nearest = Integer.MAX_VALUE;
+        int[] di = {0, 0, 1, -1};
+        int[] dj = {1, -1, 0, 0};
+        for (int t = 0; t < size; t++) {
+            int i = queue[t] / w;
+            int j = queue[t] % w;
+            nearest = Math.min(nearest, Math.min(Math.min(i, h - 1 - i), Math.min(j, w - 1 - j)));
+            if (dist[i][j] == k) {
+                continue;
+            }
+            for (int d = 0; d < 4; d++) {
+                int ni = i + di[d];
+                int nj = j + dj[d];
+                if (ni >= 0 && ni < h && nj >= 0 && nj < w && dist[ni][nj] == -1) {
+                    dist[ni][nj] = dist[i][j] + 1;
+                    queue[size++] = ni * w + nj;
+                }
+            }
+        }
+        System.out.println(1 + (nearest + k - 1) / k);
+    }
+}

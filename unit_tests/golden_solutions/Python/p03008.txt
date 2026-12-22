@@ -1,0 +1,27 @@
+def trade(money, buy, sell):
+    """Best amount after buying at `buy` prices and selling at `sell` prices."""
+    items = [(b, s) for b, s in zip(buy, sell) if s > b]
+    if not items:
+        return money
+    if len(items) == 1:
+        b, s = items[0]
+        return money + money // b * (s - b)
+    if len(items) == 2:
+        # an optimal solution uses fewer than b2 of item 1 or fewer than b1 of item 2
+        best = money
+        for (b1, s1), (b2, s2) in (items, items[::-1]):
+            for x in range(min(money // b1, b2) + 1):
+                rest = money - x * b1
+                best = max(best, money + x * (s1 - b1) + rest // b2 * (s2 - b2))
+        return best
+    gain = [0] * (money + 1)
+    for b, s in items:
+        for j in range(b, money + 1):
+            gain[j] = max(gain[j], gain[j - b] + s - b)
+    return money + gain[money]
+
+
+n = int(input())
+a = list(map(int, input().split()))
+b = list(map(int, input().split()))
+print(trade(trade(n, a, b), b, a))

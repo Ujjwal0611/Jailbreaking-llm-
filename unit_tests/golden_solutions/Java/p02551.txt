@@ -1,0 +1,41 @@
+import java.io.*;
+import java.util.Arrays;
+
+public class Main {
+    static StreamTokenizer in;
+
+    static int nextInt() throws IOException {
+        in.nextToken();
+        return (int) in.nval;
+    }
+
+    public static void main(String[] args) throws IOException {
+        in = new StreamTokenizer(new BufferedReader(new InputStreamReader(System.in)));
+        int n = nextInt();
+        int q = nextInt();
+        long black = (long) (n - 2) * (n - 2);
+        // only the rectangle above rowEnd and left of colEnd has not been closed by a query yet
+        int rowEnd = n;
+        int colEnd = n;
+        int[] down = new int[n + 1];    // first white row met going down a column
+        int[] right = new int[n + 1];   // first white column met going right along a row
+        Arrays.fill(down, n);
+        Arrays.fill(right, n);
+        while (q-- > 0) {
+            int type = nextInt();
+            int x = nextInt();
+            if (type == 1) {
+                while (colEnd > x) {
+                    down[--colEnd] = rowEnd;
+                }
+                black -= down[x] - 2;
+            } else {
+                while (rowEnd > x) {
+                    right[--rowEnd] = colEnd;
+                }
+                black -= right[x] - 2;
+            }
+        }
+        System.out.println(black);
+    }
+}

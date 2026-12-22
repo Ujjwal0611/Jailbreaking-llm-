@@ -1,0 +1,41 @@
+from collections import deque
+
+n, L = map(int, input().split())
+x = list(map(int, input().split()))
+t = list(map(int, input().split()))
+laps = n + 1
+kinds = []
+for p, s in zip(x, t):
+    laps += (s - 1) // (2 * L)
+    r = (s - 1) % (2 * L) + 1
+    # can finish before the train returns from the far end / from home
+    kinds.append((r <= 2 * (L - p), r <= 2 * p))
+if kinds[-1][0]:
+    laps -= 1
+both = deque()
+matches = 0
+singles = []
+for far, home in kinds[:-1]:
+    if far and home:
+        both.append(1)
+        singles.append('B')
+    elif far:
+        singles.append('F')
+    elif home:
+        singles.append('H')
+# 'F' shops pair with a flexible shop to their left, 'H' shops with one to their right
+left = used_left = 0
+for c in singles:
+    if c == 'B':
+        left += 1
+    elif c == 'F' and used_left < left:
+        used_left += 1
+total = left
+right = used_right = 0
+for c in reversed(singles):
+    if c == 'B':
+        right += 1
+    elif c == 'H' and used_right < min(right, total - used_left):
+        used_right += 1
+matches = used_left + used_right + (total - used_left - used_right) // 2
+print((laps - matches) * 2 * L)

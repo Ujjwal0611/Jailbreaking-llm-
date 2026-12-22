@@ -1,0 +1,9 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const n = data[0];
+const a = data.slice(1, 1 + n), b = data.slice(1 + n, 1 + 2 * n);
+const sum = v => v.reduce((x, y) => x + y, 0);
+let best = 0;
+for (let i = 0; i < n; i++) {
+  best = Math.max(best, sum(a.slice(0, i + 1)) + sum(b.slice(i)));
+}
+console.log(best);

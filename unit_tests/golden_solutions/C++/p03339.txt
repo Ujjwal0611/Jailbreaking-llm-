@@ -1,0 +1,21 @@
+#include <algorithm>
+#include <iostream>
+#include <string>
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n;
+    string s;
+    cin >> n >> s;
+    int east = count(s.begin(), s.end(), 'E');  // to the right of the leader
+    int west = 0;                               // to the left of the leader
+    int best = n;
+    for (char c : s) {
+        if (c == 'E') east--;
+        best = min(best, west + east);
+        if (c == 'W') west++;
+    }
+    cout << best << '\n';
+}

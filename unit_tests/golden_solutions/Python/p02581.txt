@@ -1,0 +1,50 @@
+import sys
+
+data = list(map(int, sys.stdin.read().split()))
+n = data[0]
+a = [x - 1 for x in data[1:]]
+NEG = -10 ** 9
+# dp[i][j]: best score (minus bonus) while holding the two cards i and j
+dp = [[NEG] * n for _ in range(n)]
+row_max = [NEG] * n
+
+
+def update(i, j, v):
+    if v > dp[i][j]:
+        dp[i][j] = dp[j][i] = v
+        if v > row_max[i]:
+            row_max[i] = v
+        if v > row_max[j]:
+            row_max[j] = v
+
+
+update(a[0], a[1], 0)
+bonus = 0
+for t in range(2, 3 * n - 1, 3):
+    x, y, z = a[t:t + 3]
+    if x == y == z:
+        bonus += 1
+        continue
+    old_max = row_max[:]
+    best = max(old_max)
+    same = [(c, dp[c][c]) for c in (x, y, z)]
+    pairs = []
+    for p, q, r in ((x, y, z), (y, z, x), (z, x, y)):
+        if p == q:
+            pairs.append((r, dp[p][:]))
+    for c in {x, y, z}:
+        row = dp[c]
+        for i in range(n):
+            if old_max[i] > row[i]:
+                update(i, c, old_max[i])
+    for r, row in pairs:
+        for i in range(n):
+            if row[i] >= 0:
+                update(i, r, row[i] + 1)
+    for p, q in ((x, y), (y, z), (z, x)):
+        update(p, q, best)
+    for k, (p, q) in enumerate(((y, z), (z, x), (x, y))):
+        if same[k][1] >= 0:
+            update(p, q, same[k][1] + 1)
+last = a[-1]
+print(bonus + max(max(row_max), dp[last][last] + 1))

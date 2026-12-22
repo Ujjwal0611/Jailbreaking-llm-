@@ -1,0 +1,43 @@
+import sys
+
+
+def main():
+    data = list(map(int, sys.stdin.buffer.read().split()))
+    n, m = data[0], data[1]
+    out = [[] for _ in range(n)]
+    bits = [0] * n
+    for i in range(m):
+        a, b = data[2 + 2 * i] - 1, data[3 + 2 * i] - 1
+        out[a].append((b, i))
+        bits[a] |= 1 << b
+    full = (1 << n) - 1
+    other = [False] * m          # another path a -> b exists
+    reach = [0] * n
+    for a in range(n):
+        seen_all = 0
+        for edges in (out[a], out[a][::-1]):
+            todo = full ^ (1 << a)  # unvisited vertices
+            for b, i in edges:
+                if not todo >> b & 1:
+                    other[i] = True
+                    continue
+                todo ^= 1 << b
+                stack = [b]
+                while stack:
+                    new = bits[stack.pop()] & todo
+                    todo ^= new
+                    while new:
+                        low = new & -new
+                        stack.append(low.bit_length() - 1)
+                        new ^= low
+            seen_all = full ^ todo
+        reach[a] = seen_all
+    res = []
+    for i in range(m):
+        a, b = data[2 + 2 * i] - 1, data[3 + 2 * i] - 1
+        back = bool(reach[b] >> a & 1)
+        res.append('diff' if back != other[i] else 'same')
+    print('\n'.join(res))
+
+
+main()

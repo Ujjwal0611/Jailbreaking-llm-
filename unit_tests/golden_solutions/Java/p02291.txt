@@ -1,0 +1,30 @@
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.Scanner;
+
+public class Main {
+    static String format(double x) {
+        return new BigDecimal(x).setScale(10, RoundingMode.HALF_EVEN).toPlainString();
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        long x1 = in.nextInt();
+        long y1 = in.nextInt();
+        long dx = in.nextInt() - x1;
+        long dy = in.nextInt() - y1;
+        long norm = dx * dx + dy * dy;
+        int q = in.nextInt();
+        StringBuilder out = new StringBuilder();
+        while (q-- > 0) {
+            long x = in.nextInt();
+            long y = in.nextInt();
+            long dot = dx * (x - x1) + dy * (y - y1);
+            // twice the projection minus the point, with a common denominator
+            double rx = (double) (2 * (x1 * norm + dx * dot) - x * norm) / norm;
+            double ry = (double) (2 * (y1 * norm + dy * dot) - y * norm) / norm;
+            out.append(format(rx)).append(' ').append(format(ry)).append('\n');
+        }
+        System.out.print(out);
+    }
+}

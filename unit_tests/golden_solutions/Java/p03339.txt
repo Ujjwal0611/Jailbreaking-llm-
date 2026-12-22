@@ -1,0 +1,36 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    static final BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+    static StringTokenizer tokens = new StringTokenizer("");
+
+    static String next() throws IOException {
+        while (!tokens.hasMoreTokens()) {
+            tokens = new StringTokenizer(in.readLine());
+        }
+        return tokens.nextToken();
+    }
+
+    static int nextInt() throws IOException {
+        return Integer.parseInt(next());
+    }
+
+    public static void main(String[] args) throws IOException {
+        int n = nextInt();
+        String s = next();
+        int east = (int) s.chars().filter(c -> c == 'E').count();
+        int west = 0;
+        int best = n;
+        for (char c : s.toCharArray()) {
+            if (c == 'E') {
+                east--;
+            }
+            best = Math.min(best, west + east);
+            if (c == 'W') {
+                west++;
+            }
+        }
+        System.out.println(best);
+    }
+}

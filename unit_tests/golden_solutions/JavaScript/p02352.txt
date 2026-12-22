@@ -1,0 +1,58 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const n = data[0], q = data[1];
+let size = 1;
+while (size < n) size *= 2;
+const mn = new Array(2 * size).fill(0); // minimum of the subtree including its own add
+const add = new Array(2 * size).fill(0);
+
+function rangeAdd(s, t, x) {
+  let l = s + size, r = t + size + 1;
+  while (l < r) {
+    if (l & 1) {
+      mn[l] += x;
+      add[l] += x;
+      l++;
+    }
+    if (r & 1) {
+      r--;
+      mn[r] += x;
+      add[r] += x;
+    }
+    l >>= 1;
+    r >>= 1;
+  }
+  for (const leaf of [s + size, t + size]) {
+    for (let i = leaf >> 1; i > 0; i >>= 1) {
+      mn[i] = Math.min(mn[2 * i], mn[2 * i + 1]) + add[i];
+    }
+  }
+}
+
+function rangeMin(s, t) {
+  let l = s + size, r = t + size;
+  let lm = mn[l], rm = mn[r];
+  while (l !== r && (l ^ r) !== 1) {
+    if (!(l & 1)) lm = Math.min(lm, mn[l ^ 1]);
+    if (r & 1) rm = Math.min(rm, mn[r ^ 1]);
+    l >>= 1;
+    r >>= 1;
+    lm += add[l];
+    rm += add[r];
+  }
+  let res = Math.min(lm, rm);
+  for (let i = l >> 1; i > 0; i >>= 1) res += add[i];
+  return res;
+}
+
+const out = [];
+let pos = 2;
+for (let i = 0; i < q; i++) {
+  if (data[pos] === 0) {
+    rangeAdd(data[pos + 1], data[pos + 2], data[pos + 3]);
+    pos += 4;
+  } else {
+    out.push(rangeMin(data[pos + 1], data[pos + 2]));
+    pos += 3;
+  }
+}
+console.log(out.join('\n'));

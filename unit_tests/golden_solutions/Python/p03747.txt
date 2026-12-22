@@ -1,0 +1,15 @@
+import sys
+
+data = list(map(int, sys.stdin.read().split()))
+n, L, T = data[:3]
+# collisions only swap identities: the final multiset is simple and the cyclic order is kept
+shift = 0
+final = []
+for x, w in zip(data[3::2], data[4::2]):
+    p = x + T if w == 1 else x - T
+    shift += p // L
+    final.append(p % L)
+final.sort()
+shift %= n
+for i in range(n):
+    print(final[(i + shift) % n])

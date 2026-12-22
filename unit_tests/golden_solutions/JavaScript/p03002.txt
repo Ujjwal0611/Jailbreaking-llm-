@@ -1,0 +1,13 @@
+const data = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number);
+const n = data[0], k = data[1];
+const a = data.slice(2, 2 + n);
+let ans = 0, total = 0, left = 0;
+for (const x of a) {
+  total += x;
+  while (total >= k) {
+    total -= a[left];
+    left++;
+  }
+  ans += left; // every start before `left` gives a sum of at least k
+}
+console.log(ans);

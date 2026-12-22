@@ -1,0 +1,6 @@
+n, m = map(int, input().split())
+# p[i]: probability that a random permutation of i elements has no cycle longer than m
+p = [1.0]
+for i in range(1, n + 1):
+    p.append(sum(p[max(0, i - m):i]) / i)
+print('%.8f' % p[n])

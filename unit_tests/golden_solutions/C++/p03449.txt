@@ -1,0 +1,20 @@
+#include <algorithm>
+#include <iostream>
+#include <vector>
+using namespace std;
+
+int main() {
+    int n;
+    cin >> n;
+    vector<int> a(n), b(n);
+    for (auto &x : a) cin >> x;
+    for (auto &x : b) cin >> x;
+    int best = 0;
+    for (int turn = 0; turn < n; turn++) {  // column in which we move down
+        int sum = 0;
+        for (int i = 0; i <= turn; i++) sum += a[i];
+        for (int i = turn; i < n; i++) sum += b[i];
+        best = max(best, sum);
+    }
+    cout << best << '\n';
+}

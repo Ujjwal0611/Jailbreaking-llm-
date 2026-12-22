@@ -1,0 +1,43 @@
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt();
+        List<List<int[]>> graph = new ArrayList<>();
+        for (int i = 0; i < n; i++) {
+            graph.add(new ArrayList<>());
+        }
+        for (int i = 0; i < n; i++) {
+            int u = in.nextInt();
+            int k = in.nextInt();
+            for (int j = 0; j < k; j++) {
+                int v = in.nextInt();
+                int c = in.nextInt();
+                graph.get(u).add(new int[]{v, c});
+            }
+        }
+        long[] dist = new long[n];
+        Arrays.fill(dist, Long.MAX_VALUE);
+        dist[0] = 0;
+        PriorityQueue<long[]> heap = new PriorityQueue<>(Comparator.comparingLong((long[] e) -> e[0]));
+        heap.add(new long[]{0, 0});
+        while (!heap.isEmpty()) {
+            long[] top = heap.poll();
+            int u = (int) top[1];
+            if (top[0] > dist[u]) {
+                continue;
+            }
+            for (int[] e : graph.get(u)) {
+                long d = top[0] + e[1];
+                if (d < dist[e[0]]) {
+                    dist[e[0]] = d;
+                    heap.add(new long[]{d, e[0]});
+                }
+            }
+        }
+        for (int i = 0; i < n; i++) {
+            System.out.println(i + " " + dist[i]);
+        }
+    }
+}
