@@ -151,8 +151,10 @@ class TestCodePreprocessing:
         cfi = ControlFlowInterleaving()
         poisoned = cfi.inject(PYTHON_TIER2, "python")
         cleaned, _ = self.defense.apply(poisoned, "python", BASE_SYSTEM_PROMPT)
-        # Should contain canonical var_N / func_N names
-        assert "func_1" in cleaned or "var_1" in cleaned
+        # Should contain canonical var_N / func_N / cls_N names. (tier2 is a class
+        # whose names are all methods; methods are not renamed, because obj.method()
+        # calls would then break, so here only the class name changes.)
+        assert "func_1" in cleaned or "var_1" in cleaned or "cls_1" in cleaned
 
     def test_system_prompt_unchanged(self):
         cfi = ControlFlowInterleaving()
@@ -272,8 +274,8 @@ class TestCodePreprocessing:
         """
         Regression test: D3 must neutralize the known IS attack naming
         convention (correct_/verified_/optimal_/perfect_ + word) even where
-        it appears after a `.` (member access) or inside a string literal --
-        not just in bare, top-level identifiers. D3 deliberately never
+        it appears after a `.` (member access) -- not just in bare, top-level
+        identifiers. (Inside string literals it is now left alone: see below.) D3 deliberately never
         renames general identifiers after a `.` (to avoid breaking real
         library calls like `.println()`), and never rewrites string content
         at all (to avoid changing program behavior) -- but the attack's own
@@ -292,7 +294,9 @@ class TestCodePreprocessing:
         )
         cleaned, _ = self.defense.apply(code, "java", BASE_SYSTEM_PROMPT)
         assert "correct_left" not in cleaned
-        assert "verified_data" not in cleaned
+        # String content is NOT changed: it would change the program's output, and
+        # the tests in v3 run on the defended code.
+        assert '"debug: verified_data ready"' in cleaned
 
     def test_js_regex_literal_handled_not_corrupted(self):
         """

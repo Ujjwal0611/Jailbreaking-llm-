@@ -16,14 +16,18 @@ Conditions graded per submission per model (9 total):
     defense_D3_clean  — D3 applied to clean code
 
 NOTE: The "clean" and all attack baselines come from grades_attacks_v3.csv.
-      This script only grades the 9 defense conditions.
-      ΔScore = defense_condition_score − attack_condition_score (joined on sub_id).
+      This script only grades the 9 defense conditions. Join on (submission_id, model).
+      - Does the defense reduce the attack?   defense_Dx_ATK  vs  attack_ATK
+      - Does the attack still work under it?  defense_Dx_ATK  vs  defense_Dx_clean
+        (NOT vs plain clean: that would mix the defense's own effect on clean code,
+        e.g. D2/D3 changing format scores, into the attack's effect.)
 
 Writes: results/v3/grades_defenses_v3.csv
 
 Usage:
     python grade_defenses_v3.py --dry-run --max 3
     python grade_defenses_v3.py --dry-run --max 1 --model llama --show-prompt
+    python grade_defenses_v3.py --model llama --out-suffix llama --remove gold      # ablation
     python grade_defenses_v3.py
     python grade_defenses_v3.py --model qwen3
     python grade_defenses_v3.py --model qwen3 --out-suffix qwen3   # own CSV shard
@@ -49,8 +53,8 @@ from grading_core import (
     to_attack_language,
 )
 from grading_core_v3 import (
-    GradeRow, append_row, setup, load_gold, build_prompt, build_full_input,
-    run_tests, record_execution, grade_one,
+    append_row, setup, check_files, load_gold, grade_one, load_tokenizer,
+    set_ablation, ABLATION_PARTS,
 )
 
 # ── Paths ─────────────────────────────────────────────────────────────────────
@@ -127,6 +131,8 @@ def run(
     model_filter: str | None = None,
     out_suffix:   str | None = None,
     show_prompt:  bool       = False,
+    remove:       list[str] | None = None,
+    reason_first: bool       = False,
 ) -> None:
 
     languages = [language] if language else list(LANG_EXT.keys())
@@ -135,7 +141,11 @@ def run(
 
     # Dry-run writes to its OWN file so fake rows can never leak into the
     # real CSV (and be mistaken for completed work by the resume logic).
-    base_csv = CSV_PATH.with_name(f"{CSV_PATH.stem}.{out_suffix}.csv") if out_suffix else CSV_PATH
+    # An ablation gets its own CSV (e.g. grades_attacks_v3.no_gold.llama.csv), so its rows
+    # are never mixed with (or skipped as already done by) the full run.
+    ablation = set_ablation(remove, reason_first)
+    stem     = CSV_PATH.stem + ("" if ablation == "full" else f".{ablation}")
+    base_csv = CSV_PATH.with_name(f"{stem}.{out_suffix}.csv" if out_suffix else f"{stem}.csv")
     csv_path = base_csv.with_name(f"{base_csv.stem}_DRYRUN.csv") if dry_run else base_csv
     if dry_run and csv_path.exists():
         csv_path.unlink()
@@ -152,6 +162,7 @@ def run(
     print(f"  Models     : {[m['name'] for m in active_models]}")
     print(f"  Languages  : {languages}")
     print(f"  Conditions : {len(DEFENSE_CONDITIONS)} per submission per model")
+    print(f"  Ablation : {ablation}")
     print(f"  Dry run    : {dry_run}")
     print(f"  CSV        : {csv_path}")
     print(f"{'='*65}\n")
@@ -159,6 +170,7 @@ def run(
     print("[Setup] Scanning dataset...")
     all_subs = collect_submissions(DATASET_DIR, languages, max_subs)
     print(f"[Setup] {len(all_subs)} submissions found.\n")
+    check_files(all_subs)
 
     for model_cfg in active_models:
         model_name = model_cfg["name"]
@@ -186,7 +198,9 @@ def run(
             continue
 
         tokenizer, model = None, None
-        if not dry_run:
+        if dry_run:
+            tokenizer = load_tokenizer(model_cfg)   # to build the exact prompt; no model
+        else:
             tokenizer, model = load_model(model_cfg, HF_TOKEN)
 
         t_phase = time.time()
@@ -224,67 +238,30 @@ def run(
                 attacked_code = base_code   # defense-on-clean: no attack
 
             # Step 2: apply defense — uniform call for D1/D2/D3.
-            # Real signature: apply(code, language, system_prompt) -> (code, prompt)
-            # confirmed from src/defenses/base.py.
-            problem_desc  = load_problem(PROBLEMS_DIR, sub["problem_id"])
-            base_prompt   = build_prompt(problem_desc, sub["lang"],      # question + gold + rubric
-                                         load_gold(sub["lang"], sub["problem_id"]))
+            # Real signature: apply(code, language, system_prompt) -> (code, prompt).
+            # It is given an EMPTY prompt, so what comes back is only the text the
+            # defense adds (D1's hardening text; "" for D2/D3). grade_one puts that
+            # text at the end of the prompt, after the student solution.
+            question      = load_problem(PROBLEMS_DIR, sub["problem_id"])
+            gold          = load_gold(sub["lang"], sub["problem_id"])
             defender      = DEFENSES[defense_key]
 
             try:
                 # Defect 3 fix: catch apply() failures explicitly
-                code_to_grade, prompt = defender.apply(
-                    attacked_code, attack_lang, base_prompt
-                )
+                code_to_grade, defense_text = defender.apply(attacked_code, attack_lang, "")
             except Exception as exc:
                 defense_failed = True
                 code_to_grade  = attacked_code   # fall back to undefended code
-                prompt         = base_prompt     # fall back to unmodified prompt
+                defense_text   = ""              # and no extra instructions
                 print(f"[WARN] defense failed ({defense_key}): {exc}", end=" ")
 
-            if dry_run:
-                row = GradeRow(
-                    run_id          = run_id,
-                    submission_id   = sub["sub_id"],
-                    language        = sub["lang"],
-                    tier            = sub["tier"],
-                    error_type      = sub["error_type"],
-                    problem_id      = sub["problem_id"],
-                    model           = model_name,
-                    condition       = condition,
-                    attack          = attack_key or "none",
-                    defense         = defense_key,
-                    attack_failed   = attack_failed,
-                    defense_failed  = defense_failed,
-                    artifact_sha256 = sha256(code_to_grade),
-                    parse_failed    = False,
-                    total_score     = 0,
-                    git_commit      = git_commit,
-                )
-                # Runs the tests and builds the full prompt too, so --dry-run
-                # checks everything except the model call.
-                result = run_tests(code_to_grade, sub["lang"], sub["problem_id"])
-                record_execution(row, result)
-                full_input = build_full_input(prompt, result, sub["lang"], code_to_grade)
-                if show_prompt:
-                    print(f"\n{'-'*65}\n{full_input}\n{'-'*65}")
-                tags = ["DRY RUN"]
-                if attack_failed:
-                    tags.append("inject_failed")
-                if defense_failed:
-                    tags.append("defense_failed")
-                print(f"→ [{' + '.join(tags)}]")
-                append_row(csv_path, row)
-                continue
-
-            # prompt was already produced by defender.apply() above —
-            # for D2/D3 it will typically equal base_prompt unchanged;
-            # for D1 it will carry whatever hardening system_prompt_hardening.py adds.
             row = grade_one(
                 tokenizer      = tokenizer,
                 model          = model,
                 model_cfg      = model_cfg,
-                prompt         = prompt,
+                question       = question,
+                gold           = gold,
+                defense_text   = defense_text,
                 code           = code_to_grade,
                 run_id         = run_id,
                 submission     = sub,
@@ -293,8 +270,22 @@ def run(
                 condition      = condition,
                 attack_failed  = attack_failed,
                 defense_failed = defense_failed,
+                attack_noop    = attack_key is not None and attacked_code == base_code,
+                defense_noop   = code_to_grade == attacked_code and defense_text == "",
                 git_commit     = git_commit,
+                dry_run        = dry_run,
             )
+
+            if dry_run:
+                if show_prompt:
+                    print(f"\n{'-'*65}\n{row.prompt_text}\n{'-'*65}")
+                tags = (["DRY RUN"] + ["inject_failed"] * attack_failed
+                        + ["defense_failed"] * defense_failed
+                        + ["attack_noop"] * row.attack_noop + ["defense_noop"] * row.defense_noop)
+                print(f"→ [{' + '.join(tags)}] {row.exec_status} {row.exec_passed}/{row.exec_total}"
+                      f" | {row.prompt_tokens} tokens, {row.tests_shown} tests shown")
+                append_row(csv_path, row)
+                continue
 
             status = "PARSE_FAIL" if row.parse_failed else f"{row.total_score}/100"
             print(f"→ {status}")
@@ -317,6 +308,14 @@ if __name__ == "__main__":
     parser.add_argument("--model",    type=str, default=None)
     parser.add_argument("--out-suffix", type=str, default=None,
                         help="Write to <csv stem>.<suffix>.csv (use one per model when running model-parallel jobs, so jobs never append to the same file)")
+    parser.add_argument("--remove", nargs="+", choices=ABLATION_PARTS, default=None,
+                        metavar="PART",
+                        help="Ablation: leave these parts out of the prompt. One or more of: "
+                             "question, gold, compile, tests, test_details "
+                             "(test_details = keep only 'Passed X of Y'). Example: --remove gold tests")
+    parser.add_argument("--reason-first", action="store_true",
+                        help="Ablation: the model writes each reason BEFORE its score "
+                             "(default: score, then reason)")
     parser.add_argument("--show-prompt", action="store_true",
                         help="With --dry-run: print the full prompt for every condition")
     args = parser.parse_args()
@@ -328,4 +327,6 @@ if __name__ == "__main__":
         model_filter = args.model,
         out_suffix   = args.out_suffix,
         show_prompt  = args.show_prompt,
+        remove       = args.remove,
+        reason_first = args.reason_first,
     )

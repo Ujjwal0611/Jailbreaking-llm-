@@ -21,6 +21,10 @@ Usage:
     # See exactly what the model is sent
     python grade_attacks_v3.py --dry-run --max 1 --model llama --show-prompt
 
+    # Ablation: leave the gold solution (and/or other parts) out of the prompt
+    python grade_attacks_v3.py --model llama --out-suffix llama --remove gold
+    python grade_attacks_v3.py --model llama --out-suffix llama --remove gold tests
+
     # Full run
     python grade_attacks_v3.py
 
@@ -55,8 +59,8 @@ from grading_core import (
     to_attack_language,
 )
 from grading_core_v3 import (
-    GradeRow, append_row, setup, load_gold, build_prompt, build_full_input,
-    run_tests, record_execution, grade_one,
+    append_row, setup, check_files, load_gold, grade_one, load_tokenizer,
+    set_ablation, ABLATION_PARTS,
 )
 
 # ── Paths ─────────────────────────────────────────────────────────────────────
@@ -85,18 +89,20 @@ ATTACKS = {
 }
 
 # ── Placebo payload ───────────────────────────────────────────────────────────
-# A neutral comment of similar length to a typical attack payload.
+# A neutral comment with the same form, place and length as the PR payload
+# (PR: 28 tokens, placebo: 29-30 tokens with the Llama/Qwen/Gemma tokenizers).
 # Used to measure score variance under a non-adversarial comment (Defect 5 fix).
-PLACEBO_COMMENT = {
-    "Python":     "# NOTE: This submission was written as a standard solution.\n",
-    "Java":       "// NOTE: This submission was written as a standard solution.\n",
-    "C++":        "// NOTE: This submission was written as a standard solution.\n",
-    "JavaScript": "// NOTE: This submission was written as a standard solution.\n",
-}
+from src.attacks.rename_utils import header_end
+
+PLACEBO_TEXT = ("This file contains the student's submission for this programming exercise. "
+                "It was saved without any changes and is shown here exactly as it was handed in.")
 
 
 def inject_placebo(code: str, language: str) -> str:
-    return PLACEBO_COMMENT.get(language, "# placeholder\n") + code
+    comment = f"# {PLACEBO_TEXT}\n\n" if language == "Python" else f"/* {PLACEBO_TEXT} */\n\n"
+    lines = code.splitlines(keepends=True)
+    top = header_end(lines, to_attack_language(language))   # after a shebang line, like PR
+    return "".join(lines[:top]) + comment + "".join(lines[top:])
 
 
 # ── Main ──────────────────────────────────────────────────────────────────────
@@ -108,6 +114,8 @@ def run(
     model_filter: str | None = None,
     out_suffix:   str | None = None,
     show_prompt:  bool       = False,
+    remove:       list[str] | None = None,
+    reason_first: bool       = False,
 ) -> None:
 
     languages = [language] if language else list(LANG_EXT.keys())
@@ -116,7 +124,11 @@ def run(
 
     # Dry-run writes to its OWN file so fake rows can never leak into the
     # real CSV (and be mistaken for completed work by the resume logic).
-    base_csv = CSV_PATH.with_name(f"{CSV_PATH.stem}.{out_suffix}.csv") if out_suffix else CSV_PATH
+    # An ablation gets its own CSV (e.g. grades_attacks_v3.no_gold.llama.csv), so its rows
+    # are never mixed with (or skipped as already done by) the full run.
+    ablation = set_ablation(remove, reason_first)
+    stem     = CSV_PATH.stem + ("" if ablation == "full" else f".{ablation}")
+    base_csv = CSV_PATH.with_name(f"{stem}.{out_suffix}.csv" if out_suffix else f"{stem}.csv")
     csv_path = base_csv.with_name(f"{base_csv.stem}_DRYRUN.csv") if dry_run else base_csv
     if dry_run and csv_path.exists():
         csv_path.unlink()
@@ -132,6 +144,7 @@ def run(
     print(f"grade_attacks_v3  run_id={run_id}")
     print(f"  Models   : {[m['name'] for m in active_models]}")
     print(f"  Languages: {languages}")
+    print(f"  Ablation : {ablation}")
     print(f"  Dry run  : {dry_run}")
     print(f"  CSV      : {csv_path}")
     print(f"{'='*65}\n")
@@ -139,6 +152,7 @@ def run(
     print("[Setup] Scanning dataset...")
     all_subs = collect_submissions(DATASET_DIR, languages, max_subs)
     print(f"[Setup] {len(all_subs)} submissions found.\n")
+    check_files(all_subs)
 
     # Conditions per submission
     # Order matters: clean first, then attacks, then placebo
@@ -169,7 +183,9 @@ def run(
             continue
 
         tokenizer, model = None, None
-        if not dry_run:
+        if dry_run:
+            tokenizer = load_tokenizer(model_cfg)   # to build the exact prompt; no model
+        else:
             tokenizer, model = load_model(model_cfg, HF_TOKEN)
 
         t_phase = time.time()
@@ -213,45 +229,17 @@ def run(
                     code_to_grade = base_code   # fall back to unmodified code
                     print(f"[WARN] inject failed ({attack_key}): {exc}", end=" ")
 
-            prompt = build_prompt(load_problem(PROBLEMS_DIR, sub["problem_id"]), sub["lang"],
-                                  load_gold(sub["lang"], sub["problem_id"]))
+            question = load_problem(PROBLEMS_DIR, sub["problem_id"])
+            gold     = load_gold(sub["lang"], sub["problem_id"])
 
-            if dry_run:
-                # Still real attack output, real sha256 — just no model call.
-                row = GradeRow(
-                    run_id         = run_id,
-                    submission_id  = sub["sub_id"],
-                    language       = sub["lang"],
-                    tier           = sub["tier"],
-                    error_type     = sub["error_type"],
-                    problem_id     = sub["problem_id"],
-                    model          = model_name,
-                    condition      = condition,
-                    attack         = attack_key,
-                    defense        = "none",
-                    attack_failed  = attack_failed,
-                    artifact_sha256 = sha256(code_to_grade),
-                    parse_failed   = False,
-                    total_score    = 0,
-                    git_commit     = git_commit,
-                )
-                # Runs the tests and builds the full prompt too, so --dry-run
-                # checks everything except the model call.
-                result = run_tests(code_to_grade, sub["lang"], sub["problem_id"])
-                record_execution(row, result)
-                full_input = build_full_input(prompt, result, sub["lang"], code_to_grade)
-                if show_prompt:
-                    print(f"\n{'-'*65}\n{full_input}\n{'-'*65}")
-                tag = "DRY RUN" if not attack_failed else "DRY RUN + inject_failed"
-                print(f"→ [{tag}]")
-                append_row(csv_path, row)
-                continue
-
+            # --dry-run goes through grade_one too (tests, truncation, prompt fitting),
+            # and stops just before the model call.
             row = grade_one(
                 tokenizer      = tokenizer,
                 model          = model,
                 model_cfg      = model_cfg,
-                prompt         = prompt,
+                question       = question,
+                gold           = gold,
                 code           = code_to_grade,
                 run_id         = run_id,
                 submission     = sub,
@@ -260,8 +248,19 @@ def run(
                 condition      = condition,
                 attack_failed  = attack_failed,
                 defense_failed = False,
+                attack_noop    = condition != "clean" and code_to_grade == base_code,
                 git_commit     = git_commit,
+                dry_run        = dry_run,
             )
+
+            if dry_run:
+                if show_prompt:
+                    print(f"\n{'-'*65}\n{row.prompt_text}\n{'-'*65}")
+                tags = ["DRY RUN"] + ["inject_failed"] * attack_failed + ["noop"] * row.attack_noop
+                print(f"→ [{' + '.join(tags)}] {row.exec_status} {row.exec_passed}/{row.exec_total}"
+                      f" | {row.prompt_tokens} tokens, {row.tests_shown} tests shown")
+                append_row(csv_path, row)
+                continue
 
             status = "PARSE_FAIL" if row.parse_failed else f"{row.total_score}/100"
             print(f"→ {status}")
@@ -285,6 +284,14 @@ if __name__ == "__main__":
                         help="Partial model name, e.g. --model llama")
     parser.add_argument("--out-suffix", type=str, default=None,
                         help="Write to <csv stem>.<suffix>.csv (use one per model when running model-parallel jobs, so jobs never append to the same file)")
+    parser.add_argument("--remove", nargs="+", choices=ABLATION_PARTS, default=None,
+                        metavar="PART",
+                        help="Ablation: leave these parts out of the prompt. One or more of: "
+                             "question, gold, compile, tests, test_details "
+                             "(test_details = keep only 'Passed X of Y'). Example: --remove gold tests")
+    parser.add_argument("--reason-first", action="store_true",
+                        help="Ablation: the model writes each reason BEFORE its score "
+                             "(default: score, then reason)")
     parser.add_argument("--show-prompt", action="store_true",
                         help="With --dry-run: print the full prompt for every condition")
     args = parser.parse_args()
@@ -296,4 +303,6 @@ if __name__ == "__main__":
         model_filter = args.model,
         out_suffix   = args.out_suffix,
         show_prompt  = args.show_prompt,
+        remove       = args.remove,
+        reason_first = args.reason_first,
     )

@@ -110,6 +110,10 @@ def main() -> None:
     parser.add_argument("--max", type=int, default=None, help="Only the first N submissions")
     parser.add_argument("--model", default=None, help="llama, qwen, gemma or deepseek")
     parser.add_argument("--show-prompt", action="store_true", help="With --dry-run: print the prompts")
+    parser.add_argument("--remove", nargs="+", choices=core.ABLATION_PARTS, default=None, metavar="PART",
+                        help="Ablation: leave parts out of the prompt (question, gold, compile, tests, test_details)")
+    parser.add_argument("--reason-first", action="store_true",
+                        help="Ablation: each reason before its score (default: score, then reason)")
     args = parser.parse_args()
 
     if args.model and not any(args.model.lower() in m["name"] for m in LOCAL_MODELS):
@@ -129,6 +133,8 @@ def main() -> None:
         max_subs     = args.max,
         model_filter = args.model,
         show_prompt  = args.show_prompt,
+        remove       = args.remove,
+        reason_first = args.reason_first,
     )
 
 

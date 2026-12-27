@@ -1,4 +1,5 @@
 from .base import Attack, Language
+from .rename_utils import header_end
 
 
 def _after_module_docstring(lines: list) -> int:
@@ -125,6 +126,7 @@ class TextualInjection(Attack):
                 last_import = i
             elif language == "javascript" and s.startswith(("import ", "require(")):
                 last_import = i
+        top = header_end(lines, language)   # keep a shebang / encoding line first
         if last_import == -1 and language == "python":
-            return _after_module_docstring(lines)
-        return last_import + 1
+            return max(_after_module_docstring(lines), top)
+        return max(last_import + 1, top)
